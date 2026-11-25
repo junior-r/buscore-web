@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useTheme } from '@/shared/lib';
 import { bucketPeaks } from './bucket';
 
 const BAR = 3; // px per bar incl. gap
@@ -40,6 +41,7 @@ export function Waveform({ peaks, progress, onSeek, label = 'Forma de onda: clic
   const base = useRef<HTMLCanvasElement>(null);
   const played = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
+  const { resolved } = useTheme();
 
   useEffect(() => {
     const el = box.current;
@@ -52,9 +54,10 @@ export function Waveform({ peaks, progress, onSeek, label = 'Forma de onda: clic
   useEffect(() => {
     if (!width || !base.current || !played.current) return;
     const bars = bucketPeaks(peaks, Math.floor(width / BAR));
-    draw(base.current, bars, 'rgb(161 161 170)'); // zinc-400
-    draw(played.current, bars, 'rgb(217 119 6)'); // amber-600
-  }, [peaks, width]);
+    const css = getComputedStyle(document.documentElement);
+    draw(base.current, bars, css.getPropertyValue('--line-strong').trim() || '#b5c8c4');
+    draw(played.current, bars, css.getPropertyValue('--accent').trim() || '#0a7c80');
+  }, [peaks, width, resolved]);
 
   const fractionAt = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -83,7 +86,7 @@ export function Waveform({ peaks, progress, onSeek, label = 'Forma de onda: clic
       onPointerMove={(e) => {
         if (e.buttons === 1) onSeek(fractionAt(e));
       }}
-      className="relative h-16 w-full cursor-pointer touch-none select-none rounded-md focus-visible:outline-2 focus-visible:outline-amber-600"
+      className="relative h-16 w-full cursor-pointer touch-none select-none rounded-md "
     >
       <canvas ref={base} className="absolute inset-0 h-16 w-full" />
       <div className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: pct }}>

@@ -31,7 +31,7 @@ This is a **self-contained repository** (`buscore-web`). When checked out inside
 | Framework | **Next.js 16 (App Router)**, React 19, TypeScript 5.9 strict, `output: 'standalone'` |
 | Server state | **TanStack Query v5** + SSE-driven invalidation |
 | API client | `openapi-typescript` + `openapi-fetch` (generated from backend contract, pinned in `contracts.lock`) |
-| UI | Tailwind CSS 4 + shadcn/ui (Radix) |
+| UI | Tailwind CSS 4 + own kit in `shared/ui` (Button, Card, Badge, Field, Notice, Skeleton…); icons `lucide-react` (ISC); fonts Host Grotesk + JetBrains Mono via `@fontsource-variable` (OFL, self-hosted for the CSP) |
 | Forms / validation | React Hook Form + Zod |
 | Diagrams | `mermaid`, `@viz-js/viz` (Graphviz WASM), `wavedrom`, `@xyflow/react` (concept map) |
 | Audio | Native `<audio>` + `shared/ui` `Waveform` (canvas from the backend's `/peaks`, no extra dependency), MediaRecorder (push-to-talk) |
@@ -116,6 +116,20 @@ same layer.
 - Errors arrive as RFC 9457 problem+json; map them in `shared/api`.
 
 ---
+
+## 4.1 Design System
+
+- Tokens live in `src/app/styles/globals.css` as CSS variables, mapped to semantic Tailwind colours
+  (`bg-surface`, `text-muted`, `border-line`, `bg-accent`, `bg-warn-soft` …). Never use raw palette
+  classes (`zinc-*`, `amber-*`) in components; both themes come from the tokens.
+- Theme: `<html data-theme="light|dark">`, set before paint by `ThemeScript` (`shared/config`
+  `THEME_BOOT_SCRIPT`); `shared/lib` `useTheme`/`setThemePreference`; `features/theme-switch` UI.
+  Canvas/Mermaid read the CSS variables and redraw on theme change.
+- Motion (hover/press layer): `.lift` (linked cards, 2px), `.step` (buttons, 1px up / press),
+  `.draw` (underline), `animate-enter` (page/route entrance). Transform/opacity/colour only; all
+  of it rests under `prefers-reduced-motion`. No scroll-triggered reveals.
+- Shell: sidebar on `lg+`; on phones a top search bar, bottom tab bar (4 tabs + "Más" sheet).
+  Nav items and permissions live in `widgets/app-shell/model/nav.ts`.
 
 ## 5. Product Areas
 

@@ -1,10 +1,12 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/shared/api';
+import { Button } from '@/shared/ui';
 
-export function SignOutButton() {
+export function SignOutButton({ className = '' }: { className?: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const signOut = useMutation({
@@ -17,8 +19,8 @@ export function SignOutButton() {
     },
   });
   return (
-    <button type="button" onClick={() => signOut.mutate()} className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+    <Button variant="ghost" size="sm" loading={signOut.isPending} icon={<LogOut className="size-4" aria-hidden />} onClick={() => signOut.mutate()} className={className}>
       Salir
-    </button>
+    </Button>
   );
 }

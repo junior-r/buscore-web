@@ -7,20 +7,28 @@ import { PublishApkForm, ReleaseAdminRow } from '@/features/apk-publish';
 import { adminApkReleasesQuery, apkReleasesQuery, ReleaseNotes, type ApkRelease } from '@/entities/apk-release';
 import { viewerQuery } from '@/entities/viewer';
 import { formatBytes } from '@/shared/lib';
+import { Badge, Card, EmptyState, Notice, PageHeader, SkeletonList } from '@/shared/ui';
+import { Check, ChevronDown, Copy, Smartphone } from 'lucide-react';
 
 function Checksum({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs text-zinc-500">SHA-256 del archivo</span>
-      <div className="flex items-center gap-2">
-        <code className="break-all rounded bg-zinc-100 px-2 py-1 font-mono text-xs dark:bg-zinc-900">{value}</code>
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-medium text-muted">SHA-256 del archivo</span>
+      <div className="flex items-center gap-2 rounded-lg bg-surface-2 p-2 pl-3">
+        <code className="min-w-0 flex-1 break-all font-mono text-xs text-ink">{value}</code>
         <button
           type="button"
-          onClick={() => void navigator.clipboard?.writeText(value).then(() => setCopied(true))}
-          className="shrink-0 text-xs text-zinc-500 hover:underline"
+          onClick={() =>
+            void navigator.clipboard?.writeText(value).then(() => {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1800);
+            })
+          }
+          aria-label={copied ? 'Copiado' : 'Copiar SHA-256'}
+          className={`step flex size-9 shrink-0 items-center justify-center rounded-md ${copied ? 'bg-success-soft text-success' : 'text-muted hover:bg-surface hover:text-ink'}`}
         >
-          {copied ? 'Copiado' : 'Copiar'}
+          {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
         </button>
       </div>
     </div>
@@ -29,21 +37,28 @@ function Checksum({ value }: { value: string }) {
 
 function ReleaseCard({ release, highlight }: { release: ApkRelease; highlight?: boolean }) {
   return (
-    <article className={`flex flex-col gap-3 rounded-lg border p-4 ${highlight ? 'border-amber-400' : 'border-zinc-200 dark:border-zinc-800'}`}>
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">
-          BusCore {release.versionName} <span className="text-sm font-normal text-zinc-500">({release.versionCode})</span>
-        </h2>
-        <span className="text-sm text-zinc-500">
-          {release.channel === 'BETA' ? 'Beta · ' : ''}
-          {new Date(release.publishedAt).toLocaleDateString('es')} · {formatBytes(release.sizeBytes)}
-          {release.minSdk ? ` · Android ${release.minSdk >= 29 ? '10' : release.minSdk}+` : ''}
-        </span>
+    <Card as="article" className={`flex flex-col gap-4 p-5 sm:p-6 ${highlight ? 'border-accent/50 ring-4 ring-accent/10' : ''}`}>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-fresh text-accent-ink">
+            <Smartphone className="size-6" aria-hidden />
+          </span>
+          <div>
+            <h2 className="text-lg font-semibold">
+              BusCore {release.versionName} <span className="text-sm font-normal text-muted">({release.versionCode})</span>
+            </h2>
+            <p className="text-sm text-muted">
+              {new Date(release.publishedAt).toLocaleDateString('es')} · {formatBytes(release.sizeBytes)}
+              {release.minSdk ? ` · Android ${release.minSdk >= 29 ? '10' : release.minSdk}+` : ''}
+            </p>
+          </div>
+        </div>
+        {highlight ? <Badge tone="success" dot>Última versión</Badge> : release.channel === 'BETA' ? <Badge tone="info">Beta</Badge> : null}
       </header>
       <ReleaseNotes text={release.releaseNotes} />
       <Checksum value={release.sha256} />
       <DownloadApkButton releaseId={release.id} />
-    </article>
+    </Card>
   );
 }
 
@@ -59,21 +74,23 @@ export function ApkPortal() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Descargas</h1>
-        <p className="text-sm text-zinc-500">
-          App de Android de BusCore. Al instalar, Android pedirá permitir instalaciones de esta fuente. La app se actualiza sola desde aquí.
-        </p>
+      <PageHeader eyebrow="Descargas" title="App de Android" description="Al instalar, Android pedirá permitir instalaciones de esta fuente. Después la app se actualiza sola desde aquí." />
+      {releases.isPending && <SkeletonList rows={1} className="h-64" label="Cargando versiones…" />}
+      {releases.isError && <Notice tone="danger">No tienes acceso a las descargas o no se pudieron cargar.</Notice>}
+      {releases.data?.length === 0 && (
+        <EmptyState icon={<Smartphone />} title="Todavía no hay versiones publicadas" />
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {stable[0] && <ReleaseCard release={stable[0]} highlight />}
+        {beta[0] && <ReleaseCard release={beta[0]} />}
       </div>
-      {releases.isPending && <p className="text-sm text-zinc-500">Cargando versiones…</p>}
-      {releases.isError && <p className="text-sm text-red-600">No tienes acceso a las descargas o no se pudieron cargar.</p>}
-      {releases.data?.length === 0 && <p className="text-sm text-zinc-500">Todavía no hay versiones publicadas.</p>}
-      {stable[0] && <ReleaseCard release={stable[0]} highlight />}
-      {beta[0] && <ReleaseCard release={beta[0]} />}
       {stable.length > 1 && (
-        <details className="text-sm">
-          <summary className="cursor-pointer text-zinc-600 dark:text-zinc-300">Versiones anteriores ({stable.length - 1})</summary>
-          <div className="mt-3 flex flex-col gap-3">
+        <details className="group rounded-xl border border-line bg-surface p-4 text-sm">
+          <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
+            Versiones anteriores ({stable.length - 1})
+            <ChevronDown className="size-4 text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="mt-4 flex flex-col gap-3">
             {stable.slice(1).map((r) => (
               <ReleaseCard key={r.id} release={r} />
             ))}
@@ -81,8 +98,10 @@ export function ApkPortal() {
         </details>
       )}
       {canPublish && (
-        <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold">Administración</h2>
+        <section className="flex flex-col gap-4 border-t border-line pt-8" aria-labelledby="apk-admin">
+          <h2 id="apk-admin" className="text-lg font-semibold">
+            Administración
+          </h2>
           <PublishApkForm />
           <ul className="flex flex-col gap-2">
             {admin.data?.map((r) => (

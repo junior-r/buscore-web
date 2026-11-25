@@ -1,16 +1,18 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { PlayCircle, SearchX } from 'lucide-react';
 import Link from 'next/link';
 import { searchQuery, Snippet, type SearchHit } from '@/features/full-text-search';
 import { ConceptChip } from '@/entities/concept';
 import { formatClock } from '@/shared/lib';
+import { Badge, EmptyState, Notice, SkeletonList, type Tone } from '@/shared/ui';
 
-const MATCH_LABELS: Record<SearchHit['matchedBy'][number], string> = {
-  semantic: 'Significado',
-  keyword: 'Palabras',
-  term: 'Término exacto',
-  title: 'Título',
+const MATCH: Record<SearchHit['matchedBy'][number], { label: string; tone: Tone }> = {
+  semantic: { label: 'Significado', tone: 'info' },
+  keyword: { label: 'Palabras', tone: 'neutral' },
+  term: { label: 'Término exacto', tone: 'accent' },
+  title: { label: 'Título', tone: 'success' },
 };
 
 /**
@@ -19,52 +21,66 @@ const MATCH_LABELS: Record<SearchHit['matchedBy'][number], string> = {
  */
 export function SearchResults({ q }: { q: string }) {
   const result = useQuery(searchQuery(q));
-  if (q.trim().length < 2) return <p className="text-sm text-zinc-500">Escribe al menos 2 caracteres.</p>;
-  if (result.isPending) return <p className="text-sm text-zinc-500">Buscando…</p>;
-  if (result.isError) return <p className="text-sm text-red-600">No se pudo buscar.</p>;
+  if (q.trim().length < 2) return <Notice tone="info">Escribe al menos 2 caracteres.</Notice>;
+  if (result.isPending) return <SkeletonList rows={5} className="h-24" label="Buscando…" />;
+  if (result.isError) return <Notice tone="danger">No se pudo buscar.</Notice>;
   const { hits, concepts, terms, degraded } = result.data;
 
   return (
-    <div className="flex flex-col gap-4">
-      {terms.length > 0 && (
-        <p className="text-xs text-zinc-500">
-          Términos reconocidos: {terms.map((t) => <code key={t} className="mx-0.5 rounded bg-zinc-100 px-1 dark:bg-zinc-800">{t}</code>)}
-        </p>
-      )}
-      {degraded.includes('semantic') && (
-        <p className="rounded-md bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-          La búsqueda por significado no está disponible ahora; se muestran coincidencias por palabras y términos.
-        </p>
-      )}
-      {concepts.length > 0 && (
-        <section aria-label="Conceptos" className="flex flex-wrap gap-2">
-          {concepts.map((c) => (
-            <ConceptChip key={c.id} concept={{ id: c.id, canonicalName: c.canonicalName, kind: c.kind as never }} />
-          ))}
+    <div className="flex flex-col gap-6">
+      {degraded.includes('semantic') && <Notice tone="warn">La búsqueda por significado no está disponible ahora; se muestran coincidencias por palabras y términos.</Notice>}
+      {(concepts.length > 0 || terms.length > 0) && (
+        <section aria-label="Conceptos" className="flex flex-col gap-3">
+          {terms.length > 0 && (
+            <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+              Términos reconocidos:
+              {terms.map((t) => (
+                <code key={t} className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-ink">
+                  {t}
+                </code>
+              ))}
+            </p>
+          )}
+          {concepts.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {concepts.map((c) => (
+                <ConceptChip key={c.id} concept={{ id: c.id, canonicalName: c.canonicalName, kind: c.kind as never }} />
+              ))}
+            </div>
+          )}
         </section>
       )}
       {hits.length === 0 ? (
-        <p className="text-sm text-zinc-500">Sin resultados para «{q}».</p>
+        <EmptyState icon={<SearchX />} title={`Sin resultados para «${q}»`}>
+          Prueba con otra palabra, un número de parte o una frase entre comillas.
+        </EmptyState>
       ) : (
         <ol className="flex flex-col gap-3">
           {hits.map((hit) => {
             const seconds = hit.segment ? Math.floor(hit.segment.startMs / 1000) : 0;
             return (
-              <li key={hit.chunkId ?? `${hit.sessionId}-${hit.segment?.idx ?? 'title'}`} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-                <Link href={`/sessions/${hit.sessionId}${hit.segment ? `?t=${seconds}` : ''}`} className="flex flex-col gap-1 hover:underline">
-                  <span className="text-sm text-zinc-500">
-                    {hit.topic.name} · {hit.sessionTitle}
-                    {hit.segment ? ` · ${formatClock(hit.segment.startMs)}` : ' · título'}
+              <li key={hit.chunkId ?? `${hit.sessionId}-${hit.segment?.idx ?? 'title'}`}>
+                <Link href={`/sessions/${hit.sessionId}${hit.segment ? `?t=${seconds}` : ''}`} className="lift group flex gap-4 rounded-xl border border-line bg-surface p-4 shadow-card">
+                  <span className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
+                    <PlayCircle className="size-6 text-accent transition-transform duration-150 group-hover:scale-110" aria-hidden />
+                    <span className="font-mono text-[11px] tabular-nums text-muted">{hit.segment ? formatClock(hit.segment.startMs) : '—'}</span>
                   </span>
-                  <Snippet value={hit.snippet} />
-                </Link>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {hit.matchedBy.map((m) => (
-                    <span key={m} className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                      {MATCH_LABELS[m]}
+                  <span className="flex min-w-0 flex-1 flex-col gap-2">
+                    <span className="truncate text-xs text-muted">
+                      {hit.topic.name} · <span className="font-medium text-ink">{hit.sessionTitle}</span>
                     </span>
-                  ))}
-                </div>
+                    <span className="leading-relaxed">
+                      <Snippet value={hit.snippet} />
+                    </span>
+                    <span className="flex flex-wrap gap-1.5">
+                      {hit.matchedBy.map((m) => (
+                        <Badge key={m} tone={MATCH[m].tone}>
+                          {MATCH[m].label}
+                        </Badge>
+                      ))}
+                    </span>
+                  </span>
+                </Link>
               </li>
             );
           })}

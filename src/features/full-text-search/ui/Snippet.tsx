@@ -5,7 +5,7 @@ export function Snippet({ value }: { value: string }) {
     <span>
       {splitSnippet(value).map((part, i) =>
         part.match ? (
-          <mark key={i} className="rounded bg-amber-200 px-0.5 text-inherit dark:bg-amber-800">
+          <mark key={i} className="rounded bg-mark px-0.5 text-inherit">
             {part.text}
           </mark>
         ) : (

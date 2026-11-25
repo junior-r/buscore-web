@@ -1,11 +1,16 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { Bot, Terminal } from 'lucide-react';
 import { aiUsageQuery } from '@/entities/ai-usage';
+import { Badge, Card, Notice, PageHeader, ProgressBar, SkeletonList } from '@/shared/ui';
 import { AppShell } from '@/widgets/app-shell';
 
-const PROVIDER: Record<string, string> = { openrouter: 'OpenRouter (:free)', 'claude-cli': 'Claude Code (suscripción)' };
-const when = (iso: string) => new Date(iso).toLocaleString('es');
+const PROVIDER: Record<string, { label: string; Icon: typeof Bot }> = {
+  openrouter: { label: 'OpenRouter (:free)', Icon: Bot },
+  'claude-cli': { label: 'Claude Code (suscripción)', Icon: Terminal },
+};
+const when = (iso: string) => new Date(iso).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' });
 
 /** AI gateway status for the owner: breakers, quota blocks, daily ledger and latest calls (metadata only). */
 export function AiUsagePage() {
@@ -13,64 +18,87 @@ export function AiUsagePage() {
   return (
     <AppShell>
       <div className="flex flex-col gap-6">
-        <div>
-          <h1 className="text-lg font-semibold">Uso de IA</h1>
-          <p className="text-sm text-zinc-500">Costo extra: $0. OpenRouter solo modelos :free; Claude Code con la suscripción (el costo mostrado es una estimación, no se cobra).</p>
-        </div>
+        <PageHeader
+          eyebrow="Administración"
+          title="Uso de IA"
+          description="Costo extra: $0. OpenRouter solo modelos :free; Claude Code con la suscripción (el costo mostrado es una estimación, no se cobra)."
+        />
         {usage.isPending ? (
-          <p className="text-sm text-zinc-500">Cargando…</p>
+          <SkeletonList rows={2} className="h-28" />
         ) : usage.isError ? (
-          <p className="text-sm text-red-600">No tienes acceso a esta vista.</p>
+          <Notice tone="danger">No tienes acceso a esta vista.</Notice>
         ) : (
           <>
             <section className="grid gap-3 sm:grid-cols-2">
-              {usage.data.providers.map((p) => (
-                <div key={p.provider} className="flex flex-col gap-1 rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
-                  <span className="font-medium">{PROVIDER[p.provider] ?? p.provider}</span>
-                  <span>
-                    Estado: {p.breaker === 'CLOSED' ? 'disponible' : `en pausa (${p.breakerReason ?? p.breaker})`}
-                    {p.blockedUntil && <span className="text-amber-700 dark:text-amber-400"> · cuota agotada hasta {when(p.blockedUntil)}</span>}
-                  </span>
-                  <span className="text-zinc-500">
-                    Hoy: {p.today}
-                    {p.dailyLimit > 0 && ` / ${p.dailyLimit} (reserva interactiva ${p.interactiveReserve})`}
-                    {p.monthCostUsd > 0 && ` · estimación del mes US$ ${p.monthCostUsd.toFixed(2)}`}
-                  </span>
-                </div>
-              ))}
+              {usage.data.providers.map((p) => {
+                const meta = PROVIDER[p.provider] ?? { label: p.provider, Icon: Bot };
+                const ok = p.breaker === 'CLOSED' && !p.blockedUntil;
+                return (
+                  <Card key={p.provider} className="flex flex-col gap-4 p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex items-center gap-3">
+                        <span className="flex size-10 items-center justify-center rounded-lg bg-accent-soft text-accent-strong">
+                          <meta.Icon className="size-5" aria-hidden />
+                        </span>
+                        <span className="font-semibold">{meta.label}</span>
+                      </span>
+                      <Badge tone={ok ? 'success' : 'warn'} dot pulse={!ok}>
+                        {p.breaker === 'CLOSED' ? (p.blockedUntil ? 'Sin cuota' : 'Disponible') : 'En pausa'}
+                      </Badge>
+                    </div>
+                    {p.breaker !== 'CLOSED' && <p className="text-xs text-muted">{p.breakerReason ?? p.breaker}</p>}
+                    {p.blockedUntil && <p className="text-xs text-warn">Cuota agotada hasta {when(p.blockedUntil)}</p>}
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex justify-between text-xs text-muted">
+                        <span>Hoy</span>
+                        <span className="font-mono tabular-nums">
+                          {p.today}
+                          {p.dailyLimit > 0 && ` / ${p.dailyLimit}`}
+                        </span>
+                      </div>
+                      {p.dailyLimit > 0 && <ProgressBar value={p.today / p.dailyLimit} label={`Uso diario de ${meta.label}`} />}
+                      <p className="text-xs text-muted">
+                        {p.dailyLimit > 0 && `Reserva interactiva ${p.interactiveReserve}`}
+                        {p.monthCostUsd > 0 && ` · estimación del mes US$ ${p.monthCostUsd.toFixed(2)}`}
+                      </p>
+                    </div>
+                  </Card>
+                );
+              })}
             </section>
-            <section className="flex flex-col gap-2">
-              <h2 className="font-semibold">Últimas llamadas</h2>
+            <Card as="section" className="flex flex-col gap-3 overflow-hidden p-0">
+              <h2 className="px-5 pt-5 text-lg font-semibold">Últimas llamadas</h2>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="text-zinc-500">
+                <table className="w-full min-w-[640px] text-left text-xs">
+                  <thead className="bg-surface-2 text-muted">
                     <tr>
-                      <th className="py-1 pr-3">Hora</th>
-                      <th className="pr-3">Tarea</th>
-                      <th className="pr-3">Proveedor</th>
-                      <th className="pr-3">Modelo</th>
-                      <th className="pr-3">Resultado</th>
-                      <th className="pr-3">ms</th>
+                      {['Hora', 'Tarea', 'Proveedor', 'Modelo', 'Resultado', 'ms'].map((h) => (
+                        <th key={h} className="px-5 py-2.5 font-medium">
+                          {h}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
                     {usage.data.recent.map((r) => (
-                      <tr key={r.id} className="border-t border-zinc-100 dark:border-zinc-800">
-                        <td className="py-1 pr-3">{when(r.at)}</td>
-                        <td className="pr-3">{r.task}</td>
-                        <td className="pr-3">
+                      <tr key={r.id} className="border-t border-line transition-colors hover:bg-surface-2">
+                        <td className="whitespace-nowrap px-5 py-2.5 text-muted">{when(r.at)}</td>
+                        <td className="px-5 font-medium">{r.task}</td>
+                        <td className="px-5">
                           {r.provider}
-                          {r.fallbackFrom && <span className="text-zinc-500"> (tras {r.fallbackFrom})</span>}
+                          {r.fallbackFrom && <span className="text-muted"> (tras {r.fallbackFrom})</span>}
                         </td>
-                        <td className="pr-3">{r.modelId ?? '—'}</td>
-                        <td className="pr-3">{r.status === 'SUCCEEDED' ? (r.repair ? 'ok (reparado)' : 'ok') : (r.errorClass ?? r.status)}</td>
-                        <td className="pr-3">{r.latencyMs}</td>
+                        <td className="max-w-48 truncate px-5 font-mono text-muted">{r.modelId ?? '—'}</td>
+                        <td className="px-5">
+                          {r.status === 'SUCCEEDED' ? <Badge tone="success">{r.repair ? 'ok (reparado)' : 'ok'}</Badge> : <Badge tone="danger">{r.errorClass ?? r.status}</Badge>}
+                        </td>
+                        <td className="px-5 font-mono tabular-nums text-muted">{r.latencyMs}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </section>
+            </Card>
           </>
         )}
       </div>

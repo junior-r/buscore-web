@@ -13,11 +13,11 @@ export function TimingDiagram({ wavedrom }: { wavedrom: NonNullable<Schematic['w
         <tbody>
           {wavedrom.signal.map((s) => (
             <tr key={s.name}>
-              <th scope="row" className="pr-3 text-left font-mono font-normal">
+              <th scope="row" className="pr-3 text-left font-mono font-normal text-muted">
                 {s.name}
               </th>
               <td>
-                <svg width={columns * W} height={H} className="text-amber-600 dark:text-amber-400">
+                <svg width={columns * W} height={H} className="text-accent">
                   <polyline points={wavePoints(waveLevels(s.wave), W, H)} fill="none" stroke="currentColor" strokeWidth={2} />
                 </svg>
               </td>
