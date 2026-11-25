@@ -9,3 +9,8 @@ next-env.d.ts
 !.env.example
 # Local dev state (log, pid) from ../dev.sh
 .dev/
+# Browser QA artefacts
+.playwright-cli/
+test-results/
+playwright-report/
+blob-report/
