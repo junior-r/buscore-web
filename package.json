@@ -1,0 +1,50 @@
+{
+  "name": "buscore-web",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fsd": "steiger ./src",
+    "test": "vitest run",
+    "contracts:pull": "node scripts/pull-contracts.mjs",
+    "contracts:generate": "openapi-typescript contracts/openapi.json -o src/shared/api/generated/schema.d.ts",
+    "check": "pnpm typecheck && pnpm lint && pnpm lint:fsd && pnpm test"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.2",
+    "mermaid": "^12.3.0",
+    "next": "^16.4.6",
+    "openapi-fetch": "^0.17.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tus-js-client": "4.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tanstack/react-query-devtools": "^5.108.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "jsdom": "^31.0.1",
+    "openapi-typescript": "^7.13.0",
+    "steiger": "^0.10.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.1"
+  }
+}
