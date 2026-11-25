@@ -8,11 +8,11 @@ export function ConceptChip({ concept }: { concept: Pick<ConceptSummary, 'id' | 
     <Link
       href={`/concepts/${concept.id}`}
       title={CONCEPT_KIND_LABELS[concept.kind]}
-      className="inline-flex items-center gap-1 rounded-full border border-zinc-300 px-2.5 py-0.5 text-xs hover:border-amber-500 dark:border-zinc-700"
+      className="step inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs hover:border-accent hover:bg-accent-soft"
     >
-      <span className="font-medium">{concept.canonicalName}</span>
-      <span className="text-zinc-500">· {CONCEPT_KIND_LABELS[concept.kind]}</span>
-      {concept.status && concept.status !== 'VERIFIED' && <span className="text-amber-700 dark:text-amber-400">· sin verificar</span>}
+      <span className="font-semibold text-ink">{concept.canonicalName}</span>
+      <span className="text-muted">{CONCEPT_KIND_LABELS[concept.kind]}</span>
+      {concept.status && concept.status !== 'VERIFIED' && <span className="rounded-full bg-warn-soft px-1.5 text-[10px] font-medium text-warn">sin verificar</span>}
     </Link>
   );
 }

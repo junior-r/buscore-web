@@ -1,7 +1,9 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
+import { Download } from 'lucide-react';
 import { api, toApiError, type ApiError } from '@/shared/api';
+import { Button } from '@/shared/ui';
 
 /**
  * Asks for a short-lived signed link, then lets the browser download it (the link works without
@@ -18,15 +20,10 @@ export function DownloadApkButton({ releaseId, label = 'Descargar APK' }: { rele
   });
   return (
     <div className="flex flex-col gap-1">
-      <button
-        type="button"
-        onClick={() => link.mutate()}
-        disabled={link.isPending}
-        className="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
-      >
+      <Button size="lg" onClick={() => link.mutate()} loading={link.isPending} icon={<Download className="size-5" aria-hidden />}>
         {link.isPending ? 'Preparando…' : label}
-      </button>
-      {link.error && <p className="text-xs text-red-600">No se pudo preparar la descarga.</p>}
+      </Button>
+      {link.error && <p className="text-xs text-danger">No se pudo preparar la descarga.</p>}
     </div>
   );
 }

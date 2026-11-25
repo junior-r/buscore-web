@@ -1,9 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, Gauge, PlayCircle, Quote } from 'lucide-react';
 import Link from 'next/link';
 import { CONCEPT_KIND_LABELS, ConceptChip, conceptQuery, groundingLabel, relationLabel } from '@/entities/concept';
 import { formatClock } from '@/shared/lib';
+import { Badge, Card, Notice, SectionTitle, Skeleton } from '@/shared/ui';
 import { AppShell } from '@/widgets/app-shell';
 
 /** Concept: definition, aliases, the lecture moments that explain it, relations and measurements. */
@@ -11,72 +13,109 @@ export function ConceptPage({ id }: { id: string }) {
   const concept = useQuery(conceptQuery(id));
   return (
     <AppShell>
+      <Link href="/concepts" className="draw mb-5 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden /> Conceptos
+      </Link>
       {concept.isPending ? (
-        <p className="text-sm text-zinc-500">Cargando…</p>
+        <div role="status" className="flex flex-col gap-3">
+          <span className="sr-only">Cargando…</span>
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-10 w-1/2" />
+          <Skeleton className="h-20 w-full" />
+        </div>
       ) : concept.isError ? (
-        <p className="text-sm text-red-600">No existe o no tienes acceso a este concepto.</p>
+        <Notice tone="danger">No existe o no tienes acceso a este concepto.</Notice>
       ) : (
-        <article className="flex flex-col gap-6">
-          <header className="flex flex-col gap-2">
-            <p className="text-sm text-zinc-500">
-              {CONCEPT_KIND_LABELS[concept.data.kind]}
-              {concept.data.status !== 'VERIFIED' && <span className="ml-2 text-amber-700 dark:text-amber-400">Sin verificar</span>}
-            </p>
-            <h1 className="text-2xl font-semibold">{concept.data.canonicalName}</h1>
-            <p>{concept.data.definition}</p>
+        <article className="flex flex-col gap-8">
+          <header className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="accent">{CONCEPT_KIND_LABELS[concept.data.kind]}</Badge>
+              {concept.data.status !== 'VERIFIED' && <Badge tone="warn">Sin verificar</Badge>}
+            </div>
+            <h1 className="text-3xl font-semibold sm:text-4xl">{concept.data.canonicalName}</h1>
+            <p className="max-w-3xl text-lg leading-relaxed text-muted">{concept.data.definition}</p>
             {(concept.data.aliases.length > 0 || concept.data.partNumbers.length > 0) && (
-              <p className="text-sm text-zinc-500">
-                También: {[...concept.data.aliases, ...concept.data.partNumbers].filter((a, i, all) => a !== concept.data.canonicalName && all.indexOf(a) === i).join(' · ')}
-              </p>
+              <div className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
+                También:
+                {[...concept.data.aliases, ...concept.data.partNumbers]
+                  .filter((a, i, all) => a !== concept.data.canonicalName && all.indexOf(a) === i)
+                  .map((a) => (
+                    <code key={a} className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-ink">
+                      {a}
+                    </code>
+                  ))}
+              </div>
             )}
           </header>
 
-          <section className="flex flex-col gap-2">
-            <h2 className="font-semibold">En clase</h2>
-            <ul className="flex flex-col gap-2">
-              {concept.data.mentions.map((m) => (
-                <li key={`${m.sessionId}-${m.segmentFrom}-${m.quote.slice(0, 20)}`} className="rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
-                  <Link href={`/sessions/${m.sessionId}?t=${Math.floor(m.startMs / 1000)}`} className="flex flex-col gap-1 hover:underline">
-                    <span className="text-zinc-500">
-                      {m.topic.name} · {m.sessionTitle} · {formatClock(m.startMs)}
-                    </span>
-                    <q>{m.quote}</q>
-                  </Link>
-                  <span className="text-xs text-zinc-500">{groundingLabel(m.groundingScore)}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {concept.data.relations.length > 0 && (
-            <section className="flex flex-col gap-2">
-              <h2 className="font-semibold">Relaciones</h2>
-              <ul className="flex flex-col gap-1 text-sm">
-                {concept.data.relations.map((r) => (
-                  <li key={`${r.type}-${r.direction}-${r.concept.id}`} className="flex flex-wrap items-center gap-2">
-                    <span className="text-zinc-500">{relationLabel(r.type, r.direction)}</span>
-                    <ConceptChip concept={r.concept} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {concept.data.measurements.length > 0 && (
-            <section className="flex flex-col gap-2">
-              <h2 className="font-semibold">Valores mencionados</h2>
-              <ul className="flex flex-col gap-1 text-sm">
-                {concept.data.measurements.map((m) => (
-                  <li key={`${m.sessionId}-${m.startMs}-${m.value}`}>
-                    <Link href={`/sessions/${m.sessionId}?t=${Math.floor(m.startMs / 1000)}`} className="hover:underline">
-                      {m.subject}: <strong>{m.value} {m.unit}</strong>
-                      {m.condition ? ` (${m.condition})` : ''} · {formatClock(m.startMs)}
+          <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+            <section className="flex flex-col gap-3" aria-labelledby="mentions-title">
+              <SectionTitle>
+                <span id="mentions-title">En clase</span>
+              </SectionTitle>
+              <ul className="flex flex-col gap-3">
+                {concept.data.mentions.map((m) => (
+                  <li key={`${m.sessionId}-${m.segmentFrom}-${m.quote.slice(0, 20)}`}>
+                    <Link href={`/sessions/${m.sessionId}?t=${Math.floor(m.startMs / 1000)}`} className="lift group flex gap-4 rounded-xl border border-line bg-surface p-4 shadow-card">
+                      <Quote className="size-5 shrink-0 text-accent" aria-hidden />
+                      <span className="flex min-w-0 flex-1 flex-col gap-2">
+                        <q className="leading-relaxed">{m.quote}</q>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                          <PlayCircle className="size-3.5 text-accent" aria-hidden />
+                          <span className="font-mono tabular-nums text-accent">{formatClock(m.startMs)}</span>
+                          <span className="truncate">
+                            {m.topic.name} · {m.sessionTitle}
+                          </span>
+                          <span className="ml-auto">{groundingLabel(m.groundingScore)}</span>
+                        </span>
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             </section>
-          )}
+
+            <aside className="flex flex-col gap-6">
+              {concept.data.relations.length > 0 && (
+                <Card as="section" className="flex flex-col gap-3 p-4" aria-labelledby="rel-title">
+                  <h2 id="rel-title" className="font-semibold">
+                    Relaciones
+                  </h2>
+                  <ul className="flex flex-col gap-2.5 text-sm">
+                    {concept.data.relations.map((r) => (
+                      <li key={`${r.type}-${r.direction}-${r.concept.id}`} className="flex flex-col items-start gap-1">
+                        <span className="text-xs text-muted">{relationLabel(r.type, r.direction)}</span>
+                        <ConceptChip concept={r.concept} />
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+              {concept.data.measurements.length > 0 && (
+                <Card as="section" className="flex flex-col gap-3 p-4" aria-labelledby="val-title">
+                  <h2 id="val-title" className="flex items-center gap-2 font-semibold">
+                    <Gauge className="size-4 text-accent" aria-hidden /> Valores mencionados
+                  </h2>
+                  <ul className="flex flex-col divide-y divide-line text-sm">
+                    {concept.data.measurements.map((m) => (
+                      <li key={`${m.sessionId}-${m.startMs}-${m.value}`}>
+                        <Link href={`/sessions/${m.sessionId}?t=${Math.floor(m.startMs / 1000)}`} className="group flex flex-col gap-0.5 py-2">
+                          <span className="text-muted">{m.subject}</span>
+                          <span>
+                            <strong className="font-mono text-base text-ink">
+                              {m.value} {m.unit}
+                            </strong>
+                            {m.condition ? <span className="text-muted"> ({m.condition})</span> : null}
+                            <span className="ml-2 font-mono text-xs text-accent group-hover:underline">{formatClock(m.startMs)}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+            </aside>
+          </div>
         </article>
       )}
     </AppShell>

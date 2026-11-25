@@ -2,17 +2,15 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { healthQuery } from '@/entities/system-health';
+import { Badge } from '@/shared/ui';
 
 export function SystemStatus() {
   const { data, isPending, isError } = useQuery(healthQuery());
-
-  const label = isPending ? 'Checking backend…' : isError ? 'Backend unreachable' : `Backend ${data.status} · v${data.version}`;
-  const tone = isPending ? 'bg-zinc-400' : isError ? 'bg-red-500' : 'bg-emerald-500';
-
+  if (isPending) return <Badge dot pulse>Comprobando servidor…</Badge>;
+  if (isError) return <Badge tone="danger" dot>Servidor no disponible</Badge>;
   return (
-    <p role="status" className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-      <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${tone}`} />
-      {label}
-    </p>
+    <Badge tone="success" dot title={`${data.service} ${data.status}`}>
+      Servidor en línea · v{data.version}
+    </Badge>
   );
 }

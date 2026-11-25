@@ -1,77 +1,222 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { LayoutGrid, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { SignOutButton } from '@/features/auth';
 import { SearchBox } from '@/features/full-text-search';
-import { viewerQuery } from '@/entities/viewer';
+import { ThemeSwitch } from '@/features/theme-switch';
+import { viewerQuery, type Viewer } from '@/entities/viewer';
 import { useSseConnected } from '@/shared/lib';
+import { BrandMark, Skeleton, Wordmark } from '@/shared/ui';
+import { isActive, visibleNav, type NavGroup, type NavItem } from '../model/nav';
 
-/** Signed-in layout: header with search and account. No session → /sign-in?next=… */
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join('');
+}
+
+function LiveDot({ withLabel }: { withLabel?: boolean }) {
+  const live = useSseConnected();
+  return (
+    <span
+      title={live ? 'Actualizaciones en vivo conectadas' : 'Sin conexión en vivo: se actualiza cada pocos segundos'}
+      className="inline-flex items-center gap-2 text-xs text-muted"
+    >
+      <span className="relative flex size-2">
+        {live && <span className="absolute inline-flex size-full animate-ping rounded-full bg-fresh opacity-60" />}
+        <span className={`relative inline-flex size-2 rounded-full ${live ? 'bg-fresh' : 'bg-line-strong'}`} />
+      </span>
+      {withLabel && (live ? 'En vivo' : 'Sin conexión en vivo')}
+    </span>
+  );
+}
+
+function SideLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? 'page' : undefined}
+      className={`group relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors duration-150 ${
+        active ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:bg-surface-2 hover:text-ink'
+      }`}
+    >
+      <span aria-hidden className={`absolute left-0 top-2 h-6 w-1 rounded-r-full bg-accent transition-transform duration-200 ${active ? 'scale-y-100' : 'scale-y-0'}`} />
+      <item.Icon className="size-[18px] shrink-0 transition-transform duration-150 group-hover:scale-110" aria-hidden />
+      {item.label}
+    </Link>
+  );
+}
+
+function NavGroups({ groups, pathname, onNavigate }: { groups: NavGroup[]; pathname: string; onNavigate?: () => void }) {
+  return (
+    <nav aria-label="Principal" className="flex flex-col gap-6">
+      {groups.map((g) => (
+        <div key={g.label} className="flex flex-col gap-1">
+          <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted/80">{g.label}</p>
+          {g.items.map((item) => (
+            <SideLink key={item.href} item={item} active={isActive(item.href, pathname)} onNavigate={onNavigate} />
+          ))}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function UserBlock({ viewer }: { viewer: Viewer }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-fresh text-xs font-semibold text-accent-ink">
+        {initials(viewer.displayName)}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">{viewer.displayName}</span>
+      <SignOutButton />
+    </div>
+  );
+}
+
+/** Phone: the "Más" sheet with every link, theme and account. */
+function MoreSheet({ open, onClose, groups, pathname, viewer }: { open: boolean; onClose: () => void; groups: NavGroup[]; pathname: string; viewer: Viewer }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú">
+      <button type="button" aria-label="Cerrar menú" onClick={onClose} className="absolute inset-0 animate-fade bg-ink/40 backdrop-blur-sm" />
+      <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] animate-sheet flex-col gap-5 overflow-y-auto rounded-t-2xl border-t border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-pop">
+        <div className="mx-auto h-1 w-10 rounded-full bg-line-strong" aria-hidden />
+        <div className="flex items-center justify-between">
+          <Wordmark />
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="step flex size-10 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-ink">
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        <NavGroups groups={groups} pathname={pathname} onNavigate={onClose} />
+        <div className="flex flex-col gap-4 border-t border-line pt-4">
+          <div className="flex items-center justify-between gap-3">
+            <LiveDot withLabel />
+            <ThemeSwitch />
+          </div>
+          <UserBlock viewer={viewer} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ShellSkeleton({ failed }: { failed: boolean }) {
+  return (
+    <div className="flex min-h-dvh items-center justify-center p-8">
+      <div className="flex flex-col items-center gap-4 text-center">
+        <BrandMark className={`size-12 ${failed ? '' : 'animate-pulse'}`} />
+        {failed ? <p className="text-sm text-muted">No se pudo conectar con el servidor.</p> : <Skeleton className="h-2 w-32 rounded-full" />}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Signed-in layout. Desktop: sidebar + top search bar. Phone: top search bar + bottom tab bar with
+ * a "Más" sheet. No session → /sign-in?next=…
+ */
 export function AppShell({ children, searchInitial }: { children: ReactNode; searchInitial?: string }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   const viewer = useQuery(viewerQuery());
-  const live = useSseConnected();
+  const [more, setMore] = useState(false);
+  const closeMore = useCallback(() => setMore(false), []);
 
   useEffect(() => {
-    if (viewer.data === null) router.replace(`/sign-in?next=${encodeURIComponent(pathname ?? "/")}`);
+    if (viewer.data === null) router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
   }, [viewer.data, pathname, router]);
 
-  if (!viewer.data) {
-    return <p className="p-8 text-sm text-zinc-500">{viewer.isError ? 'No se pudo conectar con el servidor.' : 'Cargando…'}</p>;
-  }
+  if (!viewer.data) return <ShellSkeleton failed={viewer.isError} />;
+
+  const groups = visibleNav(viewer.data.permissions);
+  const tabs = groups.flatMap((g) => g.items).filter((i) => i.tab);
+  const tabActive = tabs.some((t) => isActive(t.href, pathname));
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
-          <Link href="/" className="font-semibold tracking-tight">
-            BusCore
+    <div className="min-h-dvh lg:pl-64">
+      <a href="#main" className="sr-only z-50 rounded-md bg-accent px-4 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        Saltar al contenido
+      </a>
+
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-8 border-r border-line bg-surface px-4 py-5 lg:flex">
+        <Link href="/" className="px-2" aria-label="BusCore, inicio">
+          <Wordmark />
+        </Link>
+        <div className="flex-1 overflow-y-auto">
+          <NavGroups groups={groups} pathname={pathname} />
+        </div>
+        <div className="flex flex-col gap-4 border-t border-line pt-4">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <LiveDot withLabel />
+            <ThemeSwitch compact />
+          </div>
+          <UserBlock viewer={viewer.data} />
+        </div>
+      </aside>
+
+      <header className="sticky top-0 z-20 border-b border-line bg-bg/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <Link href="/" aria-label="BusCore, inicio" className="lg:hidden">
+            <BrandMark className="size-9" />
           </Link>
           <SearchBox key={searchInitial} initial={searchInitial} />
-          <Link href="/concepts" className="shrink-0 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-            Conceptos
-          </Link>
-          {viewer.data.permissions.includes('study:use') && (
-            <Link href="/study" className="shrink-0 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-              Repasar
-            </Link>
-          )}
-          <Link href="/ask" className="shrink-0 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-            Preguntar
-          </Link>
-          {viewer.data.permissions.includes('system:read') && (
-            <>
-              <Link href="/admin/concepts" className="shrink-0 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-                Revisión
-              </Link>
-              <Link href="/admin/ai" className="shrink-0 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-                IA
-              </Link>
-            </>
-          )}
-          {viewer.data.permissions.includes('audio:upload') && (
-            <Link href="/upload" className="shrink-0 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-              Subir clase
-            </Link>
-          )}
-          {viewer.data.permissions.includes('apk:download') && (
-            <Link href="/downloads" className="shrink-0 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">
-              App Android
-            </Link>
-          )}
-          <span
-            title={live ? 'Actualizaciones en vivo conectadas' : 'Sin conexión en vivo: se actualiza cada pocos segundos'}
-            className={`h-2 w-2 shrink-0 rounded-full ${live ? 'bg-emerald-500' : 'bg-zinc-400'}`}
-          />
-          <span className="hidden text-sm text-zinc-600 sm:inline dark:text-zinc-300">{viewer.data.displayName}</span>
-          <SignOutButton />
+          <span className="lg:hidden">
+            <LiveDot />
+          </span>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+
+      <main id="main" key={pathname} className="mx-auto w-full max-w-6xl animate-enter px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-8 lg:pb-12">
+        {children}
+      </main>
+
+      <nav aria-label="Pestañas" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+        <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
+          {tabs.map((t) => {
+            const active = isActive(t.href, pathname);
+            return (
+              <li key={t.href}>
+                <Link href={t.href} aria-current={active ? 'page' : undefined} className="group flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium">
+                  <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-all duration-200 ${active ? 'bg-accent-soft text-accent-strong' : 'text-muted group-active:scale-90'}`}>
+                    <t.Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className={active ? 'text-ink' : 'text-muted'}>{t.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog" aria-expanded={more} className="group flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium">
+              <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-all duration-200 ${!tabActive ? 'bg-accent-soft text-accent-strong' : 'text-muted group-active:scale-90'}`}>
+                <LayoutGrid className="size-5" aria-hidden />
+              </span>
+              <span className={!tabActive ? 'text-ink' : 'text-muted'}>Más</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <MoreSheet open={more} onClose={closeMore} groups={groups} pathname={pathname} viewer={viewer.data} />
     </div>
   );
 }
