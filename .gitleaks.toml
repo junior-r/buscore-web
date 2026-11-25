@@ -1,0 +1,9 @@
+# gitleaks (MIT) config for CI. Default rules plus one allowlist entry:
+# contracts.lock only holds the backend tag and the SHA-256 of contracts/openapi.json.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Contract pin: a public content hash, not a credential"
+paths = ['''^contracts\.lock$''']
+regexes = ['''openapi\.sha256=[0-9a-f]{64}''']
