@@ -1,4 +1,4 @@
-import { BookOpenCheck, Bot, Home, Lightbulb, MessageCircleQuestion, ShieldCheck, Smartphone, Upload, type LucideIcon } from 'lucide-react';
+import { BookOpenCheck, Bot, FolderTree, Home, Lightbulb, MessageCircleQuestion, ShieldCheck, Smartphone, Upload, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   readonly href: string;
@@ -11,7 +11,7 @@ export interface NavItem {
   readonly tab?: boolean;
 }
 
-export type NavItemKey = 'home' | 'concepts' | 'study' | 'ask' | 'upload' | 'downloads' | 'review' | 'ai';
+export type NavItemKey = 'home' | 'concepts' | 'study' | 'ask' | 'catalog' | 'upload' | 'downloads' | 'review' | 'ai';
 
 export interface NavGroup {
   /** Key under `nav.groups`. */
@@ -32,6 +32,7 @@ export const NAV: readonly NavGroup[] = [
   {
     label: 'content',
     items: [
+      { href: '/catalog', label: 'catalog', Icon: FolderTree, needs: 'content:read' },
       { href: '/upload', label: 'upload', Icon: Upload, needs: 'audio:upload' },
       { href: '/downloads', label: 'downloads', Icon: Smartphone, needs: 'apk:download' },
     ],

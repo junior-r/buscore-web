@@ -1,14 +1,17 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Inbox } from 'lucide-react';
+import { ArrowRight, FolderPlus, Inbox, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { UploadForm } from '@/features/audio-upload';
+import { useState, type ReactNode } from 'react';
+import { UploadForm, type UploadCatalogSlots } from '@/features/audio-upload';
+import { CreateCatalogItemDialog, type CatalogTarget } from '@/features/manage-catalog';
+import { categoriesQuery } from '@/entities/category';
+import { canCreateRootCategory, canWriteIn, viewerQuery } from '@/entities/viewer';
 import { audioJobQuery, hasTranscript, JobStateBadge, pollInterval } from '@/entities/audio-job';
 import { useSseConnected } from '@/shared/lib';
-import { Card, EmptyState, PageHeader } from '@/shared/ui';
+import { Button, Card, EmptyState, PageHeader } from '@/shared/ui';
 
 /** Live status of one upload: SSE invalidates it; polling only while SSE is down. */
 function UploadedJob({ id, title }: { id: string; title: string }) {
@@ -33,14 +36,77 @@ function UploadedJob({ id, title }: { id: string; title: string }) {
   );
 }
 
+/** Category/topic creation next to the selects, limited to where the viewer may write. */
+function useCatalogSlots(): { slots: UploadCatalogSlots; dialog: ReactNode } {
+  const t = useTranslations('catalog');
+  const viewer = useQuery(viewerQuery());
+  const categories = useQuery(categoriesQuery());
+  const [target, setTarget] = useState<CatalogTarget | null>(null);
+  // What to select in the form once the dialog creates something (by kind).
+  const [pick, setPick] = useState<{ category?: (id: string) => void; topic?: (id: string) => void }>({});
+  const v = viewer.data;
+  const byId = new Map((categories.data ?? []).map((c) => [c.id, c]));
+
+  const open = (next: CatalogTarget, select: (id: string) => void) => {
+    setTarget(next);
+    setPick(next.kind === 'category' ? { category: select } : { topic: select });
+  };
+
+  const slots: UploadCatalogSlots = {
+    categoryAction: (select) =>
+      v && canCreateRootCategory(v) ? (
+        <Button variant="secondary" size="md" aria-label={t('newCategory')} title={t('newCategory')} icon={<FolderPlus className="size-4" aria-hidden />} onClick={() => open({ kind: 'category', parent: null }, select)} />
+      ) : null,
+    topicAction: (categoryId, select) => {
+      const category = byId.get(categoryId);
+      if (!v || !category || !canWriteIn(v, category.ancestorIds)) return null;
+      return <Button variant="secondary" size="md" aria-label={t('newTopic')} title={t('newTopic')} icon={<Plus className="size-4" aria-hidden />} onClick={() => open({ kind: 'topic', category }, select)} />;
+    },
+    noCategories: (select) => (
+      <EmptyState
+        icon={<FolderPlus />}
+        title={t('emptyTitle')}
+        action={
+          v && canCreateRootCategory(v) ? (
+            <Button icon={<FolderPlus className="size-4" aria-hidden />} onClick={() => open({ kind: 'category', parent: null }, select)}>
+              {t('createFirst')}
+            </Button>
+          ) : undefined
+        }
+      >
+        {v && canCreateRootCategory(v) ? t('emptyOwnerBody') : t('emptyNoAccessBody')}
+      </EmptyState>
+    ),
+  };
+
+  const dialog = (
+    <CreateCatalogItemDialog
+      target={target}
+      onClose={() => setTarget(null)}
+      onCreated={(item) => {
+        if (item.kind === 'topic') return pick.topic?.(item.value.id);
+        pick.category?.(item.value.id);
+        // A new category has no topics yet: offer the next step right away (the form then
+        // selects the only topic by itself).
+        if (v && canWriteIn(v, item.value.ancestorIds)) {
+          setPick({});
+          setTarget({ kind: 'topic', category: item.value });
+        }
+      }}
+    />
+  );
+  return { slots, dialog };
+}
+
 export function UploadPanel() {
   const [uploads, setUploads] = useState<{ id: string; title: string }[]>([]);
   const t = useTranslations('upload');
+  const { slots, dialog } = useCatalogSlots();
   return (
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('description')} />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <UploadForm onUploaded={(id, title) => setUploads((list) => [{ id, title }, ...list])} />
+        <UploadForm slots={slots} onUploaded={(id, title) => setUploads((list) => [{ id, title }, ...list])} />
         <section className="flex flex-col gap-3" aria-labelledby="uploads-title">
           <h2 id="uploads-title" className="text-lg font-semibold">
             {t('thisSession')}
@@ -58,6 +124,7 @@ export function UploadPanel() {
           )}
         </section>
       </div>
+      {dialog}
     </div>
   );
 }
