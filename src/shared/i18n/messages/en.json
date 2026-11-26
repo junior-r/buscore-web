@@ -416,7 +416,8 @@
     "notesPlaceholder": "Release notes (plain text)",
     "minSupported": "Minimum supported version",
     "withdraw": "Withdraw",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "statusArchived": "Archived"
   },
   "ai": {
     "eyebrow": "Admin",
@@ -494,7 +495,8 @@
       "TIMELINE_CONFLICT": "The order changed meanwhile. The class was reloaded: try again.",
       "TIMELINE_MISMATCH": "The new order does not match the class audio. Reload the page.",
       "ASSET_BUSY": "That audio is still processing; remove it when it finishes.",
-      "ASSET_NOT_FOUND": "That audio is no longer in the class."
+      "ASSET_NOT_FOUND": "That audio is no longer in the class.",
+      "CAPTCHA_FAILED": "We could not verify you are a person. Complete the check and try again."
     },
     "upload": {
       "fallback": "Could not upload the file. Try again to resume.",
@@ -533,6 +535,10 @@
     },
     "signIn": {
       "fallback": "Could not sign in."
+    },
+    "invite": {
+      "fallback": "Could not accept the invitation.",
+      "EMAIL_ALREADY_REGISTERED": "An account with this email already exists. Sign in with it."
     }
   },
   "catalog": {
@@ -579,5 +585,19 @@
       "cancelled": "Moving “{name}” cancelled.",
       "instructions": "To move an audio, press space or Enter, use the up and down arrows, then press space or Enter again to drop it. Escape cancels."
     }
+  },
+  "invite": {
+    "metaTitle": "Accept invitation",
+    "title": "Create your account",
+    "intro": "You were invited to BusCore. Choose your name and a password, then sign in with your email.",
+    "name": "Your name",
+    "password": "Password",
+    "passwordHint": "At least {min} characters.",
+    "passwordShort": "Too short: at least {min} characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Create account",
+    "created": "Account created. You can sign in now.",
+    "haveAccount": "Already have an account? Sign in"
   }
 }

@@ -416,7 +416,8 @@
     "notesPlaceholder": "Notas de versión (texto plano)",
     "minSupported": "Versión mínima soportada",
     "withdraw": "Retirar",
-    "saved": "Cambios guardados."
+    "saved": "Cambios guardados.",
+    "statusArchived": "Archivada"
   },
   "ai": {
     "eyebrow": "Administración",
@@ -494,7 +495,8 @@
       "TIMELINE_CONFLICT": "El orden cambió mientras tanto. Se recargó la clase: vuelve a intentarlo.",
       "TIMELINE_MISMATCH": "El nuevo orden no coincide con los audios de la clase. Recarga la página.",
       "ASSET_BUSY": "Ese audio aún se está procesando; quítalo cuando termine.",
-      "ASSET_NOT_FOUND": "Ese audio ya no está en la clase."
+      "ASSET_NOT_FOUND": "Ese audio ya no está en la clase.",
+      "CAPTCHA_FAILED": "No pudimos verificar que eres una persona. Completa la verificación e inténtalo otra vez."
     },
     "upload": {
       "fallback": "No se pudo subir el archivo. Se reintentará si vuelves a intentarlo.",
@@ -533,6 +535,10 @@
     },
     "signIn": {
       "fallback": "No se pudo iniciar sesión."
+    },
+    "invite": {
+      "fallback": "No se pudo aceptar la invitación.",
+      "EMAIL_ALREADY_REGISTERED": "Ya existe una cuenta con este correo. Entra con ella."
     }
   },
   "catalog": {
@@ -579,5 +585,19 @@
       "cancelled": "Movimiento de «{name}» cancelado.",
       "instructions": "Para mover un audio, pulsa espacio o Intro, usa las flechas arriba y abajo, y pulsa espacio o Intro otra vez para soltarlo. Escape cancela."
     }
+  },
+  "invite": {
+    "metaTitle": "Aceptar invitación",
+    "title": "Crea tu cuenta",
+    "intro": "Te invitaron a BusCore. Elige tu nombre y una contraseña; luego entra con tu correo.",
+    "name": "Tu nombre",
+    "password": "Contraseña",
+    "passwordHint": "Al menos {min} caracteres.",
+    "passwordShort": "Faltan caracteres: mínimo {min}.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "submit": "Crear cuenta",
+    "created": "Cuenta creada. Ya puedes entrar.",
+    "haveAccount": "¿Ya tienes cuenta? Entrar"
   }
 }

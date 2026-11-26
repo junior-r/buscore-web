@@ -184,7 +184,10 @@ RBAC: hide what the user cannot use, but never rely on the UI for security — t
   go to the backend, the rest to this app. `next.config.ts` rewrites mirror this for local dev only.
 - Session cookies are `HttpOnly; Secure; SameSite=Lax`, set by the backend; CSRF token on
   mutations.
-- CSP: `default-src 'self'; connect-src 'self'; frame-ancestors 'none'`. Turnstile (free) on sign-in.
+- CSP: `default-src 'self'; connect-src 'self'; frame-ancestors 'none'`; `https://challenges.cloudflare.com`
+  only in `script-src` and `frame-src` (Turnstile). Turnstile (free) on `/sign-in` and `/invite/[token]`:
+  the site key comes from `GET /api/v1/auth/config` at runtime (null = no widget, e.g. dev);
+  `features/auth` `useHumanCheck` (token, `reset()` after each attempt) + `shared/ui` `Turnstile`.
 - The Docker image is built here and run by the backend repo's compose stack.
 
 ---
