@@ -2,9 +2,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Hourglass, LocateFixed, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { JobStateBadge, pollInterval } from '@/entities/audio-job';
 import { findActiveSegment, peaksQuery, sessionAudioUrl, sessionQuery, transcriptQuery } from '@/entities/session';
+import { useDescribeError } from '@/shared/i18n';
 import { formatClock, useSseConnected } from '@/shared/lib';
 import { Card, Notice, Skeleton, SkeletonList, Waveform } from '@/shared/ui';
 
@@ -32,6 +34,8 @@ function IconButton({ label, onClick, children, big }: { label: string; onClick:
  */
 export function SessionPlayer({ sessionId, startSec }: { sessionId: string; startSec?: number }) {
   const live = useSseConnected();
+  const t = useTranslations('session');
+  const describe = useDescribeError();
   const session = useQuery({
     ...sessionQuery(sessionId),
     refetchInterval: (q) => (q.state.data?.transcriptReady ? false : pollInterval(q.state.data?.latestJob?.state, live)),
@@ -92,7 +96,7 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
   if (session.isPending)
     return (
       <div className="flex flex-col gap-4" role="status">
-        <span className="sr-only">Cargando clase…</span>
+        <span className="sr-only">{t('loading')}</span>
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-9 w-2/3" />
         <Skeleton className="h-36 w-full rounded-xl" />
@@ -100,7 +104,7 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
     );
   if (session.isError) {
     const missing = (session.error as { code?: string }).code === 'SESSION_NOT_FOUND';
-    return <Notice tone="danger">{missing ? 'Esta clase no existe o no tienes acceso.' : 'No se pudo cargar la clase.'}</Notice>;
+    return <Notice tone="danger">{missing ? t('notFound') : describe(session.error)}</Notice>;
   }
   const s = session.data;
 
@@ -122,7 +126,7 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
       {s.hasAudio ? (
         <Card className="sticky top-[4.5rem] z-10 flex flex-col gap-3 p-4 sm:p-5">
           {peaks.data && peaks.data.data.length > 0 ? (
-            <Waveform peaks={peaks.data.data} progress={durationMs ? nowMs / durationMs : 0} onSeek={(fraction) => durationMs && seek(fraction * durationMs)} />
+            <Waveform label={t('waveform')} peaks={peaks.data.data} progress={durationMs ? nowMs / durationMs : 0} onSeek={(fraction) => durationMs && seek(fraction * durationMs)} />
           ) : (
             <div className="h-2 overflow-hidden rounded-full bg-surface-3">
               <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${durationMs ? (nowMs / durationMs) * 100 : 0}%` }} />
@@ -134,17 +138,17 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
               <span className="hidden sm:inline"> / {formatClock(durationMs)}</span>
             </span>
             <div className="flex flex-1 items-center justify-center gap-1 sm:gap-3">
-              <IconButton label="Atrás 10 segundos (j)" onClick={() => skip(-10)}>
+              <IconButton label={t('back10')} onClick={() => skip(-10)}>
                 <RotateCcw className="size-5" aria-hidden />
               </IconButton>
-              <IconButton big label={playing ? 'Pausar (k)' : 'Reproducir (k)'} onClick={toggle}>
+              <IconButton big label={playing ? t('pause') : t('play')} onClick={toggle}>
                 {playing ? <Pause className="size-6" aria-hidden /> : <Play className="ml-0.5 size-6" aria-hidden />}
               </IconButton>
-              <IconButton label="Adelante 10 segundos (l)" onClick={() => skip(10)}>
+              <IconButton label={t('forward10')} onClick={() => skip(10)}>
                 <RotateCw className="size-5" aria-hidden />
               </IconButton>
             </div>
-            <button type="button" onClick={cycleSpeed} aria-label={`Velocidad ${speed}x`} className="step flex h-9 w-14 items-center justify-center rounded-full border border-line font-mono text-xs font-medium hover:border-accent">
+            <button type="button" onClick={cycleSpeed} aria-label={t('speed', { speed })} className="step flex h-9 w-14 items-center justify-center rounded-full border border-line font-mono text-xs font-medium hover:border-accent">
               {speed}×
             </button>
           </div>
@@ -167,7 +171,7 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
           />
         </Card>
       ) : (
-        <Notice tone="info">El audio todavía se está procesando.</Notice>
+        <Notice tone="info">{t('audioProcessing')}</Notice>
       )}
 
       {!ready ? (
@@ -176,18 +180,16 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
             <Hourglass className="size-5" aria-hidden />
           </span>
           <p className="text-sm text-muted">
-            {s.latestJob?.state === 'WAITING_TRANSCRIPTION_API'
-              ? 'Esperando al servicio de transcripción. Se reanudará automáticamente.'
-              : 'La transcripción aparecerá aquí cuando esté lista.'}
+            {s.latestJob?.state === 'WAITING_TRANSCRIPTION_API' ? t('waitingTranscription') : t('transcriptSoon')}
           </p>
         </Card>
       ) : transcript.isPending ? (
-        <SkeletonList rows={6} className="h-12" label="Cargando transcripción…" />
+        <SkeletonList rows={6} className="h-12" label={t('transcriptLoading')} />
       ) : (
         <section aria-labelledby="transcript-title" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <h2 id="transcript-title" className="text-lg font-semibold">
-              Transcripción
+              {t('transcript')}
             </h2>
             <button
               type="button"
@@ -196,7 +198,7 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
               onClick={() => setFollow((f) => !f)}
               className={`step inline-flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-medium ${follow ? 'border-accent/40 bg-accent-soft text-accent-strong' : 'border-line text-muted'}`}
             >
-              <LocateFixed className="size-4" aria-hidden /> Seguir el audio
+              <LocateFixed className="size-4" aria-hidden /> {t('follow')}
             </button>
           </div>
           <ol ref={list} className="flex flex-col gap-0.5">

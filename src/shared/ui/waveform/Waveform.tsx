@@ -29,14 +29,15 @@ export interface WaveformProps {
   /** Playback position 0…1. */
   readonly progress: number;
   readonly onSeek: (fraction: number) => void;
-  readonly label?: string;
+  /** Accessible name (localized by the caller). */
+  readonly label: string;
 }
 
 /**
  * Static waveform drawn once per size/data (two canvases: base + played), so playback updates only
  * move a CSS clip instead of repainting on every timeupdate. Click, drag or arrow keys seek.
  */
-export function Waveform({ peaks, progress, onSeek, label = 'Forma de onda: clic para saltar' }: WaveformProps) {
+export function Waveform({ peaks, progress, onSeek, label }: WaveformProps) {
   const box = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
   const played = useRef<HTMLCanvasElement>(null);

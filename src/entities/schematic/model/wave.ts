@@ -22,10 +22,5 @@ export function wavePoints(levels: readonly (0 | 1)[], w: number, h: number): st
   return points.join(' ');
 }
 
-export const SCHEMATIC_KIND_LABELS = {
-  POWER_TREE: 'Árbol de alimentación',
-  POWER_SEQUENCE: 'Secuencia de encendido',
-  BLOCK: 'Bloques',
-  SIGNAL_FLOW: 'Flujo de señales',
-  STAGE_TOPOLOGY: 'Topología de la etapa',
-} as const;
+/** Diagram kinds in menu order; labels live in messages (`diagrams.kind.<KIND>`). */
+export const SCHEMATIC_KINDS = ['POWER_TREE', 'POWER_SEQUENCE', 'BLOCK', 'SIGNAL_FLOW', 'STAGE_TOPOLOGY'] as const;

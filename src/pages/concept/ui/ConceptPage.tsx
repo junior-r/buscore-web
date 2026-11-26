@@ -3,40 +3,45 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Gauge, PlayCircle, Quote } from 'lucide-react';
 import Link from 'next/link';
-import { CONCEPT_KIND_LABELS, ConceptChip, conceptQuery, groundingLabel, relationLabel } from '@/entities/concept';
+import { useTranslations } from 'next-intl';
+import { ConceptChip, conceptQuery, isGrounded, relationKey } from '@/entities/concept';
+import { useDescribeError } from '@/shared/i18n';
 import { formatClock } from '@/shared/lib';
 import { Badge, Card, Notice, SectionTitle, Skeleton } from '@/shared/ui';
 import { AppShell } from '@/widgets/app-shell';
 
 /** Concept: definition, aliases, the lecture moments that explain it, relations and measurements. */
 export function ConceptPage({ id }: { id: string }) {
+  const t = useTranslations('concepts');
+  const tn = useTranslations('nav.items');
+  const describe = useDescribeError();
   const concept = useQuery(conceptQuery(id));
   return (
     <AppShell>
       <Link href="/concepts" className="draw mb-5 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden /> Conceptos
+        <ArrowLeft className="size-4" aria-hidden /> {tn('concepts')}
       </Link>
       {concept.isPending ? (
         <div role="status" className="flex flex-col gap-3">
-          <span className="sr-only">Cargando…</span>
+          <span className="sr-only">{t('loading')}</span>
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-10 w-1/2" />
           <Skeleton className="h-20 w-full" />
         </div>
       ) : concept.isError ? (
-        <Notice tone="danger">No existe o no tienes acceso a este concepto.</Notice>
+        <Notice tone="danger">{(concept.error as { code?: string }).code === 'CONCEPT_NOT_FOUND' ? t('notFound') : describe(concept.error)}</Notice>
       ) : (
         <article className="flex flex-col gap-8">
           <header className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="accent">{CONCEPT_KIND_LABELS[concept.data.kind]}</Badge>
-              {concept.data.status !== 'VERIFIED' && <Badge tone="warn">Sin verificar</Badge>}
+              <Badge tone="accent">{t(`kind.${concept.data.kind}`)}</Badge>
+              {concept.data.status !== 'VERIFIED' && <Badge tone="warn">{t('unverifiedTitle')}</Badge>}
             </div>
             <h1 className="text-3xl font-semibold sm:text-4xl">{concept.data.canonicalName}</h1>
             <p className="max-w-3xl text-lg leading-relaxed text-muted">{concept.data.definition}</p>
             {(concept.data.aliases.length > 0 || concept.data.partNumbers.length > 0) && (
               <div className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
-                También:
+                {t('also')}
                 {[...concept.data.aliases, ...concept.data.partNumbers]
                   .filter((a, i, all) => a !== concept.data.canonicalName && all.indexOf(a) === i)
                   .map((a) => (
@@ -51,7 +56,7 @@ export function ConceptPage({ id }: { id: string }) {
           <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
             <section className="flex flex-col gap-3" aria-labelledby="mentions-title">
               <SectionTitle>
-                <span id="mentions-title">En clase</span>
+                <span id="mentions-title">{t('inClass')}</span>
               </SectionTitle>
               <ul className="flex flex-col gap-3">
                 {concept.data.mentions.map((m) => (
@@ -66,7 +71,7 @@ export function ConceptPage({ id }: { id: string }) {
                           <span className="truncate">
                             {m.topic.name} · {m.sessionTitle}
                           </span>
-                          <span className="ml-auto">{groundingLabel(m.groundingScore)}</span>
+                          <span className="ml-auto">{isGrounded(m.groundingScore) ? t('groundingVerified') : t('groundingUnverified')}</span>
                         </span>
                       </span>
                     </Link>
@@ -79,12 +84,12 @@ export function ConceptPage({ id }: { id: string }) {
               {concept.data.relations.length > 0 && (
                 <Card as="section" className="flex flex-col gap-3 p-4" aria-labelledby="rel-title">
                   <h2 id="rel-title" className="font-semibold">
-                    Relaciones
+                    {t('relations')}
                   </h2>
                   <ul className="flex flex-col gap-2.5 text-sm">
                     {concept.data.relations.map((r) => (
                       <li key={`${r.type}-${r.direction}-${r.concept.id}`} className="flex flex-col items-start gap-1">
-                        <span className="text-xs text-muted">{relationLabel(r.type, r.direction)}</span>
+                        <span className="text-xs text-muted">{t(relationKey(r.type, r.direction))}</span>
                         <ConceptChip concept={r.concept} />
                       </li>
                     ))}
@@ -94,7 +99,7 @@ export function ConceptPage({ id }: { id: string }) {
               {concept.data.measurements.length > 0 && (
                 <Card as="section" className="flex flex-col gap-3 p-4" aria-labelledby="val-title">
                   <h2 id="val-title" className="flex items-center gap-2 font-semibold">
-                    <Gauge className="size-4 text-accent" aria-hidden /> Valores mencionados
+                    <Gauge className="size-4 text-accent" aria-hidden /> {t('values')}
                   </h2>
                   <ul className="flex flex-col divide-y divide-line text-sm">
                     {concept.data.measurements.map((m) => (

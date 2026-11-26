@@ -1,4 +1,8 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+// i18n without locale URLs: src/app/i18n/request.ts picks the locale per request.
+const withNextIntl = createNextIntlPlugin('./src/app/i18n/request.ts');
 
 const isDev = process.env.NODE_ENV === 'development';
 const backend = process.env.BACKEND_INTERNAL_URL ?? 'http://localhost:3010';
@@ -50,4 +54,4 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default withNextIntl(config);

@@ -2,20 +2,21 @@
 
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useRef, useState, type FormEvent } from 'react';
 import { Mic, SendHorizontal, Sparkles, Volume2 } from 'lucide-react';
 import { formatClock } from '@/shared/lib';
-import { Button, Notice } from '@/shared/ui';
-import { askText, askVoice, isSttUnavailable, type QaResult, type VoiceAnswer } from '../api/ask';
+import { Button, Notice, notify } from '@/shared/ui';
+import { askText, askVoice, type QaResult, type VoiceAnswer } from '../api/ask';
 import { MAX_CLIP_MS, pickMimeType, plainSnippet } from '../model/recorder';
 
 type Answer = QaResult & Partial<Pick<VoiceAnswer, 'transcript' | 'audioUrl' | 'spokenText'>>;
 
 /** Reads `text` with the browser's own TTS (fallback when the server has no audio). */
-function speakLocally(text: string) {
+function speakLocally(text: string, lang: string) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'es-ES';
+  u.lang = lang;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
 }
@@ -27,43 +28,43 @@ function speakLocally(text: string) {
 export function AskPanel() {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
+  const t = useTranslations('ask');
+  const lang = t('speechLang');
 
   const play = (a: Answer) => {
     if (a.audioUrl) {
       audio.current?.pause();
       audio.current = new Audio(a.audioUrl);
-      audio.current.play().catch(() => a.spokenText && speakLocally(a.spokenText));
+      audio.current.play().catch(() => a.spokenText && speakLocally(a.spokenText, lang));
     } else {
       const text = a.spokenText ?? a.short ?? (a.excerpts[0] ? plainSnippet(a.excerpts[0].snippet) : null);
-      if (text) speakLocally(text);
+      if (text) speakLocally(text, lang);
     }
   };
 
-  const text = useMutation({ mutationFn: askText, onSuccess: (r) => setAnswer(r) });
+  // Failures (incl. LIVE_ENGINE_UNAVAILABLE → "type your question") go to the global toast by code.
+  const text = useMutation({ mutationFn: askText, meta: { errorContext: 'ask' }, onSuccess: (r) => setAnswer(r) });
   const voice = useMutation({
     mutationFn: askVoice,
+    meta: { errorContext: 'ask' },
     onSuccess: (r) => {
       setAnswer(r);
       setQuestion(r.transcript);
       play(r);
     },
-    onError: (e) => setNotice(isSttUnavailable(e) ? 'El reconocimiento de voz no está disponible ahora: escribe la pregunta.' : 'No se pudo procesar el audio.'),
   });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    setNotice(null);
     if (question.trim().length >= 3) text.mutate(question.trim());
   };
 
   const startRecording = async () => {
-    setNotice(null);
     const mimeType = pickMimeType((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t));
-    if (!mimeType || !navigator.mediaDevices) return setNotice('Este navegador no puede grabar audio: escribe la pregunta.');
+    if (!mimeType || !navigator.mediaDevices) return void notify('warn', t('noRecorder'));
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const chunks: Blob[] = [];
@@ -80,7 +81,7 @@ export function AskPanel() {
       setRecording(true);
       setTimeout(() => rec.state === 'recording' && rec.stop(), MAX_CLIP_MS);
     } catch {
-      setNotice('Sin permiso para usar el micrófono: escribe la pregunta.');
+      notify('warn', t('noMic'));
     }
   };
   const stopRecording = () => recorder.current?.state === 'recording' && recorder.current.stop();
@@ -99,8 +100,8 @@ export function AskPanel() {
             }
           }}
           rows={2}
-          placeholder="¿Qué habilita el VCORE? ¿Cómo mido un MOSFET en corto?"
-          aria-label="Pregunta"
+          placeholder={t('placeholder')}
+          aria-label={t('label')}
           className="w-full resize-none bg-transparent px-1 text-base text-ink placeholder:text-muted/70 focus:outline-none"
         />
         <div className="flex items-center justify-between gap-3">
@@ -117,18 +118,18 @@ export function AskPanel() {
             }`}
           >
             <Mic className="size-4" aria-hidden />
-            {recording ? 'Grabando… suelta para enviar' : 'Mantén para hablar'}
+            {recording ? t('recording') : t('holdToTalk')}
           </button>
           <Button type="submit" loading={busy} disabled={question.trim().length < 3} icon={busy ? undefined : <SendHorizontal className="size-4" aria-hidden />}>
-            Preguntar
+            {t('submit')}
           </Button>
         </div>
       </form>
       {!answer && !busy && (
         <div className="flex flex-wrap gap-2">
-          {SUGGESTIONS.map((sq) => (
-            <button key={sq} type="button" onClick={() => { setQuestion(sq); text.mutate(sq); }} className="step rounded-full border border-line bg-surface px-3 py-2 text-sm text-muted hover:border-accent hover:text-ink">
-              {sq}
+          {SUGGESTIONS.map((key) => (
+            <button key={key} type="button" onClick={() => { const sq = t(key); setQuestion(sq); text.mutate(sq); }} className="step rounded-full border border-line bg-surface px-3 py-2 text-sm text-muted hover:border-accent hover:text-ink">
+              {t(key)}
             </button>
           ))}
         </div>
@@ -140,36 +141,35 @@ export function AskPanel() {
             <span className="size-2 animate-bounce rounded-full bg-accent [animation-delay:-0.15s]" />
             <span className="size-2 animate-bounce rounded-full bg-accent" />
           </span>
-          Buscando en tus clases…
+          {t('thinking')}
         </div>
       )}
-      {notice && <Notice tone="warn">{notice}</Notice>}
-      {(text.error || (voice.error && !notice)) && <Notice tone="danger">No se pudo responder.</Notice>}
       {answer && <AnswerView answer={answer} onListen={() => play(answer)} />}
     </div>
   );
 }
 
-const SUGGESTIONS = ['¿Qué es el VCORE?', '¿Cómo mido un MOSFET en corto?', '¿Cuál es la secuencia de encendido?'];
+const SUGGESTIONS = ['suggestion1', 'suggestion2', 'suggestion3'] as const;
 
 function AnswerView({ answer, onListen }: { answer: Answer; onListen: () => void }) {
+  const t = useTranslations('ask');
   const list = answer.mode === 'ANSWER' ? answer.citations : answer.excerpts;
   return (
-    <section className="flex animate-enter flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-label="Respuesta">
+    <section className="flex animate-enter flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-label={t('answer')}>
       <div className="flex items-start justify-between gap-3">
         <span className="flex items-center gap-2 text-sm font-semibold text-accent">
-          <Sparkles className="size-4" aria-hidden /> Respuesta
+          <Sparkles className="size-4" aria-hidden /> {t('answer')}
         </span>
         {(answer.short || answer.spokenText || list.length > 0) && (
           <Button variant="soft" size="sm" onClick={onListen} icon={<Volume2 className="size-4" aria-hidden />}>
-            Escuchar
+            {t('listen')}
           </Button>
         )}
       </div>
-      {answer.transcript && <p className="text-sm text-muted">Escuché: «{answer.transcript}»</p>}
+      {answer.transcript && <p className="text-sm text-muted">{t('heard', { text: answer.transcript })}</p>}
       {answer.mode === 'ANSWER' && <p className="text-lg leading-relaxed">{answer.answer}</p>}
-      {answer.mode === 'NOT_COVERED' && <p className="text-lg">No encontré eso en tus clases.</p>}
-      {answer.mode === 'EXCERPTS_ONLY' && <Notice tone="warn">{answer.degradedReason ?? 'Sin respuesta generada.'} Estos son los momentos más relevantes:</Notice>}
+      {answer.mode === 'NOT_COVERED' && <p className="text-lg">{t('notCovered')}</p>}
+      {answer.mode === 'EXCERPTS_ONLY' && <Notice tone="warn">{t('excerptsIntro', { reason: answer.degradedReason ?? t('noAnswer') })}</Notice>}
       {list.length > 0 && (
         <ol className="flex flex-col gap-2 border-t border-line pt-4">
           {list.map((c) => (

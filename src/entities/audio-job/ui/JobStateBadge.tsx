@@ -1,5 +1,8 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import { Badge, type Tone } from '@/shared/ui';
-import { AI_QUOTA_WAIT, isSettled, JOB_STATE_LABELS, type AudioJobState } from '../model/job-state';
+import { AI_QUOTA_WAIT, isAudioJobState, isSettled, type AudioJobState } from '../model/job-state';
 
 const TONE: Partial<Record<AudioJobState, Tone>> = {
   TRANSCRIPT_RECEIVED: 'success',
@@ -15,10 +18,12 @@ const TONE: Partial<Record<AudioJobState, Tone>> = {
  * waiting ("resumes automatically"), never as an error. Active states pulse.
  */
 export function JobStateBadge({ state, errorCode }: { state: string; errorCode?: string | null }) {
+  const t = useTranslations('jobState');
   const quotaWait = state === 'ENRICHING' && errorCode === AI_QUOTA_WAIT;
-  const label = quotaWait ? 'Esperando cuota de IA' : (JOB_STATE_LABELS[state as AudioJobState] ?? state);
-  const tone: Tone = quotaWait ? 'warn' : (TONE[state as AudioJobState] ?? 'info');
-  const hint = state === 'WAITING_TRANSCRIPTION_API' || quotaWait ? 'Se reanudará automáticamente' : undefined;
+  const known = isAudioJobState(state);
+  const label = quotaWait ? t('quotaWait') : known ? t(state) : state;
+  const tone: Tone = quotaWait ? 'warn' : ((known && TONE[state]) || 'info');
+  const hint = state === 'WAITING_TRANSCRIPTION_API' || quotaWait ? t('resumesHint') : undefined;
   return (
     <Badge tone={tone} dot pulse={!isSettled(state)} title={hint}>
       {label}

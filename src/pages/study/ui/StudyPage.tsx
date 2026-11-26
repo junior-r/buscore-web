@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { PartyPopper, RefreshCw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { nextQueue, studyKeys, studyQueueQuery, type StudyCard } from '@/entities/study-card';
 import { ReviewCard } from '@/features/review-card';
@@ -20,6 +21,7 @@ function Stat({ value, label, tone }: { value: number; label: string; tone: stri
 /** Review deck: due cards first (FSRS), then new ones; "Otra vez" repeats at the end. */
 export function StudyPage() {
   const queryClient = useQueryClient();
+  const t = useTranslations('study');
   const queue = useQuery(studyQueueQuery());
   const [session, setSession] = useState<StudyCard[] | null>(null);
   const [done, setDone] = useState(0);
@@ -32,14 +34,14 @@ export function StudyPage() {
     <AppShell>
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <PageHeader
-          eyebrow="Repaso espaciado"
-          title="Repasar"
+          eyebrow={t('eyebrow')}
+          title={t('title')}
           actions={
             queue.data && (
               <div className="flex gap-2">
-                <Stat value={queue.data.dueCount} label="pendientes" tone="text-warn" />
-                <Stat value={queue.data.newCount} label="nuevas" tone="text-info" />
-                <Stat value={queue.data.reviewedToday + done} label="hoy" tone="text-success" />
+                <Stat value={queue.data.dueCount} label={t('due')} tone="text-warn" />
+                <Stat value={queue.data.newCount} label={t('new')} tone="text-info" />
+                <Stat value={queue.data.reviewedToday + done} label={t('today')} tone="text-success" />
               </div>
             )
           }
@@ -47,11 +49,11 @@ export function StudyPage() {
         {queue.isPending ? (
           <Skeleton className="h-80 w-full rounded-2xl" />
         ) : queue.isError ? (
-          <Notice tone="danger">No se pudo cargar el repaso.</Notice>
+          <Notice tone="danger">{t('loadFailed')}</Notice>
         ) : current ? (
           <>
             <div className="flex items-center gap-3">
-              <ProgressBar value={total ? done / total : 0} label="Progreso de la sesión" />
+              <ProgressBar value={total ? done / total : 0} label={t('progress')} />
               <span className="shrink-0 font-mono text-xs tabular-nums text-muted">
                 {done}/{total}
               </span>
@@ -68,7 +70,7 @@ export function StudyPage() {
         ) : (
           <EmptyState
             icon={<PartyPopper />}
-            title={done > 0 ? `¡Listo! Repasaste ${done} tarjeta${done === 1 ? '' : 's'}` : 'Nada que repasar ahora'}
+            title={done > 0 ? t('doneTitle', { count: done }) : t('emptyTitle')}
             action={
               <Button
                 variant="secondary"
@@ -78,11 +80,11 @@ export function StudyPage() {
                   void queryClient.invalidateQueries({ queryKey: studyKeys.all });
                 }}
               >
-                Buscar más tarjetas
+                {t('findMore')}
               </Button>
             }
           >
-            Las tarjetas aparecen cuando una clase termina de analizarse y vuelven justo antes de que las olvides.
+            {t('emptyBody')}
           </EmptyState>
         )}
       </div>

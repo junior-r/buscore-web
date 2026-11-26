@@ -1,7 +1,7 @@
 import { Upload, type DetailedError } from 'tus-js-client';
 import { refreshSession } from '@/shared/api';
 import { uuidv7 } from '@/shared/lib';
-import { mediaTypeOf, problemCode, uploadErrorMessage } from './upload-errors';
+import { mediaTypeOf, problemCode } from './upload-errors';
 
 /** Same origin: dev rewrites /files/* to BusCore's tusd (:8085); production routes it via Cloudflare. */
 export const TUS_ENDPOINT = '/files/';
@@ -11,7 +11,8 @@ export const CHUNK_BYTES = 16 * 1024 * 1024;
 export interface UploadCallbacks {
   onProgress(sent: number, total: number): void;
   onSuccess(audioJobId: string): void;
-  onError(message: string, code?: string): void;
+  /** Backend problem code (tus rejection), or undefined for network/unknown failures. */
+  onError(code: string | undefined): void;
 }
 
 const csrf = () =>
@@ -80,6 +81,6 @@ export class AudioUploader {
       this.upload.start();
       return;
     }
-    this.cb.onError(uploadErrorMessage(code), code);
+    this.cb.onError(code);
   }
 }

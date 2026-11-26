@@ -2,7 +2,8 @@ import { BookOpenCheck, Bot, Home, Lightbulb, MessageCircleQuestion, ShieldCheck
 
 export interface NavItem {
   readonly href: string;
-  readonly label: string;
+  /** Key under `nav.items`. */
+  readonly label: NavItemKey;
   readonly Icon: LucideIcon;
   /** Permission the viewer needs to see the link (the backend enforces it anyway). */
   readonly needs?: string;
@@ -10,33 +11,36 @@ export interface NavItem {
   readonly tab?: boolean;
 }
 
+export type NavItemKey = 'home' | 'concepts' | 'study' | 'ask' | 'upload' | 'downloads' | 'review' | 'ai';
+
 export interface NavGroup {
-  readonly label: string;
+  /** Key under `nav.groups`. */
+  readonly label: 'study' | 'content' | 'admin';
   readonly items: readonly NavItem[];
 }
 
 export const NAV: readonly NavGroup[] = [
   {
-    label: 'Estudiar',
+    label: 'study',
     items: [
-      { href: '/', label: 'Inicio', Icon: Home, tab: true },
-      { href: '/concepts', label: 'Conceptos', Icon: Lightbulb, tab: true },
-      { href: '/study', label: 'Repasar', Icon: BookOpenCheck, needs: 'study:use', tab: true },
-      { href: '/ask', label: 'Preguntar', Icon: MessageCircleQuestion, tab: true },
+      { href: '/', label: 'home', Icon: Home, tab: true },
+      { href: '/concepts', label: 'concepts', Icon: Lightbulb, tab: true },
+      { href: '/study', label: 'study', Icon: BookOpenCheck, needs: 'study:use', tab: true },
+      { href: '/ask', label: 'ask', Icon: MessageCircleQuestion, tab: true },
     ],
   },
   {
-    label: 'Contenido',
+    label: 'content',
     items: [
-      { href: '/upload', label: 'Subir clase', Icon: Upload, needs: 'audio:upload' },
-      { href: '/downloads', label: 'App Android', Icon: Smartphone, needs: 'apk:download' },
+      { href: '/upload', label: 'upload', Icon: Upload, needs: 'audio:upload' },
+      { href: '/downloads', label: 'downloads', Icon: Smartphone, needs: 'apk:download' },
     ],
   },
   {
-    label: 'Administración',
+    label: 'admin',
     items: [
-      { href: '/admin/concepts', label: 'Revisión', Icon: ShieldCheck, needs: 'system:read' },
-      { href: '/admin/ai', label: 'Uso de IA', Icon: Bot, needs: 'system:read' },
+      { href: '/admin/concepts', label: 'review', Icon: ShieldCheck, needs: 'system:read' },
+      { href: '/admin/ai', label: 'ai', Icon: Bot, needs: 'system:read' },
     ],
   },
 ];

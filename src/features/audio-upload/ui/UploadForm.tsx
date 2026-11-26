@@ -4,7 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { categoriesQuery, categoryOptions, topicsQuery } from '@/entities/category';
 import { FileAudio, Pause, Play, RotateCcw, UploadCloud } from 'lucide-react';
-import { Button, Field, Input, Notice, ProgressBar, Select } from '@/shared/ui';
+import { useTranslations } from 'next-intl';
+import { useDescribeError } from '@/shared/i18n';
+import { Button, Field, Input, notify, ProgressBar, Select } from '@/shared/ui';
 import { AudioUploader } from '../model/audio-uploader';
 
 type Status = 'idle' | 'uploading' | 'paused' | 'done' | 'error';
@@ -15,6 +17,9 @@ type Status = 'idle' | 'uploading' | 'paused' | 'done' | 'error';
  * same file is chosen again). Calls `onUploaded` with the AudioJob id when the last byte lands.
  */
 export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, title: string) => void }) {
+  const t = useTranslations('upload');
+  const tc = useTranslations('common');
+  const describe = useDescribeError();
   const categories = useQuery(categoriesQuery());
   const options = useMemo(() => categoryOptions(categories.data ?? []), [categories.data]);
   const [categoryId, setCategoryId] = useState('');
@@ -24,7 +29,6 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [progress, setProgress] = useState({ sent: 0, total: 0 });
-  const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const uploader = useRef<AudioUploader | null>(null);
 
@@ -38,7 +42,6 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
   const start = (e: FormEvent) => {
     e.preventDefault();
     if (!file || !topicId) return;
-    setError(null);
     setStatus('uploading');
     const finalTitle = title.trim() || file.name;
     uploader.current = new AudioUploader(file, { topicId, title: finalTitle }, {
@@ -46,12 +49,13 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
       onSuccess: (id) => {
         setStatus('done');
         onUploaded(id, finalTitle);
+        notify('success', t('uploaded', { title: finalTitle }));
         setFile(null);
         setTitle('');
       },
-      onError: (message) => {
+      onError: (code) => {
         setStatus('error');
-        setError(message);
+        notify('error', describe(code ?? null, 'upload'));
       },
     });
     void uploader.current.start();
@@ -63,7 +67,7 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
   return (
     <form onSubmit={start} className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Categoría">
+        <Field label={t('category')}>
           <Select
             required
             disabled={busy}
@@ -73,7 +77,7 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
               setTopicId('');
             }}
           >
-            <option value="">{categories.isPending ? 'Cargando…' : 'Elige una categoría'}</option>
+            <option value="">{categories.isPending ? '…' : t('chooseCategory')}</option>
             {options.map((o) => (
               <option key={o.id} value={o.id}>
                 {`${'\u00a0\u00a0'.repeat(o.depth)}${o.label}`}
@@ -81,9 +85,9 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
             ))}
           </Select>
         </Field>
-        <Field label="Tema">
+        <Field label={t('topic')}>
           <Select required disabled={busy || !categoryId} value={topicId} onChange={(e) => setTopicId(e.target.value)}>
-            <option value="">{!categoryId ? 'Primero elige una categoría' : topics.data?.length === 0 ? 'Esta categoría no tiene temas' : 'Elige un tema'}</option>
+            <option value="">{!categoryId ? t('chooseCategoryFirst') : topics.data?.length === 0 ? t('noTopics') : t('chooseTopic')}</option>
             {topics.data?.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -114,27 +118,27 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
         {file ? (
           <span className="flex flex-col gap-0.5">
             <span className="font-medium">{file.name}</span>
-            <span className="text-xs text-muted">{(file.size / 1024 ** 2).toFixed(1)} MB · toca para cambiarlo</span>
+            <span className="text-xs text-muted">{t('changeFile', { size: (file.size / 1024 ** 2).toFixed(1) })}</span>
           </span>
         ) : (
           <span className="flex flex-col gap-0.5">
-            <span className="font-medium">Arrastra el audio o video aquí</span>
-            <span className="text-xs text-muted">o toca para elegirlo · mp3, m4a, opus, wav, mp4…</span>
+            <span className="font-medium">{t('dropTitle')}</span>
+            <span className="text-xs text-muted">{t('dropHint')}</span>
           </span>
         )}
         <input type="file" required={!file} disabled={busy} accept="audio/*,video/*,.opus,.m4a" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} className="sr-only" />
       </label>
 
-      <Field label="Título" hint="Se toma del nombre del archivo; puedes cambiarlo.">
+      <Field label={t('fileTitle')} hint={t('fileTitleHint')}>
         <Input type="text" maxLength={200} disabled={busy} value={title} onChange={(e) => setTitle(e.target.value)} />
       </Field>
 
       {busy && (
         <div className="flex flex-col gap-2" aria-live="polite">
-          <ProgressBar value={pct / 100} label="Progreso de la subida" />
+          <ProgressBar value={pct / 100} label={t('progress')} />
           <p className="flex justify-between font-mono text-xs tabular-nums text-muted">
             <span>
-              {pct}% {status === 'paused' ? '· en pausa' : ''}
+              {pct}% {status === 'paused' ? t('paused') : ''}
             </span>
             <span>
               {(progress.sent / 1024 ** 2).toFixed(1)} / {(progress.total / 1024 ** 2).toFixed(1)} MB
@@ -142,26 +146,25 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
           </p>
         </div>
       )}
-      {error && <Notice tone="danger">{error}</Notice>}
 
       <div className="flex flex-wrap gap-2">
         {!busy && (
           <Button type="submit" size="lg" disabled={!file || !topicId} icon={status === 'error' ? <RotateCcw className="size-4" aria-hidden /> : <UploadCloud className="size-4" aria-hidden />}>
-            {status === 'error' ? 'Reintentar' : 'Subir clase'}
+            {status === 'error' ? tc('retry') : t('submit')}
           </Button>
         )}
         {status === 'uploading' && (
           <Button variant="secondary" size="lg" icon={<Pause className="size-4" aria-hidden />} onClick={() => { uploader.current?.pause(); setStatus('paused'); }}>
-            Pausar
+            {t('pause')}
           </Button>
         )}
         {status === 'paused' && (
           <Button size="lg" icon={<Play className="size-4" aria-hidden />} onClick={() => { uploader.current?.resume(); setStatus('uploading'); }}>
-            Continuar
+            {t('resume')}
           </Button>
         )}
       </div>
-      <p className="text-xs text-muted">Si se corta la conexión, vuelve a elegir el mismo archivo: la subida continúa donde quedó.</p>
+      <p className="text-xs text-muted">{t('resumeHint')}</p>
     </form>
   );
 }

@@ -128,6 +128,12 @@
   }
 }
 
+/* Toast countdown bar (used inline by shared/ui Toaster, so it lives outside @theme). */
+@keyframes toast-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
 html {
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;

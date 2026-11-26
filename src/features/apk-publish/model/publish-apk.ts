@@ -1,19 +1,5 @@
 import { readCookie } from '@/shared/api';
 
-/** Backend rejection codes for an APK upload (contract: POST /api/v1/admin/apk-releases). */
-const MESSAGES: Record<string, string> = {
-  UNTRUSTED_SIGNER: 'El APK no está firmado con el certificado autorizado (pin de firma).',
-  WRONG_PACKAGE: 'El APK no es de BusCore (paquete distinto).',
-  VERSION_NOT_NEWER: 'El versionCode debe ser mayor que el de la última versión publicada.',
-  INVALID_APK: 'El archivo no es un APK válido o su firma no verifica.',
-  INVALID_MIN_SUPPORTED: 'La versión mínima no puede ser mayor que la del APK.',
-  FILE_TOO_LARGE: 'El APK es demasiado grande.',
-  FORBIDDEN: 'No tienes permiso para publicar versiones.',
-};
-
-export const publishErrorMessage = (code: string | undefined): string =>
-  (code && MESSAGES[code]) || 'No se pudo publicar el APK.';
-
 export interface PublishResult {
   readonly ok: boolean;
   readonly code?: string;
