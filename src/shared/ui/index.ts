@@ -10,4 +10,3 @@ export { Toaster } from './toast/Toaster';
 export { Dialog } from './dialog/Dialog';
 export { AnimatePresence, ease, FadeIn, listItem, m, MotionProvider, spring } from './motion/motion';
 export { Turnstile, type TurnstileHandle } from './turnstile/Turnstile';
-export { Dialog } from './dialog/Dialog';
