@@ -490,12 +490,13 @@
       "INVITE_INVALID": "The invitation is not valid.",
       "INVITE_EXPIRED": "The invitation expired. Ask for a new one.",
       "WEAK_PASSWORD": "The password is too weak.",
-      "EMAIL_ALREADY_REGISTERED": "That email already has an account.",
+      "EMAIL_ALREADY_REGISTERED": "An account with this email already exists.",
       "ROOT_CATEGORY_FORBIDDEN": "Only the owner or an admin can create top-level categories.",
       "TIMELINE_CONFLICT": "The order changed meanwhile. The class was reloaded: try again.",
       "TIMELINE_MISMATCH": "The new order does not match the class audio. Reload the page.",
       "ASSET_BUSY": "That audio is still processing; remove it when it finishes.",
-      "ASSET_NOT_FOUND": "That audio is no longer in the class."
+      "ASSET_NOT_FOUND": "That audio is no longer in the class.",
+      "CAPTCHA_FAILED": "We could not verify you are a person. Complete the check and try again."
     },
     "upload": {
       "fallback": "Could not upload the file. Try again to resume.",
@@ -534,6 +535,10 @@
     },
     "signIn": {
       "fallback": "Could not sign in."
+    },
+    "invite": {
+      "fallback": "Could not accept the invitation.",
+      "EMAIL_ALREADY_REGISTERED": "An account with this email already exists. Sign in with it."
     }
   },
   "catalog": {
@@ -573,5 +578,19 @@
     "uploading": "Uploading {pct}%…",
     "added": "{count, plural, one {# audio added} other {# audios added}}. Processing now.",
     "empty": "This class has no audio yet."
+  },
+  "invite": {
+    "metaTitle": "Accept invitation",
+    "title": "Create your account",
+    "intro": "You were invited to BusCore. Choose your name and a password, then sign in with your email.",
+    "name": "Your name",
+    "password": "Password",
+    "passwordHint": "At least {min} characters.",
+    "passwordShort": "Too short: at least {min} characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Create account",
+    "created": "Account created. You can sign in now.",
+    "haveAccount": "Already have an account? Sign in"
   }
 }

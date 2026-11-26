@@ -490,12 +490,13 @@
       "INVITE_INVALID": "La invitación no es válida.",
       "INVITE_EXPIRED": "La invitación caducó. Pide una nueva.",
       "WEAK_PASSWORD": "La contraseña es demasiado débil.",
-      "EMAIL_ALREADY_REGISTERED": "Ese correo ya tiene una cuenta.",
+      "EMAIL_ALREADY_REGISTERED": "Ya existe una cuenta con este correo.",
       "ROOT_CATEGORY_FORBIDDEN": "Solo el propietario o un administrador pueden crear categorías principales.",
       "TIMELINE_CONFLICT": "El orden cambió mientras tanto. Se recargó la clase: vuelve a intentarlo.",
       "TIMELINE_MISMATCH": "El nuevo orden no coincide con los audios de la clase. Recarga la página.",
       "ASSET_BUSY": "Ese audio aún se está procesando; quítalo cuando termine.",
-      "ASSET_NOT_FOUND": "Ese audio ya no está en la clase."
+      "ASSET_NOT_FOUND": "Ese audio ya no está en la clase.",
+      "CAPTCHA_FAILED": "No pudimos verificar que eres una persona. Completa la verificación e inténtalo otra vez."
     },
     "upload": {
       "fallback": "No se pudo subir el archivo. Se reintentará si vuelves a intentarlo.",
@@ -534,6 +535,10 @@
     },
     "signIn": {
       "fallback": "No se pudo iniciar sesión."
+    },
+    "invite": {
+      "fallback": "No se pudo aceptar la invitación.",
+      "EMAIL_ALREADY_REGISTERED": "Ya existe una cuenta con este correo. Entra con ella."
     }
   },
   "catalog": {
@@ -573,5 +578,19 @@
     "uploading": "Subiendo {pct}%…",
     "added": "{count, plural, one {# audio añadido} other {# audios añadidos}}. Se está procesando.",
     "empty": "Esta clase aún no tiene audio."
+  },
+  "invite": {
+    "metaTitle": "Aceptar invitación",
+    "title": "Crea tu cuenta",
+    "intro": "Te invitaron a BusCore. Elige tu nombre y una contraseña; luego entra con tu correo.",
+    "name": "Tu nombre",
+    "password": "Contraseña",
+    "passwordHint": "Al menos {min} caracteres.",
+    "passwordShort": "Faltan caracteres: mínimo {min}.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "submit": "Crear cuenta",
+    "created": "Cuenta creada. Ya puedes entrar.",
+    "haveAccount": "¿Ya tienes cuenta? Entrar"
   }
 }
