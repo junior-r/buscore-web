@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { categoriesQuery, categoryOptions, topicsQuery } from '@/entities/category';
 import { FileAudio, Pause, Play, RotateCcw, UploadCloud } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -16,7 +16,16 @@ type Status = 'idle' | 'uploading' | 'paused' | 'done' | 'error';
  * Pick category → topic → file and upload it with tus (pause/resume, survives reloads when the
  * same file is chosen again). Calls `onUploaded` with the AudioJob id when the last byte lands.
  */
-export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, title: string) => void }) {
+/** Slots the widget fills with catalog actions (features may not import each other). */
+export interface UploadCatalogSlots {
+  /** Button next to the category select; `select` picks the category it created. */
+  readonly categoryAction?: (select: (categoryId: string) => void) => ReactNode;
+  readonly topicAction?: (categoryId: string, select: (topicId: string) => void) => ReactNode;
+  /** Shown instead of the selects when there is no category yet. */
+  readonly noCategories?: (select: (categoryId: string) => void) => ReactNode;
+}
+
+export function UploadForm({ onUploaded, slots = {} }: { onUploaded: (audioJobId: string, title: string) => void; slots?: UploadCatalogSlots }) {
   const t = useTranslations('upload');
   const tc = useTranslations('common');
   const describe = useDescribeError();
@@ -34,6 +43,15 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
 
   useEffect(() => () => uploader.current?.pause(), []);
 
+  // A category with a single topic (e.g. one just created) needs no second click.
+  const onlyTopic = topics.data?.length === 1 ? topics.data[0]!.id : '';
+  const chosenTopicId = topicId || onlyTopic;
+
+  const selectCategory = (id: string) => {
+    setCategoryId(id);
+    setTopicId('');
+  };
+
   const pickFile = (f: File | null) => {
     setFile(f);
     if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, ''));
@@ -41,10 +59,10 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
 
   const start = (e: FormEvent) => {
     e.preventDefault();
-    if (!file || !topicId) return;
+    if (!file || !chosenTopicId) return;
     setStatus('uploading');
     const finalTitle = title.trim() || file.name;
-    uploader.current = new AudioUploader(file, { topicId, title: finalTitle }, {
+    uploader.current = new AudioUploader(file, { topicId: chosenTopicId, title: finalTitle }, {
       onProgress: (sent, total) => setProgress({ sent, total }),
       onSuccess: (id) => {
         setStatus('done');
@@ -66,36 +84,42 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
 
   return (
     <form onSubmit={start} className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('category')}>
-          <Select
-            required
-            disabled={busy}
-            value={categoryId}
-            onChange={(e) => {
-              setCategoryId(e.target.value);
-              setTopicId('');
-            }}
-          >
-            <option value="">{categories.isPending ? '…' : t('chooseCategory')}</option>
-            {options.map((o) => (
-              <option key={o.id} value={o.id}>
-                {`${'\u00a0\u00a0'.repeat(o.depth)}${o.label}`}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t('topic')}>
-          <Select required disabled={busy || !categoryId} value={topicId} onChange={(e) => setTopicId(e.target.value)}>
-            <option value="">{!categoryId ? t('chooseCategoryFirst') : topics.data?.length === 0 ? t('noTopics') : t('chooseTopic')}</option>
-            {topics.data?.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
+      {categories.data?.length === 0 && slots.noCategories ? (
+        slots.noCategories(selectCategory)
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Field label={t('category')}>
+                <Select required disabled={busy} value={categoryId} onChange={(e) => selectCategory(e.target.value)}>
+                  <option value="">{categories.isPending ? '…' : t('chooseCategory')}</option>
+                  {options.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {`${'\u00a0\u00a0'.repeat(o.depth)}${o.label}`}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+            {!busy && slots.categoryAction?.(selectCategory)}
+          </div>
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Field label={t('topic')}>
+                <Select required disabled={busy || !categoryId} value={chosenTopicId} onChange={(e) => setTopicId(e.target.value)}>
+                  <option value="">{!categoryId ? t('chooseCategoryFirst') : topics.data?.length === 0 ? t('noTopics') : t('chooseTopic')}</option>
+                  {topics.data?.map((topic) => (
+                    <option key={topic.id} value={topic.id}>
+                      {topic.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+            {!busy && categoryId && slots.topicAction?.(categoryId, setTopicId)}
+          </div>
+        </div>
+      )}
 
       <label
         onDragOver={(e) => {
@@ -149,7 +173,7 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
 
       <div className="flex flex-wrap gap-2">
         {!busy && (
-          <Button type="submit" size="lg" disabled={!file || !topicId} icon={status === 'error' ? <RotateCcw className="size-4" aria-hidden /> : <UploadCloud className="size-4" aria-hidden />}>
+          <Button type="submit" size="lg" disabled={!file || !chosenTopicId} icon={status === 'error' ? <RotateCcw className="size-4" aria-hidden /> : <UploadCloud className="size-4" aria-hidden />}>
             {status === 'error' ? tc('retry') : t('submit')}
           </Button>
         )}

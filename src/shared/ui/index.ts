@@ -7,3 +7,4 @@ export { controlClass, Field, Input, Select, Textarea } from './form/form';
 export { BrandMark, Wordmark } from './brand/BrandMark';
 export { dismissToast, notify, toastDuration, type ToastAction, type ToastKind } from './toast/toast-store';
 export { Toaster } from './toast/Toaster';
+export { Dialog } from './dialog/Dialog';

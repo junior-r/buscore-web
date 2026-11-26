@@ -13,7 +13,8 @@
     "back": "Volver",
     "copy": "Copiar",
     "copied": "Copiado",
-    "unknown": "—"
+    "unknown": "—",
+    "cancel": "Cancelar"
   },
   "nav": {
     "skip": "Saltar al contenido",
@@ -42,7 +43,8 @@
       "upload": "Subir clase",
       "downloads": "App Android",
       "review": "Revisión",
-      "ai": "Uso de IA"
+      "ai": "Uso de IA",
+      "catalog": "Biblioteca"
     }
   },
   "theme": {
@@ -217,18 +219,54 @@
       "PRINCIPLE": "Principio"
     },
     "relation": {
-      "PART_OF": { "out": "es parte de", "in": "incluye" },
-      "POWERS": { "out": "alimenta a", "in": "es alimentado por" },
-      "ENABLES": { "out": "habilita", "in": "es habilitado por" },
-      "DRIVES": { "out": "excita a", "in": "es excitado por" },
-      "CONTROLS": { "out": "controla", "in": "es controlado por" },
-      "FEEDS_BACK": { "out": "realimenta a", "in": "recibe realimentación de" },
-      "PRECEDES": { "out": "va antes de", "in": "va después de" },
-      "MEASURED_AT": { "out": "se mide en", "in": "es punto de medición de" },
-      "FAILS_AS": { "out": "falla como", "in": "es falla de" },
-      "DIAGNOSED_BY": { "out": "se diagnostica con", "in": "sirve para diagnosticar" },
-      "SIMILAR_TO": { "out": "se parece a", "in": "se parece a" },
-      "IS_A": { "out": "es un(a)", "in": "tipo:" }
+      "PART_OF": {
+        "out": "es parte de",
+        "in": "incluye"
+      },
+      "POWERS": {
+        "out": "alimenta a",
+        "in": "es alimentado por"
+      },
+      "ENABLES": {
+        "out": "habilita",
+        "in": "es habilitado por"
+      },
+      "DRIVES": {
+        "out": "excita a",
+        "in": "es excitado por"
+      },
+      "CONTROLS": {
+        "out": "controla",
+        "in": "es controlado por"
+      },
+      "FEEDS_BACK": {
+        "out": "realimenta a",
+        "in": "recibe realimentación de"
+      },
+      "PRECEDES": {
+        "out": "va antes de",
+        "in": "va después de"
+      },
+      "MEASURED_AT": {
+        "out": "se mide en",
+        "in": "es punto de medición de"
+      },
+      "FAILS_AS": {
+        "out": "falla como",
+        "in": "es falla de"
+      },
+      "DIAGNOSED_BY": {
+        "out": "se diagnostica con",
+        "in": "sirve para diagnosticar"
+      },
+      "SIMILAR_TO": {
+        "out": "se parece a",
+        "in": "se parece a"
+      },
+      "IS_A": {
+        "out": "es un(a)",
+        "in": "tipo:"
+      }
     }
   },
   "review": {
@@ -268,10 +306,22 @@
       "QA": "Pregunta"
     },
     "rating": {
-      "1": { "label": "Otra vez", "hint": "No la recordé" },
-      "2": { "label": "Difícil", "hint": "Con mucho esfuerzo" },
-      "3": { "label": "Bien", "hint": "La recordé" },
-      "4": { "label": "Fácil", "hint": "Sin pensar" }
+      "1": {
+        "label": "Otra vez",
+        "hint": "No la recordé"
+      },
+      "2": {
+        "label": "Difícil",
+        "hint": "Con mucho esfuerzo"
+      },
+      "3": {
+        "label": "Bien",
+        "hint": "La recordé"
+      },
+      "4": {
+        "label": "Fácil",
+        "hint": "Sin pensar"
+      }
     }
   },
   "ask": {
@@ -431,7 +481,8 @@
       "INVITE_INVALID": "La invitación no es válida.",
       "INVITE_EXPIRED": "La invitación caducó. Pide una nueva.",
       "WEAK_PASSWORD": "La contraseña es demasiado débil.",
-      "EMAIL_ALREADY_REGISTERED": "Ese correo ya tiene una cuenta."
+      "EMAIL_ALREADY_REGISTERED": "Ese correo ya tiene una cuenta.",
+      "ROOT_CATEGORY_FORBIDDEN": "Solo el propietario o un administrador pueden crear categorías principales."
     },
     "upload": {
       "fallback": "No se pudo subir el archivo. Se reintentará si vuelves a intentarlo.",
@@ -471,5 +522,27 @@
     "signIn": {
       "fallback": "No se pudo iniciar sesión."
     }
+  },
+  "catalog": {
+    "eyebrow": "Biblioteca",
+    "title": "Categorías y temas",
+    "description": "Organiza las clases por categoría y tema. Solo puedes crear donde tienes permiso de edición.",
+    "newCategory": "Nueva categoría",
+    "newSubcategory": "Nueva subcategoría",
+    "newTopic": "Nuevo tema",
+    "inCategory": "Dentro de «{name}»",
+    "topLevel": "Categoría principal",
+    "name": "Nombre",
+    "nameHint": "Hasta {max} caracteres.",
+    "create": "Crear",
+    "categoryCreated": "Categoría «{name}» creada.",
+    "topicCreated": "Tema «{name}» creado.",
+    "emptyTitle": "Todavía no hay categorías",
+    "emptyOwnerBody": "Crea la primera categoría y un tema dentro para empezar a subir clases.",
+    "emptyNoAccessBody": "Aún no tienes categorías donde puedas subir clases. Pide acceso al administrador.",
+    "createFirst": "Crear la primera categoría",
+    "topics": "{count, plural, =0 {Sin temas} one {# tema} other {# temas}}",
+    "noTopics": "Sin temas todavía.",
+    "loadFailed": "No se pudo cargar la biblioteca."
   }
 }
