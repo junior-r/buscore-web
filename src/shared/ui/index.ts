@@ -8,3 +8,4 @@ export { BrandMark, Wordmark } from './brand/BrandMark';
 export { dismissToast, notify, toastDuration, type ToastAction, type ToastKind } from './toast/toast-store';
 export { Toaster } from './toast/Toaster';
 export { Turnstile, type TurnstileHandle } from './turnstile/Turnstile';
+export { Dialog } from './dialog/Dialog';

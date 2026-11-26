@@ -132,6 +132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/deploy-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_getDeployTokens_v1"];
+        put?: never;
+        post: operations["AdminController_postDeployToken_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/deploy-tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AdminController_deleteDeployToken_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/invites": {
         parameters: {
             query?: never;
@@ -237,7 +269,7 @@ export interface paths {
         };
         get: operations["SessionsController_list_v1"];
         put?: never;
-        post?: never;
+        post: operations["SessionsController_create_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -255,6 +287,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{id}/assets/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SessionsController_reorder_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{id}/assets/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["SessionsController_removeAsset_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -494,6 +558,22 @@ export interface paths {
         get: operations["SchematicsController_get_v1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/photos/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PhotosController_postAnalyze_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -791,6 +871,45 @@ export interface components {
             /** @description Active grants. Empty for OWNER/ADMIN: their permissions apply everywhere. */
             grants: components["schemas"]["AccessGrant_Output"][];
         };
+        CreateDeployTokenRequest: {
+            /** @description Where it is used, e.g. "github-actions buscore-mobile" */
+            name: string;
+            /**
+             * @default [
+             *       "apk:publish"
+             *     ]
+             */
+            scopes: "apk:publish"[];
+        };
+        CreatedDeployToken_Output: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description First characters only; the full token is never shown again */
+            prefix: string;
+            scopes: "apk:publish"[];
+            /** Format: date-time */
+            createdAt: string;
+            lastUsedAt: string | null;
+            revokedAt: string | null;
+            /** @description Send as `Authorization: Deploy <token>`. Shown only in this response. */
+            token: string;
+        };
+        DeployToken_Output: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description First characters only; the full token is never shown again */
+            prefix: string;
+            scopes: "apk:publish"[];
+            /** Format: date-time */
+            createdAt: string;
+            lastUsedAt: string | null;
+            revokedAt: string | null;
+        };
+        DeployTokenList_Output: {
+            items: components["schemas"]["DeployToken_Output"][];
+        };
         AccessGrantInput: {
             /** @enum {string} */
             scopeType: "ALL" | "CATEGORY";
@@ -929,6 +1048,18 @@ export interface components {
             items: components["schemas"]["SessionSummary_Output"][];
             nextCursor: string | null;
         };
+        SessionAsset_Output: {
+            /** Format: uuid */
+            id: string;
+            /** @description 0-based order inside the class */
+            position: number;
+            originalFilename: string;
+            durationSec: number | null;
+            /** @description Where this audio starts in the class audio and transcript */
+            offsetMs: number;
+            transcriptReady: boolean;
+            job: components["schemas"]["SessionJob_Output"] | null;
+        };
         SessionDetail_Output: {
             /** Format: uuid */
             id: string;
@@ -952,6 +1083,26 @@ export interface components {
             latestJob: components["schemas"]["SessionJob_Output"] | null;
             categoryAncestorIds: string[];
             hasAudio: boolean;
+            /** @description Send it back when reordering; 409 TIMELINE_CONFLICT if it changed */
+            timelineVersion: number;
+            /** @description Class audio version: append ?v=<mediaVersion> to /audio and /peaks (they are cached) */
+            mediaVersion: number;
+            /** @description Audio parts in order; times in the transcript are global */
+            assets: components["schemas"]["SessionAsset_Output"][];
+        };
+        CreateSessionRequest: {
+            /** Format: uuid */
+            topicId: string;
+            title: string;
+            /** @default es */
+            language: string;
+            heldOn?: string | null;
+        };
+        ReorderAssetsRequest: {
+            /** @description Every audio of the class, in the new order */
+            assetIds: string[];
+            /** @description timelineVersion you loaded */
+            version: number;
         };
         Transcript_Output: {
             /** Format: uuid */
@@ -1379,6 +1530,30 @@ export interface components {
                 updatedAt: string;
             }[];
         };
+        PhotoAnalysis_Output: {
+            title: string;
+            summary: string;
+            components: {
+                kind: string;
+                designator: string | null;
+                marking: string | null;
+                notes: string | null;
+            }[];
+            observations: string[];
+            possibleIssues: {
+                issue: string;
+                reason: string;
+            }[];
+            suggestedTags: string[];
+            confidence: number;
+        };
+        PhotoAnalysisResult_Output: {
+            analysis: components["schemas"]["PhotoAnalysis_Output"];
+            provider: string;
+            modelId: string | null;
+            /** Format: date-time */
+            analyzedAt: string;
+        };
         StudyQueue_Output: {
             /** Format: date-time */
             now: string;
@@ -1573,8 +1748,11 @@ export interface components {
             id: string;
             /** @enum {string} */
             channel: "STABLE" | "BETA";
-            /** @enum {string} */
-            status: "PUBLISHED" | "REJECTED" | "WITHDRAWN";
+            /**
+             * @description ARCHIVED: beyond the retention window, file deleted
+             * @enum {string}
+             */
+            status: "PUBLISHED" | "REJECTED" | "WITHDRAWN" | "ARCHIVED";
             packageName: string | null;
             versionCode: number | null;
             versionName: string | null;
@@ -1798,6 +1976,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CurrentUser_Output"];
                 };
+            };
+        };
+    };
+    AdminController_getDeployTokens_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner only. Never includes the tokens themselves. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeployTokenList_Output"];
+                };
+            };
+        };
+    };
+    AdminController_postDeployToken_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeployTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Owner only. The token is shown only in this response. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDeployToken_Output"];
+                };
+            };
+        };
+    };
+    AdminController_deleteDeployToken_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked at once (idempotent) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2059,6 +2301,30 @@ export interface operations {
             };
         };
     };
+    SessionsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Class created without audio */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail_Output"];
+                };
+            };
+        };
+    };
     SessionsController_get_v1: {
         parameters: {
             query?: never;
@@ -2078,6 +2344,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SessionDetail_Output"];
                 };
+            };
+        };
+    };
+    SessionsController_reorder_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderAssetsRequest"];
+            };
+        };
+        responses: {
+            /** @description Reordered (409 TIMELINE_CONFLICT when the version is stale) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail_Output"];
+                };
+            };
+        };
+    };
+    SessionsController_removeAsset_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audio removed from the class (409 ASSET_BUSY while it is still processing) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2451,6 +2764,41 @@ export interface operations {
             };
         };
     };
+    PhotosController_postAnalyze_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG or WebP, ≤ 5 MB (metadata is stripped)
+                     */
+                    photo: string;
+                    /** @enum {string} */
+                    depth?: "quick" | "detailed";
+                    note?: string;
+                    /** Format: uuid */
+                    topicId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Structured notes. 422 UNSUPPORTED_PHOTO, 413 FILE_TOO_LARGE, 503 AI_UNAVAILABLE (Retry-After when a provider frees up) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoAnalysisResult_Output"];
+                };
+            };
+        };
+    };
     StudyController_getQueue_v1: {
         parameters: {
             query?: {
@@ -2746,7 +3094,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Verified and published. 422 with code WRONG_PACKAGE / UNTRUSTED_SIGNER / VERSION_NOT_NEWER / INVALID_APK otherwise */
+            /** @description Verified and published (session with apk:publish, or `Authorization: Deploy <token>` from CI). Older releases beyond APK_RETAIN_PER_CHANNEL are archived. 422 with code WRONG_PACKAGE / UNTRUSTED_SIGNER / VERSION_NOT_NEWER / INVALID_APK otherwise */
             201: {
                 headers: {
                     [name: string]: unknown;

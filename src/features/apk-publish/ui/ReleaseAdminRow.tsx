@@ -8,7 +8,7 @@ import { Button, controlClass, notify } from '@/shared/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useDescribeError } from '@/shared/i18n';
 
-const STATUS_KEY = { PUBLISHED: 'statusPublished', REJECTED: 'statusRejected', WITHDRAWN: 'statusWithdrawn' } as const satisfies Record<AdminApkRelease['status'], string>;
+const STATUS_KEY = { PUBLISHED: 'statusPublished', REJECTED: 'statusRejected', WITHDRAWN: 'statusWithdrawn', ARCHIVED: 'statusArchived' } as const satisfies Record<AdminApkRelease['status'], string>;
 
 /** One upload in the admin list: status/reason, downloads, notes + minimum version, withdraw. */
 export function ReleaseAdminRow({ release }: { release: AdminApkRelease }) {

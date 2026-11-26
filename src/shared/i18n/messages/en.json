@@ -13,7 +13,8 @@
     "back": "Back",
     "copy": "Copy",
     "copied": "Copied",
-    "unknown": "—"
+    "unknown": "—",
+    "cancel": "Cancel"
   },
   "nav": {
     "skip": "Skip to content",
@@ -42,7 +43,8 @@
       "upload": "Upload class",
       "downloads": "Android app",
       "review": "Concept review",
-      "ai": "AI usage"
+      "ai": "AI usage",
+      "catalog": "Library"
     }
   },
   "theme": {
@@ -372,7 +374,15 @@
     "emptyTitle": "Nothing uploaded yet",
     "emptyBody": "When you upload a class you will see its progress here, live.",
     "viewTranscript": "View transcript",
-    "uploaded": "“{title}” uploaded. Processing now."
+    "uploaded": "“{title}” uploaded. Processing now.",
+    "files": "{count, plural, one {# file} other {# files}}: they will be uploaded as parts of one class, in this order.",
+    "classTitle": "Class title",
+    "partOf": "Part {n} of {total}",
+    "removeFile": "Remove file",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "multiUploaded": "Class “{title}” created with {count} parts. Processing now.",
+    "dropHintMulti": "You can pick several files: they become parts of the same class."
   },
   "downloads": {
     "eyebrow": "Downloads",
@@ -406,7 +416,8 @@
     "notesPlaceholder": "Release notes (plain text)",
     "minSupported": "Minimum supported version",
     "withdraw": "Withdraw",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "statusArchived": "Archived"
   },
   "ai": {
     "eyebrow": "Admin",
@@ -480,6 +491,11 @@
       "INVITE_EXPIRED": "The invitation expired. Ask for a new one.",
       "WEAK_PASSWORD": "The password is too weak.",
       "EMAIL_ALREADY_REGISTERED": "An account with this email already exists.",
+      "ROOT_CATEGORY_FORBIDDEN": "Only the owner or an admin can create top-level categories.",
+      "TIMELINE_CONFLICT": "The order changed meanwhile. The class was reloaded: try again.",
+      "TIMELINE_MISMATCH": "The new order does not match the class audio. Reload the page.",
+      "ASSET_BUSY": "That audio is still processing; remove it when it finishes.",
+      "ASSET_NOT_FOUND": "That audio is no longer in the class.",
       "CAPTCHA_FAILED": "We could not verify you are a person. Complete the check and try again."
     },
     "upload": {
@@ -524,6 +540,44 @@
       "fallback": "Could not accept the invitation.",
       "EMAIL_ALREADY_REGISTERED": "An account with this email already exists. Sign in with it."
     }
+  },
+  "catalog": {
+    "eyebrow": "Library",
+    "title": "Categories and topics",
+    "description": "Organize classes by category and topic. You can only create where you have edit access.",
+    "newCategory": "New category",
+    "newSubcategory": "New subcategory",
+    "newTopic": "New topic",
+    "inCategory": "Inside “{name}”",
+    "topLevel": "Top-level category",
+    "name": "Name",
+    "nameHint": "Up to {max} characters.",
+    "create": "Create",
+    "categoryCreated": "Category “{name}” created.",
+    "topicCreated": "Topic “{name}” created.",
+    "emptyTitle": "No categories yet",
+    "emptyOwnerBody": "Create the first category and a topic inside it to start uploading classes.",
+    "emptyNoAccessBody": "You have no categories where you can upload classes yet. Ask the administrator for access.",
+    "createFirst": "Create the first category",
+    "topics": "{count, plural, =0 {No topics} one {# topic} other {# topics}}",
+    "noTopics": "No topics yet.",
+    "loadFailed": "Could not load the library."
+  },
+  "sessionAudio": {
+    "title": "{count, plural, =0 {Class audio} one {# audio} other {# audios}}",
+    "hint": "Drag or use the arrows to order the parts; the class transcript and audio follow automatically.",
+    "drag": "Move “{name}”",
+    "playFrom": "Play from here",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove audio",
+    "removeTitle": "Remove this audio from the class?",
+    "removeBody": "“{name}” will no longer be part of the class. Its transcript will stop appearing in search.",
+    "removed": "“{name}” removed from the class.",
+    "add": "Add audio",
+    "uploading": "Uploading {pct}%…",
+    "added": "{count, plural, one {# audio added} other {# audios added}}. Processing now.",
+    "empty": "This class has no audio yet."
   },
   "invite": {
     "metaTitle": "Accept invitation",

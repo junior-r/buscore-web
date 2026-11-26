@@ -53,7 +53,10 @@ export const transcriptQuery = (id: string, ready: boolean) =>
   });
 
 /** Same-origin URL: the browser sends the session cookie; the backend checks access and serves Range. */
-export const sessionAudioUrl = (id: string) => `/api/v1/sessions/${encodeURIComponent(id)}/audio`;
+export type SessionAsset = SessionDetail['assets'][number];
+
+/** `v` = the class audio version: the endpoints are cached, so a rebuilt class audio needs a new URL. */
+export const sessionAudioUrl = (id: string, mediaVersion = 0) => `/api/v1/sessions/${encodeURIComponent(id)}/audio?v=${mediaVersion}`;
 
 export interface SessionPeaks {
   readonly sampleRate: number;
@@ -62,15 +65,18 @@ export interface SessionPeaks {
   readonly data: number[];
 }
 
-export const peaksQuery = (id: string, enabled: boolean) =>
+export const peaksQuery = (id: string, enabled: boolean, mediaVersion = 0) =>
   queryOptions({
-    queryKey: [...sessionKeys.detail(id), 'peaks'] as const,
+    queryKey: [...sessionKeys.detail(id), 'peaks', mediaVersion] as const,
     enabled,
     staleTime: Infinity,
+    meta: { silent: true },
     queryFn: async ({ signal }): Promise<SessionPeaks> => {
-      const { data, error, response } = await api.GET('/api/v1/sessions/{id}/peaks', { params: { path: { id } }, signal });
-      if (!data) throw toApiError(response.status, error);
-      const raw = data as { sample_rate?: number; samples_per_pixel?: number; data?: unknown };
+      // Plain fetch: the versioned URL (cache busting) is not part of the typed contract.
+      const response = await fetch(`/api/v1/sessions/${encodeURIComponent(id)}/peaks?v=${mediaVersion}`, { signal, credentials: 'same-origin' });
+      const data: unknown = await response.json().catch(() => null);
+      if (!response.ok) throw toApiError(response.status, data);
+      const raw = (data ?? {}) as { sample_rate?: number; samples_per_pixel?: number; data?: unknown };
       return {
         sampleRate: raw.sample_rate ?? 8000,
         samplesPerPixel: raw.samples_per_pixel ?? 800,

@@ -1,9 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { categoriesQuery, categoryOptions, topicsQuery } from '@/entities/category';
-import { FileAudio, Pause, Play, RotateCcw, UploadCloud } from 'lucide-react';
+import { ArrowDown, ArrowUp, FileAudio, Pause, Play, RotateCcw, UploadCloud, X } from 'lucide-react';
+import { uuidv7 } from '@/shared/lib';
+import { createSession } from '../api/create-session';
+import { uploadFile } from '../model/upload-file';
 import { useTranslations } from 'next-intl';
 import { useDescribeError } from '@/shared/i18n';
 import { Button, Field, Input, notify, ProgressBar, Select } from '@/shared/ui';
@@ -16,7 +19,16 @@ type Status = 'idle' | 'uploading' | 'paused' | 'done' | 'error';
  * Pick category → topic → file and upload it with tus (pause/resume, survives reloads when the
  * same file is chosen again). Calls `onUploaded` with the AudioJob id when the last byte lands.
  */
-export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, title: string) => void }) {
+/** Slots the widget fills with catalog actions (features may not import each other). */
+export interface UploadCatalogSlots {
+  /** Button next to the category select; `select` picks the category it created. */
+  readonly categoryAction?: (select: (categoryId: string) => void) => ReactNode;
+  readonly topicAction?: (categoryId: string, select: (topicId: string) => void) => ReactNode;
+  /** Shown instead of the selects when there is no category yet. */
+  readonly noCategories?: (select: (categoryId: string) => void) => ReactNode;
+}
+
+export function UploadForm({ onUploaded, slots = {} }: { onUploaded: (audioJobId: string, title: string) => void; slots?: UploadCatalogSlots }) {
   const t = useTranslations('upload');
   const tc = useTranslations('common');
   const describe = useDescribeError();
@@ -25,7 +37,10 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
   const [categoryId, setCategoryId] = useState('');
   const topics = useQuery(topicsQuery(categoryId || undefined));
   const [topicId, setTopicId] = useState('');
-  const [file, setFile] = useState<File | null>(null);
+  // One file = one class; several = one class with these parts, in this order.
+  const [files, setFiles] = useState<File[]>([]);
+  const file = files[0] ?? null;
+  const [classKey, setClassKey] = useState(uuidv7);
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [progress, setProgress] = useState({ sent: 0, total: 0 });
@@ -34,23 +49,60 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
 
   useEffect(() => () => uploader.current?.pause(), []);
 
-  const pickFile = (f: File | null) => {
-    setFile(f);
-    if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, ''));
+  // A category with a single topic (e.g. one just created) needs no second click.
+  const onlyTopic = topics.data?.length === 1 ? topics.data[0]!.id : '';
+  const chosenTopicId = topicId || onlyTopic;
+
+  const selectCategory = (id: string) => {
+    setCategoryId(id);
+    setTopicId('');
+  };
+
+  const pickFiles = (picked: File[]) => {
+    setFiles(picked);
+    if (picked[0] && !title) setTitle(picked[0].name.replace(/\.[^.]+$/, ''));
+  };
+
+  const moveFile = (from: number, to: number) => setFiles((list) => moveItemLocal(list, from, to));
+
+  /** Several files: create the class, then upload each part in order (sequential, resumable). */
+  const startMany = async (finalTitle: string) => {
+    const total = files.reduce((n, f) => n + f.size, 0);
+    let before = 0;
+    try {
+      const sessionId = await createSession({ topicId: chosenTopicId, title: finalTitle }, classKey);
+      let lastJob = '';
+      for (const part of files) {
+        lastJob = await uploadFile(part, { sessionId, title: part.name.replace(/\.[^.]+$/, '') }, (sent) => setProgress({ sent: before + sent, total }), (u) => {
+          uploader.current = u;
+        });
+        before += part.size;
+      }
+      setStatus('done');
+      onUploaded(lastJob, finalTitle);
+      notify('success', t('multiUploaded', { title: finalTitle, count: files.length }));
+      setFiles([]);
+      setTitle('');
+      setClassKey(uuidv7());
+    } catch (error) {
+      setStatus('error');
+      notify('error', describe(error, 'upload'));
+    }
   };
 
   const start = (e: FormEvent) => {
     e.preventDefault();
-    if (!file || !topicId) return;
+    if (!file || !chosenTopicId) return;
     setStatus('uploading');
     const finalTitle = title.trim() || file.name;
-    uploader.current = new AudioUploader(file, { topicId, title: finalTitle }, {
+    if (files.length > 1) return void startMany(finalTitle);
+    uploader.current = new AudioUploader(file, { topicId: chosenTopicId, title: finalTitle }, {
       onProgress: (sent, total) => setProgress({ sent, total }),
       onSuccess: (id) => {
         setStatus('done');
         onUploaded(id, finalTitle);
         notify('success', t('uploaded', { title: finalTitle }));
-        setFile(null);
+        setFiles([]);
         setTitle('');
       },
       onError: (code) => {
@@ -66,36 +118,42 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
 
   return (
     <form onSubmit={start} className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('category')}>
-          <Select
-            required
-            disabled={busy}
-            value={categoryId}
-            onChange={(e) => {
-              setCategoryId(e.target.value);
-              setTopicId('');
-            }}
-          >
-            <option value="">{categories.isPending ? '…' : t('chooseCategory')}</option>
-            {options.map((o) => (
-              <option key={o.id} value={o.id}>
-                {`${'\u00a0\u00a0'.repeat(o.depth)}${o.label}`}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t('topic')}>
-          <Select required disabled={busy || !categoryId} value={topicId} onChange={(e) => setTopicId(e.target.value)}>
-            <option value="">{!categoryId ? t('chooseCategoryFirst') : topics.data?.length === 0 ? t('noTopics') : t('chooseTopic')}</option>
-            {topics.data?.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
+      {categories.data?.length === 0 && slots.noCategories ? (
+        slots.noCategories(selectCategory)
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Field label={t('category')}>
+                <Select required disabled={busy} value={categoryId} onChange={(e) => selectCategory(e.target.value)}>
+                  <option value="">{categories.isPending ? '…' : t('chooseCategory')}</option>
+                  {options.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {`${'\u00a0\u00a0'.repeat(o.depth)}${o.label}`}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+            {!busy && slots.categoryAction?.(selectCategory)}
+          </div>
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Field label={t('topic')}>
+                <Select required disabled={busy || !categoryId} value={chosenTopicId} onChange={(e) => setTopicId(e.target.value)}>
+                  <option value="">{!categoryId ? t('chooseCategoryFirst') : topics.data?.length === 0 ? t('noTopics') : t('chooseTopic')}</option>
+                  {topics.data?.map((topic) => (
+                    <option key={topic.id} value={topic.id}>
+                      {topic.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+            {!busy && categoryId && slots.topicAction?.(categoryId, setTopicId)}
+          </div>
+        </div>
+      )}
 
       <label
         onDragOver={(e) => {
@@ -106,7 +164,7 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          if (!busy) pickFile(e.dataTransfer.files?.[0] ?? null);
+          if (!busy) pickFiles([...(e.dataTransfer.files ?? [])]);
         }}
         className={`group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-150 ${
           dragging ? 'border-accent bg-accent-soft' : file ? 'border-accent/50 bg-accent-soft/50' : 'border-line-strong hover:border-accent hover:bg-surface-2'
@@ -115,21 +173,51 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
         <span className={`flex size-12 items-center justify-center rounded-full transition-transform duration-200 group-hover:-translate-y-0.5 ${file ? 'bg-accent text-accent-ink' : 'bg-accent-soft text-accent-strong'}`}>
           {file ? <FileAudio className="size-6" aria-hidden /> : <UploadCloud className="size-6" aria-hidden />}
         </span>
-        {file ? (
+        {files.length === 1 && file ? (
           <span className="flex flex-col gap-0.5">
             <span className="font-medium">{file.name}</span>
             <span className="text-xs text-muted">{t('changeFile', { size: (file.size / 1024 ** 2).toFixed(1) })}</span>
           </span>
+        ) : files.length > 1 ? (
+          <span className="text-sm font-medium">{t('files', { count: files.length })}</span>
         ) : (
           <span className="flex flex-col gap-0.5">
             <span className="font-medium">{t('dropTitle')}</span>
             <span className="text-xs text-muted">{t('dropHint')}</span>
+            <span className="text-xs text-muted">{t('dropHintMulti')}</span>
           </span>
         )}
-        <input type="file" required={!file} disabled={busy} accept="audio/*,video/*,.opus,.m4a" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} className="sr-only" />
+        <input
+          type="file"
+          multiple
+          required={!file}
+          disabled={busy}
+          accept="audio/*,video/*,.opus,.m4a"
+          onChange={(e) => pickFiles([...(e.target.files ?? [])])}
+          className="sr-only"
+        />
       </label>
 
-      <Field label={t('fileTitle')} hint={t('fileTitleHint')}>
+      {files.length > 1 && (
+        <ol className="flex flex-col gap-1.5">
+          {files.map((f, i) => (
+            <li key={`${f.name}-${f.size}-${f.lastModified}`} className="flex animate-enter items-center gap-2 rounded-lg border border-line bg-surface-2 py-1 pl-3 pr-1 text-sm">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft font-mono text-xs font-semibold text-accent-strong">{i + 1}</span>
+              <span className="min-w-0 flex-1 truncate">{f.name}</span>
+              <span className="shrink-0 font-mono text-xs text-muted">{(f.size / 1024 ** 2).toFixed(1)} MB</span>
+              {!busy && (
+                <>
+                  <Button variant="ghost" size="sm" disabled={i === 0} aria-label={t('moveUp')} icon={<ArrowUp className="size-4" aria-hidden />} onClick={() => moveFile(i, i - 1)} />
+                  <Button variant="ghost" size="sm" disabled={i === files.length - 1} aria-label={t('moveDown')} icon={<ArrowDown className="size-4" aria-hidden />} onClick={() => moveFile(i, i + 1)} />
+                  <Button variant="ghost" size="sm" aria-label={t('removeFile')} icon={<X className="size-4" aria-hidden />} onClick={() => setFiles((list) => list.filter((_, j) => j !== i))} />
+                </>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <Field label={files.length > 1 ? t('classTitle') : t('fileTitle')} hint={t('fileTitleHint')}>
         <Input type="text" maxLength={200} disabled={busy} value={title} onChange={(e) => setTitle(e.target.value)} />
       </Field>
 
@@ -149,7 +237,7 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
 
       <div className="flex flex-wrap gap-2">
         {!busy && (
-          <Button type="submit" size="lg" disabled={!file || !topicId} icon={status === 'error' ? <RotateCcw className="size-4" aria-hidden /> : <UploadCloud className="size-4" aria-hidden />}>
+          <Button type="submit" size="lg" disabled={!file || !chosenTopicId} icon={status === 'error' ? <RotateCcw className="size-4" aria-hidden /> : <UploadCloud className="size-4" aria-hidden />}>
             {status === 'error' ? tc('retry') : t('submit')}
           </Button>
         )}
@@ -167,4 +255,12 @@ export function UploadForm({ onUploaded }: { onUploaded: (audioJobId: string, ti
       <p className="text-xs text-muted">{t('resumeHint')}</p>
     </form>
   );
+}
+
+function moveItemLocal<T>(list: readonly T[], from: number, to: number): T[] {
+  if (to < 0 || to >= list.length) return [...list];
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item!);
+  return next;
 }

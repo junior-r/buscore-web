@@ -4,7 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Clock, Hourglass, LocateFixed, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AddAudioButton } from '@/features/audio-upload';
+import { SessionAudioList } from '@/features/manage-session-audio';
 import { JobStateBadge, pollInterval } from '@/entities/audio-job';
+import { canWriteIn, viewerQuery } from '@/entities/viewer';
 import { findActiveSegment, peaksQuery, sessionAudioUrl, sessionQuery, transcriptQuery } from '@/entities/session';
 import { useDescribeError } from '@/shared/i18n';
 import { formatClock, useSseConnected } from '@/shared/lib';
@@ -34,6 +37,7 @@ function IconButton({ label, onClick, children, big }: { label: string; onClick:
  */
 export function SessionPlayer({ sessionId, startSec }: { sessionId: string; startSec?: number }) {
   const live = useSseConnected();
+  const viewer = useQuery(viewerQuery());
   const t = useTranslations('session');
   const describe = useDescribeError();
   const session = useQuery({
@@ -43,7 +47,7 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
   const ready = session.data?.transcriptReady ?? false;
   const transcript = useQuery(transcriptQuery(sessionId, ready));
   const segments = useMemo(() => transcript.data?.segments ?? [], [transcript.data]);
-  const peaks = useQuery(peaksQuery(sessionId, session.data?.hasAudio ?? false));
+  const peaks = useQuery(peaksQuery(sessionId, session.data?.hasAudio ?? false, session.data?.mediaVersion ?? 0));
 
   const audio = useRef<HTMLAudioElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -155,7 +159,7 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
           <audio
             ref={audio}
             preload="metadata"
-            src={sessionAudioUrl(sessionId)}
+            src={sessionAudioUrl(sessionId, s.mediaVersion)}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
@@ -173,6 +177,14 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
       ) : (
         <Notice tone="info">{t('audioProcessing')}</Notice>
       )}
+
+      {(() => {
+        // Owners and writers manage the parts; readers see them only when there are several.
+        const v = viewer.data;
+        const editable = !!v && (canWriteIn(v, s.categoryAncestorIds) || v.permissions.includes('audio:upload'));
+        if (!editable && s.assets.length < 2) return null;
+        return <SessionAudioList session={s} editable={editable} onSeek={seek} addAction={editable ? <AddAudioButton sessionId={s.id} /> : undefined} />;
+      })()}
 
       {!ready ? (
         <Card className="flex items-center gap-4 p-6">
