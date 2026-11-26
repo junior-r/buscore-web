@@ -128,6 +128,11 @@ same layer.
 - Motion (hover/press layer): `.lift` (linked cards, 2px), `.step` (buttons, 1px up / press),
   `.draw` (underline), `animate-enter` (page/route entrance). Transform/opacity/colour only; all
   of it rests under `prefers-reduced-motion`. No scroll-triggered reveals.
+- Motion library: `motion` (MIT) through `shared/ui` (`MotionProvider` = `LazyMotion` + `domMax`,
+  `strict`, `MotionConfig reducedMotion="user"`; use `m.*`, never `motion.*`). Uses: toast stack
+  (enter/exit/layout), "Más" sheet (slide, drag down to close), active nav pill/bar (`layoutId`),
+  list add/remove (`listItem`: catalog tree, class parts, upload files), skeleton → content
+  (`FadeIn`). With dnd-kit, rows animate opacity/height only (dnd-kit owns `transform`).
 - Shell: sidebar on `lg+`; on phones a top search bar, bottom tab bar (4 tabs + "Más" sheet).
   Nav items and permissions live in `widgets/app-shell/model/nav.ts`.
 
