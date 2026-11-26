@@ -416,7 +416,8 @@
     "notesPlaceholder": "Release notes (plain text)",
     "minSupported": "Minimum supported version",
     "withdraw": "Withdraw",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "statusArchived": "Archived"
   },
   "ai": {
     "eyebrow": "Admin",

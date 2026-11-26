@@ -416,7 +416,8 @@
     "notesPlaceholder": "Notas de versión (texto plano)",
     "minSupported": "Versión mínima soportada",
     "withdraw": "Retirar",
-    "saved": "Cambios guardados."
+    "saved": "Cambios guardados.",
+    "statusArchived": "Archivada"
   },
   "ai": {
     "eyebrow": "Administración",
