@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { AudioLines } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { isSettled, JobStateBadge, pollInterval } from '@/entities/audio-job';
 import { SessionCard, sessionsInfiniteQuery } from '@/entities/session';
@@ -11,6 +12,7 @@ import { Button, EmptyState, Notice, SectionTitle, SkeletonList } from '@/shared
 /** Latest sessions you can read; polls only while some job is active and SSE is down. */
 export function RecentSessions({ emptyAction }: { emptyAction?: ReactNode }) {
   const live = useSseConnected();
+  const t = useTranslations('sessions');
   const sessions = useInfiniteQuery({
     ...sessionsInfiniteQuery(),
     refetchInterval: (q) => {
@@ -23,15 +25,15 @@ export function RecentSessions({ emptyAction }: { emptyAction?: ReactNode }) {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="recent-title">
       <SectionTitle>
-        <span id="recent-title">Clases recientes</span>
+        <span id="recent-title">{t('recent')}</span>
       </SectionTitle>
       {sessions.isPending ? (
-        <SkeletonList rows={4} label="Cargando clases…" />
+        <SkeletonList rows={4} label={t('loading')} />
       ) : sessions.isError ? (
-        <Notice tone="danger">No se pudieron cargar las clases.</Notice>
+        <Notice tone="danger">{t('loadFailed')}</Notice>
       ) : items.length === 0 ? (
-        <EmptyState icon={<AudioLines />} title="Todavía no hay clases" action={emptyAction}>
-          Cuando se suba una grabación aparecerá aquí, con su transcripción y sus conceptos.
+        <EmptyState icon={<AudioLines />} title={t('emptyTitle')} action={emptyAction}>
+          {t('emptyBody')}
         </EmptyState>
       ) : (
         <>
@@ -42,7 +44,7 @@ export function RecentSessions({ emptyAction }: { emptyAction?: ReactNode }) {
           </ul>
           {sessions.hasNextPage && (
             <Button variant="secondary" loading={sessions.isFetchingNextPage} onClick={() => void sessions.fetchNextPage()} className="self-center">
-              Ver más clases
+              {t('loadMore')}
             </Button>
           )}
         </>

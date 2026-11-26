@@ -1,21 +1,24 @@
 'use client';
 
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { setThemePreference, useTheme, type ThemePreference } from '@/shared/lib';
 
-const OPTIONS: { value: ThemePreference; label: string; Icon: typeof Sun }[] = [
-  { value: 'light', label: 'Claro', Icon: Sun },
-  { value: 'dark', label: 'Oscuro', Icon: Moon },
-  { value: 'system', label: 'Sistema', Icon: Monitor },
+const OPTIONS: { value: ThemePreference; Icon: typeof Sun }[] = [
+  { value: 'light', Icon: Sun },
+  { value: 'dark', Icon: Moon },
+  { value: 'system', Icon: Monitor },
 ];
 
 /** Segmented light / dark / system control. `compact` shows icons only. */
 export function ThemeSwitch({ compact }: { compact?: boolean }) {
   const { preference } = useTheme();
+  const t = useTranslations('theme');
   return (
-    <div role="radiogroup" aria-label="Tema" className="inline-flex rounded-full border border-line bg-surface-2 p-0.5">
-      {OPTIONS.map(({ value, label, Icon }) => {
+    <div role="radiogroup" aria-label={t('label')} className="inline-flex rounded-full border border-line bg-surface-2 p-0.5">
+      {OPTIONS.map(({ value, Icon }) => {
         const on = preference === value;
+        const label = t(value);
         return (
           <button
             key={value}

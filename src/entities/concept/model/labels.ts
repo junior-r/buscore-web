@@ -1,37 +1,26 @@
 import type { ConceptDetail, ConceptKind } from '../api/concept.queries';
 
-export const CONCEPT_KIND_LABELS: Record<ConceptKind, string> = {
-  COMPONENT: 'Componente',
-  RAIL: 'Línea de alimentación',
-  SIGNAL: 'Señal',
-  CIRCUIT_STAGE: 'Etapa',
-  TOPOLOGY: 'Topología',
-  PROCEDURE: 'Procedimiento',
-  MEASUREMENT_POINT: 'Punto de medición',
-  FAILURE_MODE: 'Falla',
-  TOOL: 'Herramienta',
-  PRINCIPLE: 'Principio',
-};
+/** Kinds in filter order; labels live in messages (`concepts.kind.<KIND>`). */
+export const CONCEPT_KINDS: readonly ConceptKind[] = [
+  'COMPONENT',
+  'RAIL',
+  'SIGNAL',
+  'CIRCUIT_STAGE',
+  'TOPOLOGY',
+  'PROCEDURE',
+  'MEASUREMENT_POINT',
+  'FAILURE_MODE',
+  'TOOL',
+  'PRINCIPLE',
+];
 
 type RelationType = ConceptDetail['relations'][number]['type'];
 
-/** "A <verb> B" for OUT relations, "B <verb> A" read from A's page for IN relations. */
-export const RELATION_LABELS: Record<RelationType, { out: string; in: string }> = {
-  PART_OF: { out: 'es parte de', in: 'incluye' },
-  POWERS: { out: 'alimenta a', in: 'es alimentado por' },
-  ENABLES: { out: 'habilita', in: 'es habilitado por' },
-  DRIVES: { out: 'excita a', in: 'es excitado por' },
-  CONTROLS: { out: 'controla', in: 'es controlado por' },
-  FEEDS_BACK: { out: 'realimenta a', in: 'recibe realimentación de' },
-  PRECEDES: { out: 'va antes de', in: 'va después de' },
-  MEASURED_AT: { out: 'se mide en', in: 'es punto de medición de' },
-  FAILS_AS: { out: 'falla como', in: 'es falla de' },
-  DIAGNOSED_BY: { out: 'se diagnostica con', in: 'sirve para diagnosticar' },
-  SIMILAR_TO: { out: 'se parece a', in: 'se parece a' },
-  IS_A: { out: 'es un(a)', in: 'tipo:' },
-};
+/**
+ * Message key for a relation read from the current concept's page: "A <out> B" for OUT relations,
+ * "B <in> A" for IN relations (`concepts.relation.<TYPE>.out|in`).
+ */
+export const relationKey = (type: RelationType, direction: 'OUT' | 'IN') => `relation.${type}.${direction === 'OUT' ? 'out' : 'in'}` as const;
 
-export const relationLabel = (type: RelationType, direction: 'OUT' | 'IN'): string => RELATION_LABELS[type][direction === 'OUT' ? 'out' : 'in'];
-
-/** Grounding score as the viewer reads it. */
-export const groundingLabel = (score: number): string => (score >= 0.8 ? 'Cita verificada' : 'Cita sin verificar');
+/** A quote counts as verified from 0.8 (grounding check against the transcript). */
+export const isGrounded = (score: number): boolean => score >= 0.8;

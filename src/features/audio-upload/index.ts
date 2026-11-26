@@ -1,2 +1,2 @@
 export { UploadForm } from './ui/UploadForm';
-export { mediaTypeOf, uploadErrorMessage } from './model/upload-errors';
+export { mediaTypeOf } from './model/upload-errors';

@@ -1,13 +1,15 @@
 // Next.js routing only. Composition lives in src/ (Feature-Sliced Design).
 import type { Metadata, Viewport } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Providers, ThemeScript } from '@/app';
 import '@/app/styles/globals.css';
 
-export const metadata: Metadata = {
-  title: { default: 'BusCore', template: '%s · BusCore' },
-  description: 'Second Brain for Advanced Computer Electronics',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('meta');
+  return { title: { default: 'BusCore', template: '%s · BusCore' }, description: t('description') };
+}
 
 export const viewport: Viewport = {
   themeColor: [
@@ -16,14 +18,17 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <NextIntlClientProvider>
+          <Providers>{children}</Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

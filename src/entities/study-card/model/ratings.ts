@@ -1,14 +1,13 @@
-/** FSRS grades as the backend expects them (1 Again … 4 Easy). */
+/** FSRS grades as the backend expects them (1 Again … 4 Easy); labels in `study.rating.<value>`. */
 export const RATINGS = [
-  { value: 1, label: 'Otra vez', hint: 'No la recordé', key: '1' },
-  { value: 2, label: 'Difícil', hint: 'Con mucho esfuerzo', key: '2' },
-  { value: 3, label: 'Bien', hint: 'La recordé', key: '3' },
-  { value: 4, label: 'Fácil', hint: 'Sin pensar', key: '4' },
+  { value: 1, key: '1' },
+  { value: 2, key: '2' },
+  { value: 3, key: '3' },
+  { value: 4, key: '4' },
 ] as const;
 
 export type RatingValue = (typeof RATINGS)[number]['value'];
 
-export const CARD_TYPE_LABELS = { DEFINITION: 'Definición', CLOZE: 'Completar', QA: 'Pregunta' } as const;
 
 /**
  * Cards rated "Otra vez" come back at the end of the current session (FSRS also schedules them

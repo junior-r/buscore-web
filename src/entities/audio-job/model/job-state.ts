@@ -39,19 +39,22 @@ export function pollInterval(state: string | undefined | null, sseConnected: boo
   return 3_000;
 }
 
-export const JOB_STATE_LABELS: Record<AudioJobState, string> = {
-  UPLOADING: 'Subiendo',
-  UPLOADED: 'Subido',
-  PREPARING: 'Preparando audio',
-  READY_FOR_TRANSCRIPTION: 'En cola',
-  SUBMITTING: 'Enviando a transcripción',
-  WAITING_TRANSCRIPTION_API: 'Esperando al servicio de transcripción',
-  TRANSCRIBING_REMOTE: 'Transcribiendo',
-  TRANSCRIPT_RECEIVED: 'Transcripción lista',
-  INDEXING: 'Indexando',
-  ENRICHING: 'Analizando conceptos',
-  COMPLETED: 'Completada',
-  COMPLETED_PARTIAL: 'Completada (parcial)',
-  FAILED_PERMANENT: 'Falló',
-  CANCELLED: 'Cancelada',
-};
+const STATES: readonly AudioJobState[] = [
+  'UPLOADING',
+  'UPLOADED',
+  'PREPARING',
+  'READY_FOR_TRANSCRIPTION',
+  'SUBMITTING',
+  'WAITING_TRANSCRIPTION_API',
+  'TRANSCRIBING_REMOTE',
+  'TRANSCRIPT_RECEIVED',
+  'INDEXING',
+  'ENRICHING',
+  'COMPLETED',
+  'COMPLETED_PARTIAL',
+  'FAILED_PERMANENT',
+  'CANCELLED',
+];
+
+/** Labels live in messages (`jobState.<STATE>`); unknown future states show their raw name. */
+export const isAudioJobState = (state: string): state is AudioJobState => (STATES as readonly string[]).includes(state);

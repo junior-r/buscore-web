@@ -1,4 +1,4 @@
-import { api, toApiError, type ApiError, type components } from '@/shared/api';
+import { api, toApiError, type components } from '@/shared/api';
 
 export type QaResult = components['schemas']['QaResult_Output'];
 export type VoiceAnswer = components['schemas']['VoiceAnswer_Output'];
@@ -23,4 +23,3 @@ export async function askVoice(clip: Blob): Promise<VoiceAnswer> {
 }
 
 /** The speech engine is off: the browser should fall back to typing (or on-device recognition). */
-export const isSttUnavailable = (e: unknown): boolean => (e as ApiError | undefined)?.code === 'LIVE_ENGINE_UNAVAILABLE';

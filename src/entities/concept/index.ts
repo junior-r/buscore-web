@@ -7,5 +7,5 @@ export {
   type ConceptKind,
   type ConceptSummary,
 } from './api/concept.queries';
-export { CONCEPT_KIND_LABELS, groundingLabel, relationLabel } from './model/labels';
+export { CONCEPT_KINDS, isGrounded, relationKey } from './model/labels';
 export { ConceptChip } from './ui/ConceptChip';

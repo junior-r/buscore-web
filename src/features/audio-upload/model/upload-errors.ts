@@ -1,22 +1,3 @@
-/** Backend rejection codes on tus creation (backend contracts/CONVENTIONS.md "Audio uploads"). */
-const MESSAGES: Record<string, string> = {
-  UNAUTHENTICATED: 'Tu sesión expiró. Vuelve a iniciar sesión.',
-  CSRF_FAILED: 'La sesión no es válida. Recarga la página.',
-  FORBIDDEN: 'No tienes permiso para subir audio a este tema.',
-  TOPIC_NOT_FOUND: 'El tema ya no existe o no tienes acceso.',
-  INVALID_METADATA: 'Faltan datos de la subida.',
-  UPLOAD_SIZE_REQUIRED: 'No se pudo leer el tamaño del archivo.',
-  EMPTY_FILE: 'El archivo está vacío.',
-  FILE_TOO_LARGE: 'El archivo es demasiado grande (máximo 4 GB).',
-  UNSUPPORTED_FILE_TYPE: 'Solo se aceptan archivos de audio o video.',
-  DUPLICATE_CONTENT: 'Este audio ya se subió antes.',
-  ALREADY_UPLOADED: 'Esta subida ya terminó.',
-};
-
-export function uploadErrorMessage(code: string | undefined): string {
-  return (code && MESSAGES[code]) || 'No se pudo subir el archivo. Se reintentará si vuelves a intentarlo.';
-}
-
 /** Problem code from a tus error response body (application/problem+json). */
 export function problemCode(body: string | undefined | null): string | undefined {
   if (!body) return undefined;

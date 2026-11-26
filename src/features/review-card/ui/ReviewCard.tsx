@@ -3,8 +3,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { Eye, PlayCircle } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { CARD_TYPE_LABELS, RATINGS, type RatingValue, type StudyCard } from '@/entities/study-card';
+import { RATINGS, type RatingValue, type StudyCard } from '@/entities/study-card';
 import { api, toApiError } from '@/shared/api';
 import { formatClock, uuidv7 } from '@/shared/lib';
 import { Badge, Button, Kbd } from '@/shared/ui';
@@ -21,9 +22,11 @@ const RATING_STYLE: Record<RatingValue, string> = {
  * sent with a client UUIDv7, so a retried request is never counted twice.
  */
 export function ReviewCard({ card, onRated }: { card: StudyCard; onRated: (rating: RatingValue) => void }) {
+  const t = useTranslations('study');
   const [revealed, setRevealed] = useState(false);
   const shownAt = useRef(0);
   const review = useMutation({
+    meta: { errorContext: 'study' },
     mutationFn: async (rating: RatingValue) => {
       const { error, response } = await api.POST('/api/v1/study/reviews', {
         body: { device: 'web', reviews: [{ id: uuidv7(), cardId: card.id, rating, reviewedAt: new Date().toISOString(), durationMs: Date.now() - shownAt.current }] },
@@ -57,10 +60,10 @@ export function ReviewCard({ card, onRated }: { card: StudyCard; onRated: (ratin
     <article className="flex animate-enter flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
       <header className="flex items-center justify-between gap-2 border-b border-line bg-surface-2 px-5 py-3 text-xs">
         <span className="flex min-w-0 items-center gap-2">
-          <Badge tone="accent">{CARD_TYPE_LABELS[card.type]}</Badge>
+          <Badge tone="accent">{t(`cardType.${card.type}`)}</Badge>
           <span className="truncate font-medium text-muted">{card.conceptName}</span>
         </span>
-        <span className="shrink-0 text-muted">{card.state ? `Repaso ${card.state.reps + 1}` : 'Nueva'}</span>
+        <span className="shrink-0 text-muted">{card.state ? t('repetition', { n: card.state.reps + 1 }) : t('newCard')}</span>
       </header>
       <div className="flex min-h-48 flex-col justify-center gap-5 px-5 py-8 sm:px-8">
         <p className="text-xl font-medium leading-relaxed sm:text-2xl">{card.front}</p>
@@ -92,23 +95,22 @@ export function ReviewCard({ card, onRated }: { card: StudyCard; onRated: (ratin
                   type="button"
                   disabled={review.isPending}
                   onClick={() => review.mutate(r.value)}
-                  title={r.hint}
+                  title={t(`rating.${r.value}.hint`)}
                   className={`step flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border text-sm font-semibold disabled:opacity-50 ${RATING_STYLE[r.value]}`}
                 >
-                  {r.label}
+                  {t(`rating.${r.value}.label`)}
                   <span className="hidden text-[11px] font-normal opacity-80 sm:block">
-                    {r.hint} · {r.key}
+                    {t(`rating.${r.value}.hint`)} · {r.key}
                   </span>
                 </button>
               ))}
             </div>
-            {review.error && <p className="text-xs text-danger">No se pudo guardar el repaso; inténtalo otra vez.</p>}
           </div>
         ) : (
           <Button size="lg" onClick={() => setRevealed(true)} icon={<Eye className="size-5" aria-hidden />} className="w-full">
-            Mostrar respuesta
+            {t('reveal')}
             <span className="hidden sm:inline">
-              <Kbd>Espacio</Kbd>
+              <Kbd>{t('revealKey')}</Kbd>
             </span>
           </Button>
         )}

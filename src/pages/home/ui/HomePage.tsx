@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, BookOpenCheck, Lightbulb, MessageCircleQuestion, Upload, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { studyQueueQuery } from '@/entities/study-card';
 import { viewerQuery } from '@/entities/viewer';
 import { ButtonLink } from '@/shared/ui';
@@ -10,9 +11,9 @@ import { AppShell } from '@/widgets/app-shell';
 import { RecentSessions } from '@/widgets/recent-sessions';
 import { SystemStatus } from '@/widgets/system-status';
 
-function greeting(date: Date) {
+function greetingKey(date: Date) {
   const h = date.getHours();
-  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  return h < 12 ? 'morning' : h < 19 ? 'afternoon' : 'evening';
 }
 
 function QuickAction({ href, Icon, title, text, tone }: { href: string; Icon: LucideIcon; title: string; text: string; tone: string }) {
@@ -33,6 +34,7 @@ function QuickAction({ href, Icon, title, text, tone }: { href: string; Icon: Lu
 }
 
 function Hero() {
+  const t = useTranslations('home');
   const viewer = useQuery(viewerQuery());
   const canStudy = viewer.data?.permissions.includes('study:use') ?? false;
   const queue = useQuery({ ...studyQueueQuery(), enabled: canStudy });
@@ -43,15 +45,15 @@ function Hero() {
     <section className="traces relative overflow-hidden rounded-2xl border border-line bg-surface-2 p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-accent">{greeting(new Date())}{name && `, ${name}`}</p>
+          <p className="text-sm font-medium text-accent">{name ? t('greeting', { greeting: t(greetingKey(new Date())), name }) : t(greetingKey(new Date()))}</p>
           <h1 className="text-3xl font-semibold sm:text-4xl">
-            {due === null ? '¿Qué estudiamos hoy?' : due > 0 ? `Tienes ${due} tarjeta${due === 1 ? '' : 's'} para repasar` : 'Estás al día con tus repasos'}
+            {due === null ? t('titleDefault') : due > 0 ? t('titleDue', { count: due }) : t('titleDone')}
           </h1>
-          <p className="max-w-xl text-muted">Busca un concepto, pregunta por voz o retoma una clase en el segundo exacto.</p>
+          <p className="max-w-xl text-muted">{t('intro')}</p>
         </div>
         {canStudy && due !== null && due > 0 && (
           <ButtonLink href="/study" size="lg" icon={<BookOpenCheck className="size-5" aria-hidden />}>
-            Empezar repaso
+            {t('startReview')}
           </ButtonLink>
         )}
       </div>
@@ -60,6 +62,7 @@ function Hero() {
 }
 
 export function HomePage() {
+  const t = useTranslations('home');
   const viewer = useQuery(viewerQuery());
   const perms = viewer.data?.permissions ?? [];
   const canUpload = perms.includes('audio:upload');
@@ -68,15 +71,15 @@ export function HomePage() {
       <div className="flex flex-col gap-8">
         <Hero />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <QuickAction href="/ask" Icon={MessageCircleQuestion} title="Preguntar" text="Por texto o voz; responde con citas de tus clases." tone="bg-info-soft text-info" />
-          <QuickAction href="/concepts" Icon={Lightbulb} title="Conceptos" text="Todo lo que se explicó, con el momento de cada mención." tone="bg-warn-soft text-warn" />
+          <QuickAction href="/ask" Icon={MessageCircleQuestion} title={t('askTitle')} text={t('askText')} tone="bg-info-soft text-info" />
+          <QuickAction href="/concepts" Icon={Lightbulb} title={t('conceptsTitle')} text={t('conceptsText')} tone="bg-warn-soft text-warn" />
           {canUpload ? (
-            <QuickAction href="/upload" Icon={Upload} title="Subir clase" text="Audio o video; se transcribe y se analiza solo." tone="bg-success-soft text-success" />
+            <QuickAction href="/upload" Icon={Upload} title={t('uploadTitle')} text={t('uploadText')} tone="bg-success-soft text-success" />
           ) : (
-            perms.includes('study:use') && <QuickAction href="/study" Icon={BookOpenCheck} title="Repasar" text="Tarjetas programadas con FSRS." tone="bg-success-soft text-success" />
+            perms.includes('study:use') && <QuickAction href="/study" Icon={BookOpenCheck} title={t('studyTitle')} text={t('studyText')} tone="bg-success-soft text-success" />
           )}
         </div>
-        <RecentSessions emptyAction={canUpload ? <ButtonLink href="/upload" icon={<Upload className="size-4" aria-hidden />}>Subir la primera clase</ButtonLink> : undefined} />
+        <RecentSessions emptyAction={canUpload ? <ButtonLink href="/upload" icon={<Upload className="size-4" aria-hidden />}>{t('firstUpload')}</ButtonLink> : undefined} />
         <div className="flex justify-center pt-2">
           <SystemStatus />
         </div>

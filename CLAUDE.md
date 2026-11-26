@@ -36,7 +36,7 @@ This is a **self-contained repository** (`buscore-web`). When checked out inside
 | Diagrams | `mermaid`, `@viz-js/viz` (Graphviz WASM), `wavedrom`, `@xyflow/react` (concept map) |
 | Audio | Native `<audio>` + `shared/ui` `Waveform` (canvas from the backend's `/peaks`, no extra dependency), MediaRecorder (push-to-talk) |
 | Uploads | `tus-js-client` 4 (MIT; resumable, 16 MB chunks, fingerprints in localStorage) |
-| i18n | `next-intl` (es/en) |
+| i18n | `next-intl` 4 (MIT), es/en, no locale in URLs (see §4.2) |
 | Architecture lint | **Steiger** (`@feature-sliced/steiger-plugin`); ESLint 9 with `eslint-config-next` |
 | Tests | Vitest + Testing Library, Playwright, MSW |
 
@@ -130,6 +130,25 @@ same layer.
   of it rests under `prefers-reduced-motion`. No scroll-triggered reveals.
 - Shell: sidebar on `lg+`; on phones a top search bar, bottom tab bar (4 tabs + "Más" sheet).
   Nav items and permissions live in `widgets/app-shell/model/nav.ts`.
+
+## 4.2 i18n and Error Messages
+
+- Locale per request (`src/app/i18n/request.ts`): `NEXT_LOCALE` cookie (language switcher,
+  `features/locale-switch`, per device) → `Accept-Language` → **`es`** fallback
+  (`shared/i18n` `resolveLocale`, unit-tested). Messages: `src/shared/i18n/messages/{es,en}.json`,
+  typed via `next-intl.d.ts` (`es.json` is the source); a test keeps both key sets equal.
+- No user-facing literals in components: `useTranslations` / `getTranslations`; label maps are
+  message keys (`jobState.*`, `concepts.kind.*`, `study.rating.*` …). Dates use `useLocale()`.
+- Errors: copy is chosen by the backend problem `code`, never its `title`
+  (`shared/i18n` `errorMessageKey` / `useDescribeError`): screen override (`errors.<context>.<CODE>`)
+  → `errors.codes.<CODE>` → network / 5xx → screen fallback → generic.
+- Toasts (`shared/ui` `notify` + `Toaster`, rendered once in `src/app`): X to dismiss, pause on
+  hover/focus, max 3, top-right on desktop / above the tab bar on phones; duration
+  `clamp(4 s, 1.5 s + 60 ms × chars, 10 s)`, errors ≥ 6 s, none with an action (same rule on Android).
+- Global error toasts in `src/app/query/QueryProvider.tsx`: every failed mutation, and background
+  refetch failures while data is on screen. `meta: { silent: true }` opts out; `meta.errorContext`
+  picks screen wording. Inline `Notice` stays for states (offline, waiting, empty), not for errors
+  of an action.
 
 ## 5. Product Areas
 

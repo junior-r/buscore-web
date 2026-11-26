@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { mediaTypeOf, problemCode, uploadErrorMessage } from './upload-errors';
+import { mediaTypeOf, problemCode } from './upload-errors';
 
 describe('upload helpers', () => {
   it('reads the problem code from a tus rejection body', () => {
     expect(problemCode('{"type":"x","code":"FORBIDDEN","status":403}')).toBe('FORBIDDEN');
     expect(problemCode('not json')).toBeUndefined();
-    expect(uploadErrorMessage('FILE_TOO_LARGE')).toMatch(/4 GB/);
-    expect(uploadErrorMessage('SOMETHING_NEW')).toMatch(/No se pudo/);
   });
 
   it('infers a media type when the browser gives none', () => {
