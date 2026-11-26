@@ -217,18 +217,54 @@
       "PRINCIPLE": "Principio"
     },
     "relation": {
-      "PART_OF": { "out": "es parte de", "in": "incluye" },
-      "POWERS": { "out": "alimenta a", "in": "es alimentado por" },
-      "ENABLES": { "out": "habilita", "in": "es habilitado por" },
-      "DRIVES": { "out": "excita a", "in": "es excitado por" },
-      "CONTROLS": { "out": "controla", "in": "es controlado por" },
-      "FEEDS_BACK": { "out": "realimenta a", "in": "recibe realimentación de" },
-      "PRECEDES": { "out": "va antes de", "in": "va después de" },
-      "MEASURED_AT": { "out": "se mide en", "in": "es punto de medición de" },
-      "FAILS_AS": { "out": "falla como", "in": "es falla de" },
-      "DIAGNOSED_BY": { "out": "se diagnostica con", "in": "sirve para diagnosticar" },
-      "SIMILAR_TO": { "out": "se parece a", "in": "se parece a" },
-      "IS_A": { "out": "es un(a)", "in": "tipo:" }
+      "PART_OF": {
+        "out": "es parte de",
+        "in": "incluye"
+      },
+      "POWERS": {
+        "out": "alimenta a",
+        "in": "es alimentado por"
+      },
+      "ENABLES": {
+        "out": "habilita",
+        "in": "es habilitado por"
+      },
+      "DRIVES": {
+        "out": "excita a",
+        "in": "es excitado por"
+      },
+      "CONTROLS": {
+        "out": "controla",
+        "in": "es controlado por"
+      },
+      "FEEDS_BACK": {
+        "out": "realimenta a",
+        "in": "recibe realimentación de"
+      },
+      "PRECEDES": {
+        "out": "va antes de",
+        "in": "va después de"
+      },
+      "MEASURED_AT": {
+        "out": "se mide en",
+        "in": "es punto de medición de"
+      },
+      "FAILS_AS": {
+        "out": "falla como",
+        "in": "es falla de"
+      },
+      "DIAGNOSED_BY": {
+        "out": "se diagnostica con",
+        "in": "sirve para diagnosticar"
+      },
+      "SIMILAR_TO": {
+        "out": "se parece a",
+        "in": "se parece a"
+      },
+      "IS_A": {
+        "out": "es un(a)",
+        "in": "tipo:"
+      }
     }
   },
   "review": {
@@ -268,10 +304,22 @@
       "QA": "Pregunta"
     },
     "rating": {
-      "1": { "label": "Otra vez", "hint": "No la recordé" },
-      "2": { "label": "Difícil", "hint": "Con mucho esfuerzo" },
-      "3": { "label": "Bien", "hint": "La recordé" },
-      "4": { "label": "Fácil", "hint": "Sin pensar" }
+      "1": {
+        "label": "Otra vez",
+        "hint": "No la recordé"
+      },
+      "2": {
+        "label": "Difícil",
+        "hint": "Con mucho esfuerzo"
+      },
+      "3": {
+        "label": "Bien",
+        "hint": "La recordé"
+      },
+      "4": {
+        "label": "Fácil",
+        "hint": "Sin pensar"
+      }
     }
   },
   "ask": {
@@ -431,7 +479,8 @@
       "INVITE_INVALID": "La invitación no es válida.",
       "INVITE_EXPIRED": "La invitación caducó. Pide una nueva.",
       "WEAK_PASSWORD": "La contraseña es demasiado débil.",
-      "EMAIL_ALREADY_REGISTERED": "Ese correo ya tiene una cuenta."
+      "EMAIL_ALREADY_REGISTERED": "Ya existe una cuenta con este correo.",
+      "CAPTCHA_FAILED": "No pudimos verificar que eres una persona. Completa la verificación e inténtalo otra vez."
     },
     "upload": {
       "fallback": "No se pudo subir el archivo. Se reintentará si vuelves a intentarlo.",
@@ -470,6 +519,24 @@
     },
     "signIn": {
       "fallback": "No se pudo iniciar sesión."
+    },
+    "invite": {
+      "fallback": "No se pudo aceptar la invitación.",
+      "EMAIL_ALREADY_REGISTERED": "Ya existe una cuenta con este correo. Entra con ella."
     }
+  },
+  "invite": {
+    "metaTitle": "Aceptar invitación",
+    "title": "Crea tu cuenta",
+    "intro": "Te invitaron a BusCore. Elige tu nombre y una contraseña; luego entra con tu correo.",
+    "name": "Tu nombre",
+    "password": "Contraseña",
+    "passwordHint": "Al menos {min} caracteres.",
+    "passwordShort": "Faltan caracteres: mínimo {min}.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "submit": "Crear cuenta",
+    "created": "Cuenta creada. Ya puedes entrar.",
+    "haveAccount": "¿Ya tienes cuenta? Entrar"
   }
 }

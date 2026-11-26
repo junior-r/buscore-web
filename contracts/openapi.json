@@ -44,6 +44,27 @@
         ]
       }
     },
+    "/api/v1/auth/config": {
+      "get": {
+        "operationId": "AuthController_getConfig_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Public settings for the sign-in and invite forms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthConfig_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/sign-in": {
       "post": {
         "operationId": "AuthController_postSignIn_v1",
@@ -2195,6 +2216,22 @@
         ],
         "additionalProperties": false
       },
+      "AuthConfig_Output": {
+        "type": "object",
+        "properties": {
+          "turnstileSiteKey": {
+            "description": "Public Turnstile site key for the web widget; null = no CAPTCHA",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "turnstileSiteKey"
+        ],
+        "additionalProperties": false
+      },
       "SignInRequest": {
         "type": "object",
         "properties": {
@@ -2223,6 +2260,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 120
+          },
+          "captchaToken": {
+            "description": "Cloudflare Turnstile token. Required for web clients when GET /auth/config returns a turnstileSiteKey",
+            "type": "string",
+            "maxLength": 2048
           }
         },
         "required": [
@@ -2282,6 +2324,20 @@
             "type": "string",
             "minLength": 12,
             "maxLength": 128
+          },
+          "client": {
+            "default": "web",
+            "description": "mobile: no Turnstile widget (rate limit only)",
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ]
+          },
+          "captchaToken": {
+            "description": "Cloudflare Turnstile token. Required for web clients when GET /auth/config returns a turnstileSiteKey",
+            "type": "string",
+            "maxLength": 2048
           }
         },
         "required": [

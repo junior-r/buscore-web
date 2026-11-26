@@ -8,27 +8,30 @@ import { useState, type FormEvent } from 'react';
 import { viewerKeys } from '@/entities/viewer';
 import { api, toApiError, type ApiError } from '@/shared/api';
 import { Button, Field, Input } from '@/shared/ui';
+import { useHumanCheck } from './HumanCheck';
 
 /** Web sign-in: the backend sets HttpOnly session cookies (no tokens in JS). */
-export function SignInForm({ next = '/' }: { next?: string }) {
+export function SignInForm({ next = '/', email: initialEmail = '' }: { next?: string; email?: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const t = useTranslations('signIn');
+  const human = useHumanCheck();
 
   // Errors go to the global toast (with the sign-in wording) and the form stays as typed.
   const signIn = useMutation<void, ApiError>({
     meta: { errorContext: 'signIn' },
     mutationFn: async () => {
-      const { error, response } = await api.POST('/api/v1/auth/sign-in', { body: { email, password, client: 'web' } });
+      const { error, response } = await api.POST('/api/v1/auth/sign-in', { body: { email, password, client: 'web', captchaToken: human.token } });
       if (!response.ok) throw toApiError(response.status, error);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: viewerKeys.all });
       router.replace(next.startsWith('/') && !next.startsWith('//') ? next : '/');
     },
+    onError: () => human.reset(),
   });
 
   const submit = (e: FormEvent) => {
@@ -54,7 +57,8 @@ export function SignInForm({ next = '/' }: { next?: string }) {
           </button>
         </span>
       </Field>
-      <Button type="submit" size="lg" loading={signIn.isPending} className="mt-2 w-full">
+      {human.widget}
+      <Button type="submit" size="lg" loading={signIn.isPending} disabled={!human.ready} className="mt-2 w-full">
         {signIn.isPending ? t('submitting') : t('submit')}
         {!signIn.isPending && <ArrowRight className="size-4" aria-hidden />}
       </Button>

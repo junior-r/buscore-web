@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuthController_getConfig_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/sign-in": {
         parameters: {
             query?: never;
@@ -706,6 +722,10 @@ export interface components {
             /** Format: date-time */
             time: string;
         };
+        AuthConfig_Output: {
+            /** @description Public Turnstile site key for the web widget; null = no CAPTCHA */
+            turnstileSiteKey: string | null;
+        };
         SignInRequest: {
             /** Format: email */
             email: string;
@@ -718,6 +738,8 @@ export interface components {
             client: "web" | "mobile";
             /** @description Shown in session lists, e.g. "Pixel 8" */
             deviceLabel?: string;
+            /** @description Cloudflare Turnstile token. Required for web clients when GET /auth/config returns a turnstileSiteKey */
+            captchaToken?: string;
         };
         Session_Output: {
             /** Format: date-time */
@@ -737,6 +759,14 @@ export interface components {
         AcceptInviteRequest: {
             displayName: string;
             password: string;
+            /**
+             * @description mobile: no Turnstile widget (rate limit only)
+             * @default web
+             * @enum {string}
+             */
+            client: "web" | "mobile";
+            /** @description Cloudflare Turnstile token. Required for web clients when GET /auth/config returns a turnstileSiteKey */
+            captchaToken?: string;
         };
         AcceptedInvite_Output: {
             /** Format: uuid */
@@ -1631,6 +1661,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health_Output"];
+                };
+            };
+        };
+    };
+    AuthController_getConfig_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public settings for the sign-in and invite forms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthConfig_Output"];
                 };
             };
         };

@@ -217,18 +217,54 @@
       "PRINCIPLE": "Principle"
     },
     "relation": {
-      "PART_OF": { "out": "is part of", "in": "includes" },
-      "POWERS": { "out": "powers", "in": "is powered by" },
-      "ENABLES": { "out": "enables", "in": "is enabled by" },
-      "DRIVES": { "out": "drives", "in": "is driven by" },
-      "CONTROLS": { "out": "controls", "in": "is controlled by" },
-      "FEEDS_BACK": { "out": "feeds back to", "in": "gets feedback from" },
-      "PRECEDES": { "out": "comes before", "in": "comes after" },
-      "MEASURED_AT": { "out": "is measured at", "in": "is the measurement point of" },
-      "FAILS_AS": { "out": "fails as", "in": "is a failure of" },
-      "DIAGNOSED_BY": { "out": "is diagnosed with", "in": "helps diagnose" },
-      "SIMILAR_TO": { "out": "is similar to", "in": "is similar to" },
-      "IS_A": { "out": "is a", "in": "type:" }
+      "PART_OF": {
+        "out": "is part of",
+        "in": "includes"
+      },
+      "POWERS": {
+        "out": "powers",
+        "in": "is powered by"
+      },
+      "ENABLES": {
+        "out": "enables",
+        "in": "is enabled by"
+      },
+      "DRIVES": {
+        "out": "drives",
+        "in": "is driven by"
+      },
+      "CONTROLS": {
+        "out": "controls",
+        "in": "is controlled by"
+      },
+      "FEEDS_BACK": {
+        "out": "feeds back to",
+        "in": "gets feedback from"
+      },
+      "PRECEDES": {
+        "out": "comes before",
+        "in": "comes after"
+      },
+      "MEASURED_AT": {
+        "out": "is measured at",
+        "in": "is the measurement point of"
+      },
+      "FAILS_AS": {
+        "out": "fails as",
+        "in": "is a failure of"
+      },
+      "DIAGNOSED_BY": {
+        "out": "is diagnosed with",
+        "in": "helps diagnose"
+      },
+      "SIMILAR_TO": {
+        "out": "is similar to",
+        "in": "is similar to"
+      },
+      "IS_A": {
+        "out": "is a",
+        "in": "type:"
+      }
     }
   },
   "review": {
@@ -268,10 +304,22 @@
       "QA": "Question"
     },
     "rating": {
-      "1": { "label": "Again", "hint": "I didn't remember" },
-      "2": { "label": "Hard", "hint": "With a lot of effort" },
-      "3": { "label": "Good", "hint": "I remembered" },
-      "4": { "label": "Easy", "hint": "Without thinking" }
+      "1": {
+        "label": "Again",
+        "hint": "I didn't remember"
+      },
+      "2": {
+        "label": "Hard",
+        "hint": "With a lot of effort"
+      },
+      "3": {
+        "label": "Good",
+        "hint": "I remembered"
+      },
+      "4": {
+        "label": "Easy",
+        "hint": "Without thinking"
+      }
     }
   },
   "ask": {
@@ -431,7 +479,8 @@
       "INVITE_INVALID": "The invitation is not valid.",
       "INVITE_EXPIRED": "The invitation expired. Ask for a new one.",
       "WEAK_PASSWORD": "The password is too weak.",
-      "EMAIL_ALREADY_REGISTERED": "That email already has an account."
+      "EMAIL_ALREADY_REGISTERED": "An account with this email already exists.",
+      "CAPTCHA_FAILED": "We could not verify you are a person. Complete the check and try again."
     },
     "upload": {
       "fallback": "Could not upload the file. Try again to resume.",
@@ -470,6 +519,24 @@
     },
     "signIn": {
       "fallback": "Could not sign in."
+    },
+    "invite": {
+      "fallback": "Could not accept the invitation.",
+      "EMAIL_ALREADY_REGISTERED": "An account with this email already exists. Sign in with it."
     }
+  },
+  "invite": {
+    "metaTitle": "Accept invitation",
+    "title": "Create your account",
+    "intro": "You were invited to BusCore. Choose your name and a password, then sign in with your email.",
+    "name": "Your name",
+    "password": "Password",
+    "passwordHint": "At least {min} characters.",
+    "passwordShort": "Too short: at least {min} characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Create account",
+    "created": "Account created. You can sign in now.",
+    "haveAccount": "Already have an account? Sign in"
   }
 }

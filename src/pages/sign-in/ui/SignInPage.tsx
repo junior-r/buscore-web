@@ -11,7 +11,7 @@ const POINTS = [
   { Icon: BookOpenCheck, key: 'point3' },
 ] as const;
 
-export async function SignInPage({ next }: { next?: string }) {
+export async function SignInPage({ next, email }: { next?: string; email?: string }) {
   const t = await getTranslations('signIn');
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
@@ -50,7 +50,7 @@ export async function SignInPage({ next }: { next?: string }) {
             <h2 className="text-2xl font-semibold">{t('title')}</h2>
             <p className="text-sm text-muted">{t('intro')}</p>
           </div>
-          <SignInForm next={next} />
+          <SignInForm next={next} email={email} />
         </div>
       </main>
     </div>
