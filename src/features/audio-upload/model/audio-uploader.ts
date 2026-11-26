@@ -30,7 +30,8 @@ export class AudioUploader {
   private readonly upload: Upload;
   private refreshed = false;
 
-  constructor(file: File, input: { topicId: string; title: string; language?: string }, private readonly cb: UploadCallbacks) {
+  /** `topicId` starts a new class; `sessionId` adds this file to an existing class (in last place). */
+  constructor(file: File, input: ({ topicId: string } | { sessionId: string }) & { title: string; language?: string }, private readonly cb: UploadCallbacks) {
     this.upload = new Upload(file, {
       endpoint: TUS_ENDPOINT,
       chunkSize: CHUNK_BYTES,
@@ -39,7 +40,7 @@ export class AudioUploader {
       removeFingerprintOnSuccess: true,
       metadata: {
         clientUploadId: uuidv7(),
-        topicId: input.topicId,
+        ...('sessionId' in input ? { sessionId: input.sessionId } : { topicId: input.topicId }),
         filename: file.name,
         filetype: mediaTypeOf(file),
         title: input.title,

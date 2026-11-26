@@ -374,7 +374,15 @@
     "emptyTitle": "Nada subido todavía",
     "emptyBody": "Cuando subas una clase verás aquí cómo avanza, en vivo.",
     "viewTranscript": "Ver transcripción",
-    "uploaded": "«{title}» subida. Se está procesando."
+    "uploaded": "«{title}» subida. Se está procesando.",
+    "files": "{count, plural, one {# archivo} other {# archivos}}: se subirán como partes de una sola clase, en este orden.",
+    "classTitle": "Título de la clase",
+    "partOf": "Parte {n} de {total}",
+    "removeFile": "Quitar archivo",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "multiUploaded": "Clase «{title}» creada con {count} partes. Se está procesando.",
+    "dropHintMulti": "Puedes elegir varios archivos: serán partes de la misma clase."
   },
   "downloads": {
     "eyebrow": "Descargas",
@@ -408,7 +416,8 @@
     "notesPlaceholder": "Notas de versión (texto plano)",
     "minSupported": "Versión mínima soportada",
     "withdraw": "Retirar",
-    "saved": "Cambios guardados."
+    "saved": "Cambios guardados.",
+    "statusArchived": "Archivada"
   },
   "ai": {
     "eyebrow": "Administración",
@@ -482,7 +491,11 @@
       "INVITE_EXPIRED": "La invitación caducó. Pide una nueva.",
       "WEAK_PASSWORD": "La contraseña es demasiado débil.",
       "EMAIL_ALREADY_REGISTERED": "Ese correo ya tiene una cuenta.",
-      "ROOT_CATEGORY_FORBIDDEN": "Solo el propietario o un administrador pueden crear categorías principales."
+      "ROOT_CATEGORY_FORBIDDEN": "Solo el propietario o un administrador pueden crear categorías principales.",
+      "TIMELINE_CONFLICT": "El orden cambió mientras tanto. Se recargó la clase: vuelve a intentarlo.",
+      "TIMELINE_MISMATCH": "El nuevo orden no coincide con los audios de la clase. Recarga la página.",
+      "ASSET_BUSY": "Ese audio aún se está procesando; quítalo cuando termine.",
+      "ASSET_NOT_FOUND": "Ese audio ya no está en la clase."
     },
     "upload": {
       "fallback": "No se pudo subir el archivo. Se reintentará si vuelves a intentarlo.",
@@ -544,5 +557,21 @@
     "topics": "{count, plural, =0 {Sin temas} one {# tema} other {# temas}}",
     "noTopics": "Sin temas todavía.",
     "loadFailed": "No se pudo cargar la biblioteca."
+  },
+  "sessionAudio": {
+    "title": "{count, plural, =0 {Audios de la clase} one {# audio} other {# audios}}",
+    "hint": "Arrastra o usa las flechas para ordenar las partes; la transcripción y el audio de la clase se reordenan solos.",
+    "drag": "Mover «{name}»",
+    "playFrom": "Reproducir desde aquí",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "remove": "Quitar audio",
+    "removeTitle": "¿Quitar este audio de la clase?",
+    "removeBody": "«{name}» deja de formar parte de la clase. Su transcripción ya no aparecerá en búsquedas.",
+    "removed": "«{name}» quitado de la clase.",
+    "add": "Añadir audio",
+    "uploading": "Subiendo {pct}%…",
+    "added": "{count, plural, one {# audio añadido} other {# audios añadidos}}. Se está procesando.",
+    "empty": "Esta clase aún no tiene audio."
   }
 }

@@ -48,6 +48,12 @@ export function SseBridge() {
         void queryClient.invalidateQueries({ queryKey: sessionKeys.lists() });
         if (data.transcriptReady) void queryClient.invalidateQueries({ queryKey: sessionKeys.transcript(data.sessionId) });
       });
+      source.addEventListener('session.timeline.updated', (e) => {
+        const data = JSON.parse((e as MessageEvent<string>).data) as { sessionId: string; reason: 'order' | 'media' };
+        // Detail (incl. peaks and the class-audio version) and the merged transcript.
+        void queryClient.invalidateQueries({ queryKey: sessionKeys.detail(data.sessionId) });
+        void queryClient.invalidateQueries({ queryKey: sessionKeys.transcript(data.sessionId) });
+      });
       source.onerror = () => {
         setSseConnected(false);
         if (source?.readyState !== EventSource.CLOSED) return; // the browser retries by itself
