@@ -9,7 +9,7 @@ import { createSession } from '../api/create-session';
 import { uploadFile } from '../model/upload-file';
 import { useTranslations } from 'next-intl';
 import { useDescribeError } from '@/shared/i18n';
-import { Button, Field, Input, notify, ProgressBar, Select } from '@/shared/ui';
+import { Button, Field, Input, m, notify, ProgressBar, Select } from '@/shared/ui';
 import { AudioUploader } from '../model/audio-uploader';
 
 type Status = 'idle' | 'uploading' | 'paused' | 'done' | 'error';
@@ -201,7 +201,7 @@ export function UploadForm({ onUploaded, slots = {} }: { onUploaded: (audioJobId
       {files.length > 1 && (
         <ol className="flex flex-col gap-1.5">
           {files.map((f, i) => (
-            <li key={`${f.name}-${f.size}-${f.lastModified}`} className="flex animate-enter items-center gap-2 rounded-lg border border-line bg-surface-2 py-1 pl-3 pr-1 text-sm">
+            <m.li layout key={`${f.name}-${f.size}-${f.lastModified}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-lg border border-line bg-surface-2 py-1 pl-3 pr-1 text-sm">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft font-mono text-xs font-semibold text-accent-strong">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">{f.name}</span>
               <span className="shrink-0 font-mono text-xs text-muted">{(f.size / 1024 ** 2).toFixed(1)} MB</span>
@@ -212,7 +212,7 @@ export function UploadForm({ onUploaded, slots = {} }: { onUploaded: (audioJobId
                   <Button variant="ghost" size="sm" aria-label={t('removeFile')} icon={<X className="size-4" aria-hidden />} onClick={() => setFiles((list) => list.filter((_, j) => j !== i))} />
                 </>
               )}
-            </li>
+            </m.li>
           ))}
         </ol>
       )}

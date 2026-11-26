@@ -8,7 +8,7 @@ import { searchQuery, Snippet, type SearchHit } from '@/features/full-text-searc
 import { ConceptChip } from '@/entities/concept';
 import { useDescribeError } from '@/shared/i18n';
 import { formatClock } from '@/shared/lib';
-import { Badge, EmptyState, Notice, SkeletonList, type Tone } from '@/shared/ui';
+import { Badge, EmptyState, FadeIn, Notice, SkeletonList, type Tone } from '@/shared/ui';
 
 const MATCH_TONE: Record<SearchHit['matchedBy'][number], Tone> = { semantic: 'info', keyword: 'neutral', term: 'accent', title: 'success' };
 
@@ -54,36 +54,38 @@ export function SearchResults({ q }: { q: string }) {
           {t('emptyBody')}
         </EmptyState>
       ) : (
-        <ol className="flex flex-col gap-3">
-          {hits.map((hit) => {
-            const seconds = hit.segment ? Math.floor(hit.segment.startMs / 1000) : 0;
-            return (
-              <li key={hit.chunkId ?? `${hit.sessionId}-${hit.segment?.idx ?? 'title'}`}>
-                <Link href={`/sessions/${hit.sessionId}${hit.segment ? `?t=${seconds}` : ''}`} className="lift group flex gap-4 rounded-xl border border-line bg-surface p-4 shadow-card">
-                  <span className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
-                    <PlayCircle className="size-6 text-accent transition-transform duration-150 group-hover:scale-110" aria-hidden />
-                    <span className="font-mono text-[11px] tabular-nums text-muted">{hit.segment ? formatClock(hit.segment.startMs) : '—'}</span>
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-2">
-                    <span className="truncate text-xs text-muted">
-                      {hit.topic.name} · <span className="font-medium text-ink">{hit.sessionTitle}</span>
+        <FadeIn key={result.dataUpdatedAt}>
+          <ol className="flex flex-col gap-3">
+            {hits.map((hit) => {
+              const seconds = hit.segment ? Math.floor(hit.segment.startMs / 1000) : 0;
+              return (
+                <li key={hit.chunkId ?? `${hit.sessionId}-${hit.segment?.idx ?? 'title'}`}>
+                  <Link href={`/sessions/${hit.sessionId}${hit.segment ? `?t=${seconds}` : ''}`} className="lift group flex gap-4 rounded-xl border border-line bg-surface p-4 shadow-card">
+                    <span className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
+                      <PlayCircle className="size-6 text-accent transition-transform duration-150 group-hover:scale-110" aria-hidden />
+                      <span className="font-mono text-[11px] tabular-nums text-muted">{hit.segment ? formatClock(hit.segment.startMs) : '—'}</span>
                     </span>
-                    <span className="leading-relaxed">
-                      <Snippet value={hit.snippet} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-2">
+                      <span className="truncate text-xs text-muted">
+                        {hit.topic.name} · <span className="font-medium text-ink">{hit.sessionTitle}</span>
+                      </span>
+                      <span className="leading-relaxed">
+                        <Snippet value={hit.snippet} />
+                      </span>
+                      <span className="flex flex-wrap gap-1.5">
+                        {hit.matchedBy.map((m) => (
+                          <Badge key={m} tone={MATCH_TONE[m]}>
+                            {t(`match.${m}`)}
+                          </Badge>
+                        ))}
+                      </span>
                     </span>
-                    <span className="flex flex-wrap gap-1.5">
-                      {hit.matchedBy.map((m) => (
-                        <Badge key={m} tone={MATCH_TONE[m]}>
-                          {t(`match.${m}`)}
-                        </Badge>
-                      ))}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </FadeIn>
       )}
     </div>
   );

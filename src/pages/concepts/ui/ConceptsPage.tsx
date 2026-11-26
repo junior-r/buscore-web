@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CONCEPT_KINDS, conceptListQuery, type ConceptKind } from '@/entities/concept';
-import { EmptyState, Input, Notice, PageHeader, Select, SkeletonList } from '@/shared/ui';
+import { EmptyState, FadeIn, Input, Notice, PageHeader, Select, SkeletonList } from '@/shared/ui';
 import { AppShell } from '@/widgets/app-shell';
 
 /** Every concept extracted from the lectures the viewer may read, filterable by name and kind. */
@@ -42,23 +42,25 @@ export function ConceptsPage() {
             {q || kind ? t('emptyFilteredBody') : t('emptyBody')}
           </EmptyState>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {list.data.map((c) => (
-              <li key={c.id}>
-                <Link href={`/concepts/${c.id}`} className="lift flex h-full flex-col gap-2 rounded-xl border border-line bg-surface p-4 shadow-card">
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="font-semibold">{c.canonicalName}</span>
-                    <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">{t(`kind.${c.kind}`)}</span>
-                  </span>
-                  <span className="line-clamp-3 flex-1 text-sm text-muted">{c.definition}</span>
-                  <span className="flex items-center gap-2 text-xs text-muted">
-                    <span className="font-medium text-accent">{t('mentions', { count: c.mentionCount })}</span>· {t('sessions', { count: c.sessionCount })}
-                    {c.status !== 'VERIFIED' && <span className="ml-auto rounded-full bg-warn-soft px-1.5 text-[10px] font-medium text-warn">{t('unverified')}</span>}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <FadeIn>
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {list.data.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/concepts/${c.id}`} className="lift flex h-full flex-col gap-2 rounded-xl border border-line bg-surface p-4 shadow-card">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="font-semibold">{c.canonicalName}</span>
+                      <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">{t(`kind.${c.kind}`)}</span>
+                    </span>
+                    <span className="line-clamp-3 flex-1 text-sm text-muted">{c.definition}</span>
+                    <span className="flex items-center gap-2 text-xs text-muted">
+                      <span className="font-medium text-accent">{t('mentions', { count: c.mentionCount })}</span>· {t('sessions', { count: c.sessionCount })}
+                      {c.status !== 'VERIFIED' && <span className="ml-auto rounded-full bg-warn-soft px-1.5 text-[10px] font-medium text-warn">{t('unverified')}</span>}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </FadeIn>
         )}
       </div>
     </AppShell>

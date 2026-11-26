@@ -571,6 +571,13 @@
     "add": "Añadir audio",
     "uploading": "Subiendo {pct}%…",
     "added": "{count, plural, one {# audio añadido} other {# audios añadidos}}. Se está procesando.",
-    "empty": "Esta clase aún no tiene audio."
+    "empty": "Esta clase aún no tiene audio.",
+    "a11y": {
+      "picked": "Moviendo «{name}», posición {pos} de {total}.",
+      "over": "«{name}» iría a la posición {pos} de {total}.",
+      "dropped": "«{name}» quedó en la posición {pos} de {total}.",
+      "cancelled": "Movimiento de «{name}» cancelado.",
+      "instructions": "Para mover un audio, pulsa espacio o Intro, usa las flechas arriba y abajo, y pulsa espacio o Intro otra vez para soltarlo. Escape cancela."
+    }
   }
 }

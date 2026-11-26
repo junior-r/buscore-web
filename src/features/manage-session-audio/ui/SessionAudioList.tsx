@@ -1,6 +1,6 @@
 'use client';
 
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type Announcements, type DragEndEvent, type UniqueIdentifier } from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -10,7 +10,7 @@ import { useState, type ReactNode } from 'react';
 import { JobStateBadge } from '@/entities/audio-job';
 import type { SessionAsset, SessionDetail } from '@/entities/session';
 import { formatClock } from '@/shared/lib';
-import { Button, Dialog, notify } from '@/shared/ui';
+import { AnimatePresence, Button, Dialog, m, notify } from '@/shared/ui';
 import { useRemoveAsset, useReorderAssets } from '../api/mutations';
 
 function Row({
@@ -33,10 +33,14 @@ function Row({
   const t = useTranslations('sessionAudio');
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: asset.id, disabled: !editable });
   return (
-    <li
+    // dnd-kit owns `transform` while dragging; motion only animates opacity/height (add/remove).
+    <m.li
       ref={setNodeRef}
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
+      exit={{ opacity: 0, height: 0, marginTop: -8 }}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center gap-2 rounded-xl border bg-surface p-2 pr-3 ${isDragging ? 'z-10 border-accent shadow-pop' : 'border-line shadow-card'}`}
+      className={`relative flex items-center gap-2 overflow-hidden rounded-xl border bg-surface p-2 pr-3 ${isDragging ? 'z-10 border-accent shadow-pop' : 'border-line shadow-card'}`}
     >
       {editable && (
         <button
@@ -69,7 +73,7 @@ function Row({
           <Button variant="ghost" size="sm" aria-label={t('remove')} title={t('remove')} icon={<Trash2 className="size-4" aria-hidden />} onClick={() => onRemove(asset)} />
         </div>
       )}
-    </li>
+    </m.li>
   );
 }
 
@@ -101,6 +105,16 @@ export function SessionAudioList({
     if (to < 0 || to >= ids.length || from === to) return;
     reorder.mutate({ assetIds: arrayMove(ids, from, to), version: session.timelineVersion });
   };
+  // Screen-reader announcements by file name and position (dnd-kit's defaults are English ids).
+  const nameOf = (id: UniqueIdentifier) => session.assets.find((a) => a.id === id)?.originalFilename ?? '';
+  const posOf = (id: UniqueIdentifier | undefined) => (id === undefined ? 0 : ids.indexOf(String(id)) + 1);
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => t('a11y.picked', { name: nameOf(active.id), pos: posOf(active.id), total: ids.length }),
+    onDragOver: ({ active, over }) => (over ? t('a11y.over', { name: nameOf(active.id), pos: posOf(over.id), total: ids.length }) : undefined),
+    onDragEnd: ({ active, over }) => (over ? t('a11y.dropped', { name: nameOf(active.id), pos: posOf(over.id), total: ids.length }) : t('a11y.cancelled', { name: nameOf(active.id) })),
+    onDragCancel: ({ active }) => t('a11y.cancelled', { name: nameOf(active.id) }),
+  };
+
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (over && active.id !== over.id) move(ids.indexOf(String(active.id)), ids.indexOf(String(over.id)));
   };
@@ -114,12 +128,20 @@ export function SessionAudioList({
         {addAction}
       </div>
       {session.assets.length > 1 && editable && <p className="text-xs text-muted">{t('hint')}</p>}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={[restrictToVerticalAxis]}
+        onDragEnd={onDragEnd}
+        accessibility={{ announcements, screenReaderInstructions: { draggable: t('a11y.instructions') } }}
+      >
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           <ol className="flex flex-col gap-2">
-            {session.assets.map((asset, index) => (
-              <Row key={asset.id} asset={asset} index={index} count={ids.length} editable={editable && !reorder.isPending} onMove={move} onRemove={setConfirm} onSeek={onSeek} />
-            ))}
+            <AnimatePresence initial={false}>
+              {session.assets.map((asset, index) => (
+                <Row key={asset.id} asset={asset} index={index} count={ids.length} editable={editable && !reorder.isPending} onMove={move} onRemove={setConfirm} onSeek={onSeek} />
+              ))}
+            </AnimatePresence>
           </ol>
         </SortableContext>
       </DndContext>

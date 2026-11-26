@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { isSettled, JobStateBadge, pollInterval } from '@/entities/audio-job';
 import { SessionCard, sessionsInfiniteQuery } from '@/entities/session';
 import { useSseConnected } from '@/shared/lib';
-import { Button, EmptyState, Notice, SectionTitle, SkeletonList } from '@/shared/ui';
+import { Button, EmptyState, FadeIn, Notice, SectionTitle, SkeletonList } from '@/shared/ui';
 
 /** Latest sessions you can read; polls only while some job is active and SSE is down. */
 export function RecentSessions({ emptyAction }: { emptyAction?: ReactNode }) {
@@ -37,11 +37,13 @@ export function RecentSessions({ emptyAction }: { emptyAction?: ReactNode }) {
         </EmptyState>
       ) : (
         <>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {items.map((s) => (
-              <SessionCard key={s.id} session={s} status={s.latestJob && s.latestJob.state !== 'COMPLETED' ? <JobStateBadge state={s.latestJob.state} /> : null} />
-            ))}
-          </ul>
+          <FadeIn>
+            <ul className="grid gap-3 md:grid-cols-2">
+              {items.map((s) => (
+                <SessionCard key={s.id} session={s} status={s.latestJob && s.latestJob.state !== 'COMPLETED' ? <JobStateBadge state={s.latestJob.state} /> : null} />
+              ))}
+            </ul>
+          </FadeIn>
           {sessions.hasNextPage && (
             <Button variant="secondary" loading={sessions.isFetchingNextPage} onClick={() => void sessions.fetchNextPage()} className="self-center">
               {t('loadMore')}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { MotionProvider } from '@/shared/ui';
 import { AppToaster } from './notifications/AppToaster';
 import { QueryProvider } from './query/QueryProvider';
 import { SseBridge } from './sse/SseBridge';
@@ -12,9 +13,11 @@ export { ThemeScript } from './theme/ThemeScript';
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryProvider>
-      <SseBridge />
-      {children}
-      <AppToaster />
+      <MotionProvider>
+        <SseBridge />
+        {children}
+        <AppToaster />
+      </MotionProvider>
     </QueryProvider>
   );
 }

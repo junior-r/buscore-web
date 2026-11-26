@@ -571,6 +571,13 @@
     "add": "Add audio",
     "uploading": "Uploading {pct}%…",
     "added": "{count, plural, one {# audio added} other {# audios added}}. Processing now.",
-    "empty": "This class has no audio yet."
+    "empty": "This class has no audio yet.",
+    "a11y": {
+      "picked": "Moving “{name}”, position {pos} of {total}.",
+      "over": "“{name}” would go to position {pos} of {total}.",
+      "dropped": "“{name}” is now at position {pos} of {total}.",
+      "cancelled": "Moving “{name}” cancelled.",
+      "instructions": "To move an audio, press space or Enter, use the up and down arrows, then press space or Enter again to drop it. Escape cancels."
+    }
   }
 }
