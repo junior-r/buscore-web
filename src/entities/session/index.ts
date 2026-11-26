@@ -5,6 +5,7 @@ export {
   sessionQuery,
   sessionsInfiniteQuery,
   transcriptQuery,
+  type SessionAsset,
   type SessionDetail,
   type SessionPeaks,
   type SessionSummary,
