@@ -168,6 +168,10 @@ same layer.
   short-lived signed links from the backend (`features/apk-download`). Admin (`apk:publish`)
   uploads the signed APK as a raw POST with progress (`features/apk-publish`), edits notes /
   minimum supported version, withdraws releases. QR code: not implemented yet.
+  Badges: newest stable = "Última versión", the one before = "Estable anterior" (both visible);
+  older ones collapsed. The backend keeps the newest 3 per channel (older = `ARCHIVED`). Owner:
+  `features/manage-deploy-tokens` (create → token shown once + where to paste it in GitHub
+  secrets; revoke with confirmation) for the Android CI release job.
 
 RBAC: hide what the user cannot use, but never rely on the UI for security — the backend enforces it.
 

@@ -408,7 +408,10 @@
     "notesPlaceholder": "Notas de versión (texto plano)",
     "minSupported": "Versión mínima soportada",
     "withdraw": "Retirar",
-    "saved": "Cambios guardados."
+    "saved": "Cambios guardados.",
+    "previousStable": "Estable anterior",
+    "statusArchived": "Archivada",
+    "retention": "Se conservan las 3 versiones más recientes por canal; las anteriores se archivan y su archivo se borra. La última nunca se borra."
   },
   "ai": {
     "eyebrow": "Administración",
@@ -482,7 +485,8 @@
       "INVITE_EXPIRED": "La invitación caducó. Pide una nueva.",
       "WEAK_PASSWORD": "La contraseña es demasiado débil.",
       "EMAIL_ALREADY_REGISTERED": "Ese correo ya tiene una cuenta.",
-      "ROOT_CATEGORY_FORBIDDEN": "Solo el propietario o un administrador pueden crear categorías principales."
+      "ROOT_CATEGORY_FORBIDDEN": "Solo el propietario o un administrador pueden crear categorías principales.",
+      "DEPLOY_TOKEN_NOT_FOUND": "Ese token ya no existe."
     },
     "upload": {
       "fallback": "No se pudo subir el archivo. Se reintentará si vuelves a intentarlo.",
@@ -544,5 +548,24 @@
     "topics": "{count, plural, =0 {Sin temas} one {# tema} other {# temas}}",
     "noTopics": "Sin temas todavía.",
     "loadFailed": "No se pudo cargar la biblioteca."
+  },
+  "deployTokens": {
+    "title": "Tokens de despliegue (CI)",
+    "description": "Credencial revocable que solo puede publicar APKs. GitHub Actions la usa para subir cada versión firmada de main.",
+    "name": "Nombre",
+    "create": "Crear token",
+    "onceWarning": "Copia el token ahora: no se volverá a mostrar.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "whereToPaste": "Pégalo en GitHub → buscore-mobile → Settings → Secrets and variables → Actions → BUSCORE_DEPLOY_TOKEN.",
+    "done": "Listo",
+    "created": "Creado el {date}",
+    "lastUsed": "usado por última vez {date}",
+    "neverUsed": "sin usar",
+    "revoked": "Revocado",
+    "revoke": "Revocar",
+    "revokeTitle": "¿Revocar este token?",
+    "revokeBody": "«{name}» dejará de funcionar al instante; el CI no podrá publicar hasta que pongas uno nuevo.",
+    "revokedToast": "Token revocado."
   }
 }
