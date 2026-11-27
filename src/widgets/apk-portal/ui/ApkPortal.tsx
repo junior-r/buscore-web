@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { DownloadApkButton } from '@/features/apk-download';
 import { PublishApkForm, ReleaseAdminRow } from '@/features/apk-publish';
+import { DeployTokens } from '@/features/manage-deploy-tokens';
 import { adminApkReleasesQuery, apkReleasesQuery, ReleaseNotes, type ApkRelease } from '@/entities/apk-release';
 import { viewerQuery } from '@/entities/viewer';
 import { formatBytes } from '@/shared/lib';
@@ -38,7 +39,10 @@ function Checksum({ value }: { value: string }) {
   );
 }
 
-function ReleaseCard({ release, highlight }: { release: ApkRelease; highlight?: boolean }) {
+type Tag = 'latest' | 'previous';
+
+function ReleaseCard({ release, tag }: { release: ApkRelease; tag?: Tag }) {
+  const highlight = tag === 'latest';
   const t = useTranslations('downloads');
   const locale = useLocale();
   return (
@@ -58,7 +62,15 @@ function ReleaseCard({ release, highlight }: { release: ApkRelease; highlight?: 
             </p>
           </div>
         </div>
-        {highlight ? <Badge tone="success" dot>{t('latest')}</Badge> : release.channel === 'BETA' ? <Badge tone="info">{t('beta')}</Badge> : null}
+        {tag === 'latest' ? (
+          <Badge tone="success" dot>
+            {t('latest')}
+          </Badge>
+        ) : tag === 'previous' ? (
+          <Badge tone="neutral">{t('previousStable')}</Badge>
+        ) : release.channel === 'BETA' ? (
+          <Badge tone="info">{t('beta')}</Badge>
+        ) : null}
       </header>
       <ReleaseNotes text={release.releaseNotes} />
       <Checksum value={release.sha256} />
@@ -73,6 +85,7 @@ export function ApkPortal() {
   const viewer = useQuery(viewerQuery());
   const releases = useQuery(apkReleasesQuery());
   const canPublish = viewer.data?.permissions.includes('apk:publish') ?? false;
+  const isOwner = viewer.data?.roles.includes('OWNER') ?? false;
   const admin = useQuery(adminApkReleasesQuery(canPublish));
 
   const stable = releases.data?.filter((r) => r.channel === 'STABLE') ?? [];
@@ -87,17 +100,19 @@ export function ApkPortal() {
         <EmptyState icon={<Smartphone />} title={t('empty')} />
       )}
       <div className="grid gap-4 lg:grid-cols-2">
-        {stable[0] && <ReleaseCard release={stable[0]} highlight />}
+        {stable[0] && <ReleaseCard release={stable[0]} tag="latest" />}
         {beta[0] && <ReleaseCard release={beta[0]} />}
+        {/* The previous stable stays one tap away: a way back if the newest misbehaves. */}
+        {stable[1] && <ReleaseCard release={stable[1]} tag="previous" />}
       </div>
-      {stable.length > 1 && (
+      {stable.length > 2 && (
         <details className="group rounded-xl border border-line bg-surface p-4 text-sm">
           <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
-            {t('previous', { count: stable.length - 1 })}
+            {t('previous', { count: stable.length - 2 })}
             <ChevronDown className="size-4 text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden />
           </summary>
           <div className="mt-4 flex flex-col gap-3">
-            {stable.slice(1).map((r) => (
+            {stable.slice(2).map((r) => (
               <ReleaseCard key={r.id} release={r} />
             ))}
           </div>
@@ -109,6 +124,8 @@ export function ApkPortal() {
             {t('admin')}
           </h2>
           <PublishApkForm />
+          {isOwner && <DeployTokens />}
+          <p className="text-xs text-muted">{t('retention')}</p>
           <ul className="flex flex-col gap-2">
             {admin.data?.map((r) => (
               <ReleaseAdminRow key={r.id} release={r} />

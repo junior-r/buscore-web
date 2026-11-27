@@ -417,7 +417,9 @@
     "minSupported": "Minimum supported version",
     "withdraw": "Withdraw",
     "saved": "Changes saved.",
-    "statusArchived": "Archived"
+    "previousStable": "Previous stable",
+    "statusArchived": "Archived",
+    "retention": "The newest 3 versions per channel are kept; older ones are archived and their file deleted. The latest is never deleted."
   },
   "ai": {
     "eyebrow": "Admin",
@@ -492,6 +494,7 @@
       "WEAK_PASSWORD": "The password is too weak.",
       "EMAIL_ALREADY_REGISTERED": "That email already has an account.",
       "ROOT_CATEGORY_FORBIDDEN": "Only the owner or an admin can create top-level categories.",
+      "DEPLOY_TOKEN_NOT_FOUND": "That token no longer exists.",
       "TIMELINE_CONFLICT": "The order changed meanwhile. The class was reloaded: try again.",
       "TIMELINE_MISMATCH": "The new order does not match the class audio. Reload the page.",
       "ASSET_BUSY": "That audio is still processing; remove it when it finishes.",
@@ -562,6 +565,25 @@
     "topics": "{count, plural, =0 {No topics} one {# topic} other {# topics}}",
     "noTopics": "No topics yet.",
     "loadFailed": "Could not load the library."
+  },
+  "deployTokens": {
+    "title": "Deploy tokens (CI)",
+    "description": "Revocable credential that can only publish APKs. GitHub Actions uses it to upload every signed build from main.",
+    "name": "Name",
+    "create": "Create token",
+    "onceWarning": "Copy the token now: it will not be shown again.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "whereToPaste": "Paste it in GitHub → buscore-mobile → Settings → Secrets and variables → Actions → BUSCORE_DEPLOY_TOKEN.",
+    "done": "Done",
+    "created": "Created {date}",
+    "lastUsed": "last used {date}",
+    "neverUsed": "never used",
+    "revoked": "Revoked",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke this token?",
+    "revokeBody": "“{name}” stops working at once; CI cannot publish until you set a new one.",
+    "revokedToast": "Token revoked."
   },
   "sessionAudio": {
     "title": "{count, plural, =0 {Class audio} one {# audio} other {# audios}}",
