@@ -12,7 +12,7 @@ import { LocaleSwitch } from '@/features/locale-switch';
 import { ThemeSwitch } from '@/features/theme-switch';
 import { viewerQuery, type Viewer } from '@/entities/viewer';
 import { useSseConnected } from '@/shared/lib';
-import { BrandMark, Skeleton, Wordmark } from '@/shared/ui';
+import { AnimatePresence, BrandMark, ease, m, Skeleton, Wordmark } from '@/shared/ui';
 import { isActive, visibleNav, type NavGroup, type NavItem } from '../model/nav';
 
 function initials(name: string) {
@@ -52,7 +52,7 @@ function SideLink({ item, active, onNavigate }: { item: NavItem; active: boolean
         active ? 'bg-accent-soft text-accent-strong' : 'text-muted hover:bg-surface-2 hover:text-ink'
       }`}
     >
-      <span aria-hidden className={`absolute left-0 top-2 h-6 w-1 rounded-r-full bg-accent transition-transform duration-200 ${active ? 'scale-y-100' : 'scale-y-0'}`} />
+      {active && <m.span layoutId={onNavigate ? 'side-active-sheet' : 'side-active'} aria-hidden className="absolute left-0 top-2 h-6 w-1 rounded-r-full bg-accent" />}
       <item.Icon className="size-[18px] shrink-0 transition-transform duration-150 group-hover:scale-110" aria-hidden />
       {t(item.label)}
     </Link>
@@ -101,31 +101,51 @@ function MoreSheet({ open, onClose, groups, pathname, viewer }: { open: boolean;
     };
   }, [open, onClose]);
 
-  if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label={t('menu')}>
-      <button type="button" aria-label={t('closeMenu')} onClick={onClose} className="absolute inset-0 animate-fade bg-ink/40 backdrop-blur-sm" />
-      <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] animate-sheet flex-col gap-5 overflow-y-auto rounded-t-2xl border-t border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-pop">
-        <div className="mx-auto h-1 w-10 rounded-full bg-line-strong" aria-hidden />
-        <div className="flex items-center justify-between">
-          <Wordmark />
-          <button type="button" onClick={onClose} aria-label={t('closeMenu')} className="step flex size-10 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-ink">
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
-        <NavGroups groups={groups} pathname={pathname} onNavigate={onClose} />
-        <div className="flex flex-col gap-4 border-t border-line pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <LiveDot withLabel />
-            <div className="flex items-center gap-2">
-              <LocaleSwitch />
-              <ThemeSwitch compact />
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label={t('menu')}>
+          <m.button
+            type="button"
+            aria-label={t('closeMenu')}
+            onClick={onClose}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={ease}
+            className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
+          />
+          <m.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%', transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={(_, info) => (info.offset.y > 120 || info.velocity.y > 600) && onClose()}
+            className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col gap-5 overflow-y-auto rounded-t-2xl border-t border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-pop">
+            <div className="mx-auto h-1 w-10 rounded-full bg-line-strong" aria-hidden />
+            <div className="flex items-center justify-between">
+              <Wordmark />
+              <button type="button" onClick={onClose} aria-label={t('closeMenu')} className="step flex size-10 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-ink">
+                <X className="size-5" aria-hidden />
+              </button>
             </div>
-          </div>
-          <UserBlock viewer={viewer} />
+            <NavGroups groups={groups} pathname={pathname} onNavigate={onClose} />
+            <div className="flex flex-col gap-4 border-t border-line pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <LiveDot withLabel />
+                <div className="flex items-center gap-2">
+                  <LocaleSwitch />
+                  <ThemeSwitch compact />
+                </div>
+              </div>
+              <UserBlock viewer={viewer} />
+            </div>
+          </m.div>
         </div>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -211,8 +231,9 @@ export function AppShell({ children, searchInitial }: { children: ReactNode; sea
             return (
               <li key={tab.href}>
                 <Link href={tab.href} aria-current={active ? 'page' : undefined} className="group flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium">
-                  <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-all duration-200 ${active ? 'bg-accent-soft text-accent-strong' : 'text-muted group-active:scale-90'}`}>
-                    <tab.Icon className="size-5" aria-hidden />
+                  <span className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 ${active ? 'text-accent-strong' : 'text-muted group-active:scale-90'}`}>
+                    {active && <m.span layoutId="tab-active" aria-hidden className="absolute inset-0 rounded-full bg-accent-soft" />}
+                    <tab.Icon className="relative size-5" aria-hidden />
                   </span>
                   <span className={active ? 'text-ink' : 'text-muted'}>{t(`items.${tab.label}`)}</span>
                 </Link>
@@ -221,8 +242,9 @@ export function AppShell({ children, searchInitial }: { children: ReactNode; sea
           })}
           <li>
             <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog" aria-expanded={more} className="group flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium">
-              <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-all duration-200 ${!tabActive ? 'bg-accent-soft text-accent-strong' : 'text-muted group-active:scale-90'}`}>
-                <LayoutGrid className="size-5" aria-hidden />
+              <span className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 ${!tabActive ? 'text-accent-strong' : 'text-muted group-active:scale-90'}`}>
+                {!tabActive && <m.span layoutId="tab-active" aria-hidden className="absolute inset-0 rounded-full bg-accent-soft" />}
+                <LayoutGrid className="relative size-5" aria-hidden />
               </span>
               <span className={!tabActive ? 'text-ink' : 'text-muted'}>{t('more')}</span>
             </button>

@@ -374,7 +374,15 @@
     "emptyTitle": "Nothing uploaded yet",
     "emptyBody": "When you upload a class you will see its progress here, live.",
     "viewTranscript": "View transcript",
-    "uploaded": "“{title}” uploaded. Processing now."
+    "uploaded": "“{title}” uploaded. Processing now.",
+    "files": "{count, plural, one {# file} other {# files}}: they will be uploaded as parts of one class, in this order.",
+    "classTitle": "Class title",
+    "partOf": "Part {n} of {total}",
+    "removeFile": "Remove file",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "multiUploaded": "Class “{title}” created with {count} parts. Processing now.",
+    "dropHintMulti": "You can pick several files: they become parts of the same class."
   },
   "downloads": {
     "eyebrow": "Downloads",
@@ -486,7 +494,12 @@
       "WEAK_PASSWORD": "The password is too weak.",
       "EMAIL_ALREADY_REGISTERED": "That email already has an account.",
       "ROOT_CATEGORY_FORBIDDEN": "Only the owner or an admin can create top-level categories.",
-      "DEPLOY_TOKEN_NOT_FOUND": "That token no longer exists."
+      "DEPLOY_TOKEN_NOT_FOUND": "That token no longer exists.",
+      "TIMELINE_CONFLICT": "The order changed meanwhile. The class was reloaded: try again.",
+      "TIMELINE_MISMATCH": "The new order does not match the class audio. Reload the page.",
+      "ASSET_BUSY": "That audio is still processing; remove it when it finishes.",
+      "ASSET_NOT_FOUND": "That audio is no longer in the class.",
+      "CAPTCHA_FAILED": "We could not verify you are a person. Complete the check and try again."
     },
     "upload": {
       "fallback": "Could not upload the file. Try again to resume.",
@@ -525,6 +538,10 @@
     },
     "signIn": {
       "fallback": "Could not sign in."
+    },
+    "invite": {
+      "fallback": "Could not accept the invitation.",
+      "EMAIL_ALREADY_REGISTERED": "An account with this email already exists. Sign in with it."
     }
   },
   "catalog": {
@@ -567,5 +584,42 @@
     "revokeTitle": "Revoke this token?",
     "revokeBody": "“{name}” stops working at once; CI cannot publish until you set a new one.",
     "revokedToast": "Token revoked."
+  },
+  "sessionAudio": {
+    "title": "{count, plural, =0 {Class audio} one {# audio} other {# audios}}",
+    "hint": "Drag or use the arrows to order the parts; the class transcript and audio follow automatically.",
+    "drag": "Move “{name}”",
+    "playFrom": "Play from here",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove audio",
+    "removeTitle": "Remove this audio from the class?",
+    "removeBody": "“{name}” will no longer be part of the class. Its transcript will stop appearing in search.",
+    "removed": "“{name}” removed from the class.",
+    "add": "Add audio",
+    "uploading": "Uploading {pct}%…",
+    "added": "{count, plural, one {# audio added} other {# audios added}}. Processing now.",
+    "empty": "This class has no audio yet.",
+    "a11y": {
+      "picked": "Moving “{name}”, position {pos} of {total}.",
+      "over": "“{name}” would go to position {pos} of {total}.",
+      "dropped": "“{name}” is now at position {pos} of {total}.",
+      "cancelled": "Moving “{name}” cancelled.",
+      "instructions": "To move an audio, press space or Enter, use the up and down arrows, then press space or Enter again to drop it. Escape cancels."
+    }
+  },
+  "invite": {
+    "metaTitle": "Accept invitation",
+    "title": "Create your account",
+    "intro": "You were invited to BusCore. Choose your name and a password, then sign in with your email.",
+    "name": "Your name",
+    "password": "Password",
+    "passwordHint": "At least {min} characters.",
+    "passwordShort": "Too short: at least {min} characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Create account",
+    "created": "Account created. You can sign in now.",
+    "haveAccount": "Already have an account? Sign in"
   }
 }

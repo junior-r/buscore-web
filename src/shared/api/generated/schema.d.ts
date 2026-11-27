@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuthController_getConfig_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/sign-in": {
         parameters: {
             query?: never;
@@ -253,7 +269,7 @@ export interface paths {
         };
         get: operations["SessionsController_list_v1"];
         put?: never;
-        post?: never;
+        post: operations["SessionsController_create_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -271,6 +287,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{id}/assets/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SessionsController_reorder_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{id}/assets/{assetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["SessionsController_removeAsset_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -516,6 +564,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/photos/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PhotosController_postAnalyze_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/study/queue": {
         parameters: {
             query?: never;
@@ -738,6 +802,10 @@ export interface components {
             /** Format: date-time */
             time: string;
         };
+        AuthConfig_Output: {
+            /** @description Public Turnstile site key for the web widget; null = no CAPTCHA */
+            turnstileSiteKey: string | null;
+        };
         SignInRequest: {
             /** Format: email */
             email: string;
@@ -750,6 +818,8 @@ export interface components {
             client: "web" | "mobile";
             /** @description Shown in session lists, e.g. "Pixel 8" */
             deviceLabel?: string;
+            /** @description Cloudflare Turnstile token. Required for web clients when GET /auth/config returns a turnstileSiteKey */
+            captchaToken?: string;
         };
         Session_Output: {
             /** Format: date-time */
@@ -769,6 +839,14 @@ export interface components {
         AcceptInviteRequest: {
             displayName: string;
             password: string;
+            /**
+             * @description mobile: no Turnstile widget (rate limit only)
+             * @default web
+             * @enum {string}
+             */
+            client: "web" | "mobile";
+            /** @description Cloudflare Turnstile token. Required for web clients when GET /auth/config returns a turnstileSiteKey */
+            captchaToken?: string;
         };
         AcceptedInvite_Output: {
             /** Format: uuid */
@@ -970,6 +1048,18 @@ export interface components {
             items: components["schemas"]["SessionSummary_Output"][];
             nextCursor: string | null;
         };
+        SessionAsset_Output: {
+            /** Format: uuid */
+            id: string;
+            /** @description 0-based order inside the class */
+            position: number;
+            originalFilename: string;
+            durationSec: number | null;
+            /** @description Where this audio starts in the class audio and transcript */
+            offsetMs: number;
+            transcriptReady: boolean;
+            job: components["schemas"]["SessionJob_Output"] | null;
+        };
         SessionDetail_Output: {
             /** Format: uuid */
             id: string;
@@ -993,6 +1083,26 @@ export interface components {
             latestJob: components["schemas"]["SessionJob_Output"] | null;
             categoryAncestorIds: string[];
             hasAudio: boolean;
+            /** @description Send it back when reordering; 409 TIMELINE_CONFLICT if it changed */
+            timelineVersion: number;
+            /** @description Class audio version: append ?v=<mediaVersion> to /audio and /peaks (they are cached) */
+            mediaVersion: number;
+            /** @description Audio parts in order; times in the transcript are global */
+            assets: components["schemas"]["SessionAsset_Output"][];
+        };
+        CreateSessionRequest: {
+            /** Format: uuid */
+            topicId: string;
+            title: string;
+            /** @default es */
+            language: string;
+            heldOn?: string | null;
+        };
+        ReorderAssetsRequest: {
+            /** @description Every audio of the class, in the new order */
+            assetIds: string[];
+            /** @description timelineVersion you loaded */
+            version: number;
         };
         Transcript_Output: {
             /** Format: uuid */
@@ -1420,6 +1530,30 @@ export interface components {
                 updatedAt: string;
             }[];
         };
+        PhotoAnalysis_Output: {
+            title: string;
+            summary: string;
+            components: {
+                kind: string;
+                designator: string | null;
+                marking: string | null;
+                notes: string | null;
+            }[];
+            observations: string[];
+            possibleIssues: {
+                issue: string;
+                reason: string;
+            }[];
+            suggestedTags: string[];
+            confidence: number;
+        };
+        PhotoAnalysisResult_Output: {
+            analysis: components["schemas"]["PhotoAnalysis_Output"];
+            provider: string;
+            modelId: string | null;
+            /** Format: date-time */
+            analyzedAt: string;
+        };
         StudyQueue_Output: {
             /** Format: date-time */
             now: string;
@@ -1705,6 +1839,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health_Output"];
+                };
+            };
+        };
+    };
+    AuthController_getConfig_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public settings for the sign-in and invite forms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthConfig_Output"];
                 };
             };
         };
@@ -2147,6 +2301,30 @@ export interface operations {
             };
         };
     };
+    SessionsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Class created without audio */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail_Output"];
+                };
+            };
+        };
+    };
     SessionsController_get_v1: {
         parameters: {
             query?: never;
@@ -2166,6 +2344,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SessionDetail_Output"];
                 };
+            };
+        };
+    };
+    SessionsController_reorder_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderAssetsRequest"];
+            };
+        };
+        responses: {
+            /** @description Reordered (409 TIMELINE_CONFLICT when the version is stale) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail_Output"];
+                };
+            };
+        };
+    };
+    SessionsController_removeAsset_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audio removed from the class (409 ASSET_BUSY while it is still processing) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2535,6 +2760,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Schematic_Output"];
+                };
+            };
+        };
+    };
+    PhotosController_postAnalyze_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG or WebP, ≤ 5 MB (metadata is stripped)
+                     */
+                    photo: string;
+                    /** @enum {string} */
+                    depth?: "quick" | "detailed";
+                    note?: string;
+                    /** Format: uuid */
+                    topicId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Structured notes. 422 UNSUPPORTED_PHOTO, 413 FILE_TOO_LARGE, 503 AI_UNAVAILABLE (Retry-After when a provider frees up) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoAnalysisResult_Output"];
                 };
             };
         };
