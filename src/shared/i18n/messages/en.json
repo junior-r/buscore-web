@@ -490,7 +490,7 @@
       "INVITE_INVALID": "The invitation is not valid.",
       "INVITE_EXPIRED": "The invitation expired. Ask for a new one.",
       "WEAK_PASSWORD": "The password is too weak.",
-      "EMAIL_ALREADY_REGISTERED": "An account with this email already exists.",
+      "EMAIL_ALREADY_REGISTERED": "That email already has an account.",
       "ROOT_CATEGORY_FORBIDDEN": "Only the owner or an admin can create top-level categories.",
       "TIMELINE_CONFLICT": "The order changed meanwhile. The class was reloaded: try again.",
       "TIMELINE_MISMATCH": "The new order does not match the class audio. Reload the page.",
@@ -577,7 +577,14 @@
     "add": "Add audio",
     "uploading": "Uploading {pct}%…",
     "added": "{count, plural, one {# audio added} other {# audios added}}. Processing now.",
-    "empty": "This class has no audio yet."
+    "empty": "This class has no audio yet.",
+    "a11y": {
+      "picked": "Moving “{name}”, position {pos} of {total}.",
+      "over": "“{name}” would go to position {pos} of {total}.",
+      "dropped": "“{name}” is now at position {pos} of {total}.",
+      "cancelled": "Moving “{name}” cancelled.",
+      "instructions": "To move an audio, press space or Enter, use the up and down arrows, then press space or Enter again to drop it. Escape cancels."
+    }
   },
   "invite": {
     "metaTitle": "Accept invitation",

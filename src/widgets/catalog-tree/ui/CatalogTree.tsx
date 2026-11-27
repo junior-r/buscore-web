@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { CreateCatalogItemDialog, type CatalogTarget } from '@/features/manage-catalog';
 import { categoriesQuery, categoryOptions, topicsQuery, type Category } from '@/entities/category';
 import { canCreateRootCategory, canWriteIn, viewerQuery, type Viewer } from '@/entities/viewer';
-import { Button, EmptyState, Notice, PageHeader, SkeletonList } from '@/shared/ui';
+import { AnimatePresence, Button, EmptyState, FadeIn, listItem, m, Notice, PageHeader, SkeletonList } from '@/shared/ui';
 
 function TopicList({ categoryId }: { categoryId: string }) {
   const t = useTranslations('catalog');
@@ -15,13 +15,17 @@ function TopicList({ categoryId }: { categoryId: string }) {
   if (topics.isPending) return <SkeletonList rows={1} className="h-9" />;
   if (!topics.data?.length) return <p className="px-3 py-2 text-sm text-muted">{t('noTopics')}</p>;
   return (
-    <ul className="flex flex-col gap-1">
-      {topics.data.map((topic) => (
-        <li key={topic.id} className="flex animate-enter items-center gap-2 rounded-md px-3 py-2 text-sm">
-          <Hash className="size-4 text-accent" aria-hidden />
-          {topic.name}
-        </li>
-      ))}
+    <ul className="flex flex-col">
+      <AnimatePresence initial={false}>
+        {topics.data.map((topic) => (
+          <m.li key={topic.id} {...listItem} className="overflow-hidden">
+            <span className="flex items-center gap-2 rounded-md px-3 py-2 text-sm">
+              <Hash className="size-4 text-accent" aria-hidden />
+              {topic.name}
+            </span>
+          </m.li>
+        ))}
+      </AnimatePresence>
     </ul>
   );
 }
@@ -44,7 +48,7 @@ function CategoryRow({
   const t = useTranslations('catalog');
   const writable = canWriteIn(viewer, category.ancestorIds);
   return (
-    <li style={{ marginLeft: `${depth * 1.25}rem` }} className="flex flex-col gap-1">
+    <m.li layout="position" {...listItem} style={{ marginLeft: `${depth * 1.25}rem` }} className="flex flex-col gap-1">
       <div className={`flex items-center gap-2 rounded-xl border bg-surface p-2 pl-3 shadow-card transition-colors ${open ? 'border-accent/40' : 'border-line'}`}>
         <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-10 min-w-0 flex-1 items-center gap-3 text-left">
           <ChevronRight className={`size-4 shrink-0 text-muted transition-transform duration-200 ${open ? 'rotate-90' : ''}`} aria-hidden />
@@ -60,12 +64,14 @@ function CategoryRow({
           </div>
         )}
       </div>
-      {open && (
-        <div className="ml-6 border-l border-line pl-3">
-          <TopicList categoryId={category.id} />
-        </div>
-      )}
-    </li>
+      <AnimatePresence initial={false}>
+        {open && (
+          <m.div key="topics" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="ml-6 overflow-hidden border-l border-line pl-3">
+            <TopicList categoryId={category.id} />
+          </m.div>
+        )}
+      </AnimatePresence>
+    </m.li>
   );
 }
 
@@ -122,22 +128,26 @@ export function CatalogTree() {
           {canRoot ? t('emptyOwnerBody') : t('emptyNoAccessBody')}
         </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {options.map((o) => {
-            const category = byId.get(o.id)!;
-            return (
-              <CategoryRow
-                key={o.id}
-                category={category}
-                depth={o.depth}
-                viewer={v}
-                open={expanded.has(o.id)}
-                onToggle={() => toggle(o.id)}
-                onCreate={setTarget}
-              />
-            );
-          })}
-        </ul>
+        <FadeIn>
+          <ul className="flex flex-col gap-2">
+            <AnimatePresence initial={false}>
+              {options.map((o) => {
+                const category = byId.get(o.id)!;
+                return (
+                  <CategoryRow
+                    key={o.id}
+                    category={category}
+                    depth={o.depth}
+                    viewer={v}
+                    open={expanded.has(o.id)}
+                    onToggle={() => toggle(o.id)}
+                    onCreate={setTarget}
+                  />
+                );
+              })}
+            </AnimatePresence>
+          </ul>
+        </FadeIn>
       )}
       <CreateCatalogItemDialog
         target={target}

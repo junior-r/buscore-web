@@ -490,7 +490,7 @@
       "INVITE_INVALID": "La invitación no es válida.",
       "INVITE_EXPIRED": "La invitación caducó. Pide una nueva.",
       "WEAK_PASSWORD": "La contraseña es demasiado débil.",
-      "EMAIL_ALREADY_REGISTERED": "Ya existe una cuenta con este correo.",
+      "EMAIL_ALREADY_REGISTERED": "Ese correo ya tiene una cuenta.",
       "ROOT_CATEGORY_FORBIDDEN": "Solo el propietario o un administrador pueden crear categorías principales.",
       "TIMELINE_CONFLICT": "El orden cambió mientras tanto. Se recargó la clase: vuelve a intentarlo.",
       "TIMELINE_MISMATCH": "El nuevo orden no coincide con los audios de la clase. Recarga la página.",
@@ -577,7 +577,14 @@
     "add": "Añadir audio",
     "uploading": "Subiendo {pct}%…",
     "added": "{count, plural, one {# audio añadido} other {# audios añadidos}}. Se está procesando.",
-    "empty": "Esta clase aún no tiene audio."
+    "empty": "Esta clase aún no tiene audio.",
+    "a11y": {
+      "picked": "Moviendo «{name}», posición {pos} de {total}.",
+      "over": "«{name}» iría a la posición {pos} de {total}.",
+      "dropped": "«{name}» quedó en la posición {pos} de {total}.",
+      "cancelled": "Movimiento de «{name}» cancelado.",
+      "instructions": "Para mover un audio, pulsa espacio o Intro, usa las flechas arriba y abajo, y pulsa espacio o Intro otra vez para soltarlo. Escape cancela."
+    }
   },
   "invite": {
     "metaTitle": "Aceptar invitación",
