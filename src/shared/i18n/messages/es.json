@@ -143,7 +143,24 @@
     "FAILED_PERMANENT": "Falló",
     "CANCELLED": "Cancelada",
     "quotaWait": "Esperando cuota de IA",
-    "resumesHint": "Se reanudará automáticamente"
+    "resumesHint": "Se reanudará automáticamente",
+    "percent": "{pct} %",
+    "queueAhead": "{count, plural, one {# audio antes que este} other {# audios antes que este}}",
+    "nextInLine": "Es el siguiente en la cola",
+    "gpuQueued": "En cola en la GPU de transcripción",
+    "progressLabel": "Progreso del procesamiento",
+    "hint": {
+      "UPLOADING": "Subiendo el archivo",
+      "UPLOADED": "Recibido, en breve se prepara",
+      "PREPARING": "Convirtiendo el audio para transcribirlo",
+      "READY_FOR_TRANSCRIPTION": "Esperando su turno para transcribir",
+      "SUBMITTING": "Enviando el audio al servicio de transcripción",
+      "WAITING_TRANSCRIPTION_API": "El servicio de transcripción no responde; se reanudará solo",
+      "TRANSCRIBING_REMOTE": "Convirtiendo la voz en texto",
+      "TRANSCRIPT_RECEIVED": "Texto recibido, preparando la búsqueda",
+      "INDEXING": "Preparando la búsqueda por significado",
+      "ENRICHING": "La IA extrae conceptos y tarjetas de estudio"
+    }
   },
   "session": {
     "loading": "Cargando clase…",
@@ -162,11 +179,11 @@
     "waveform": "Forma de onda: clic para saltar"
   },
   "diagrams": {
-    "title": "Diagramas",
-    "emptyTitle": "Sin diagramas todavía",
-    "emptyBody": "Genera un árbol de alimentación, una secuencia de encendido o una topología a partir de esta clase.",
+    "title": "Visuales",
+    "emptyTitle": "Sin visuales todavía",
+    "emptyBody": "Pide sugerencias a la IA o elige un tipo: árbol de alimentación, mapa mental, flujo de diagnóstico y más.",
     "kindLabel": "Tipo de diagrama",
-    "generate": "Generar diagrama",
+    "generate": "Generar",
     "fallbackTitle": "Diagrama",
     "status": {
       "PENDING": "Generando…",
@@ -178,7 +195,107 @@
       "POWER_SEQUENCE": "Secuencia de encendido",
       "BLOCK": "Bloques",
       "SIGNAL_FLOW": "Flujo de señales",
-      "STAGE_TOPOLOGY": "Topología de la etapa"
+      "STAGE_TOPOLOGY": "Topología de la etapa",
+      "MIND_MAP": "Mapa mental",
+      "DIAGNOSTIC_FLOW": "Flujo de diagnóstico",
+      "CLASS_TIMELINE": "Línea de tiempo de la clase",
+      "KEY_COMPONENTS": "Componentes clave"
+    },
+    "newVisual": "Nuevo visual",
+    "pickerTitle": "¿Qué quieres ver de esta clase?",
+    "pickerDescription": "Cada tipo muestra la clase de otra manera. Se genera en segundo plano.",
+    "groupCircuit": "Circuitos",
+    "groupStudy": "Estudio",
+    "example": "Ejemplo",
+    "focusLabel": "Enfocar en (opcional)",
+    "focusPlaceholder": "Por ejemplo: la fase del VRM",
+    "focusBadge": "Enfoque: {focus}",
+    "suggest": "Sugerir con IA",
+    "suggestAgain": "Volver a sugerir",
+    "suggestionsTitle": "Sugerencias de la IA",
+    "suggestionsPending": "La IA está leyendo la clase para sugerir visuales…",
+    "suggestionsWaiting": "Esperando cuota de IA; seguirá sola.",
+    "suggestionsFailed": "No se pudieron sugerir visuales.",
+    "useSuggestion": "Generar este",
+    "expand": "Ver en grande",
+    "viewerHint": "Arrastra para mover · rueda, pellizco o +/− para acercar",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "zoomReset": "Ajustar a la pantalla",
+    "download": "Descargar SVG",
+    "close": "Cerrar",
+    "jumpTo": "Ir a {time} en el audio",
+    "help": {
+      "POWER_TREE": {
+        "what": "De dónde sale cada voltaje: fuente → reguladores → rieles → cargas.",
+        "example": "12 V → VRM → VCORE 1,2 V → CPU"
+      },
+      "POWER_SEQUENCE": {
+        "what": "En qué orden se encienden los rieles y las señales, como un cronograma.",
+        "example": "3VSB → PS_ON# → 5 V/12 V → PWR_OK"
+      },
+      "BLOCK": {
+        "what": "Las partes funcionales de una placa o circuito y cómo se conectan.",
+        "example": "PCH · Super I/O · BIOS · VRM"
+      },
+      "SIGNAL_FLOW": {
+        "what": "Quién genera cada señal y a quién se la envía.",
+        "example": "Super I/O → SLP_S3# → controlador del VRM"
+      },
+      "STAGE_TOPOLOGY": {
+        "what": "Los componentes de una sola etapa y su función.",
+        "example": "Controlador → driver → MOSFET alto/bajo → bobina"
+      },
+      "MIND_MAP": {
+        "what": "Las ideas de la clase agrupadas alrededor del tema central.",
+        "example": "VRM → fases · controlador · fallas típicas"
+      },
+      "DIAGNOSTIC_FLOW": {
+        "what": "Pasos de sí/no para encontrar una falla, como los explicó el profesor.",
+        "example": "¿Hay 3VSB? → no → revisar la fuente"
+      },
+      "CLASS_TIMELINE": {
+        "what": "Los temas en el orden en que se explicaron; toca uno para ir a ese momento del audio.",
+        "example": "00:00 Intro · 12:40 Fases · 31:05 Mediciones"
+      },
+      "KEY_COMPONENTS": {
+        "what": "Fichas de los componentes más críticos: función, fallas y cómo medirlos.",
+        "example": "MOSFET de lado alto · bobina · condensadores"
+      }
+    },
+    "components": {
+      "role": "Función",
+      "why": "Por qué importa",
+      "values": "Valores típicos",
+      "symptoms": "Síntomas de falla",
+      "test": "Cómo medirlo",
+      "quote": "Lo que se dijo en clase"
+    },
+    "timeline": {
+      "keyTerms": "Términos"
+    },
+    "flow": {
+      "symptom": "Síntoma"
+    },
+    "conceptMap": {
+      "emptyTitle": "Sin mapa todavía",
+      "emptyBody": "El mapa aparece cuando la IA termina de extraer los conceptos de la clase y sus relaciones.",
+      "unverified": "Pendiente de revisión",
+      "mentions": "{count, plural, one {# mención} other {# menciones}}",
+      "firstAt": "Primera vez en {time}",
+      "fit": "Ajustar",
+      "relation": {
+        "PART_OF": "es parte de",
+        "POWERS": "alimenta",
+        "ENABLES": "habilita",
+        "DRIVES": "activa",
+        "CONTROLS": "controla",
+        "FEEDS_BACK": "realimenta",
+        "PRECEDES": "precede a",
+        "MEASURED_AT": "se mide en",
+        "FAILS_AS": "falla como",
+        "DIAGNOSED_BY": "se diagnostica con"
+      }
     }
   },
   "concepts": {
@@ -621,5 +738,11 @@
     "submit": "Crear cuenta",
     "created": "Cuenta creada. Ya puedes entrar.",
     "haveAccount": "¿Ya tienes cuenta? Entrar"
+  },
+  "workspace": {
+    "transcript": "Transcripción",
+    "visuals": "Visuales",
+    "conceptMap": "Mapa conceptual",
+    "label": "Secciones de la clase"
   }
 }

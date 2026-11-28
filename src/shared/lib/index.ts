@@ -9,3 +9,4 @@ export {
   type ResolvedTheme,
   type ThemePreference,
 } from './theme';
+export { requestSeek, useSeekRequests } from './seek';

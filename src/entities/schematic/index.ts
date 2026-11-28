@@ -1,4 +1,22 @@
-export { isGenerating, schematicKeys, sessionSchematicsQuery, type Schematic, type SchematicKind } from './api/schematic.queries';
-export { SCHEMATIC_KINDS } from './model/wave';
+export {
+  conceptMapQuery,
+  isGenerating,
+  schematicKeys,
+  sessionSchematicsQuery,
+  visualSuggestionsQuery,
+  type ComponentsContent,
+  type ConceptMap,
+  type Schematic,
+  type SchematicKind,
+  type SuggestedVisual,
+  type SuggestionRun,
+  type TimelineContent,
+} from './api/schematic.queries';
+export { CIRCUIT_KINDS, isMermaidKind, STUDY_KINDS, VISUAL_KINDS, type VisualKind } from './model/kinds';
+export { ClassTimelineView } from './ui/ClassTimelineView';
+export { ComponentSymbol } from './ui/ComponentSymbol';
+export { DiagramViewer } from './ui/DiagramViewer';
+export { KeyComponentsView } from './ui/KeyComponentsView';
 export { MermaidDiagram } from './ui/MermaidDiagram';
 export { TimingDiagram } from './ui/TimingDiagram';
+export { VisualKindIcon } from './ui/VisualKindIcon';

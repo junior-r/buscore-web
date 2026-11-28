@@ -6,11 +6,11 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AddAudioButton } from '@/features/audio-upload';
 import { SessionAudioList } from '@/features/manage-session-audio';
-import { JobStateBadge, pollInterval } from '@/entities/audio-job';
+import { JobProgress, pollInterval } from '@/entities/audio-job';
 import { canWriteIn, viewerQuery } from '@/entities/viewer';
 import { findActiveSegment, peaksQuery, sessionAudioUrl, sessionQuery, transcriptQuery } from '@/entities/session';
 import { useDescribeError } from '@/shared/i18n';
-import { formatClock, useSseConnected } from '@/shared/lib';
+import { formatClock, useSeekRequests, useSseConnected } from '@/shared/lib';
 import { Card, Notice, Skeleton, SkeletonList, Waveform } from '@/shared/ui';
 
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75] as const;
@@ -35,7 +35,22 @@ function IconButton({ label, onClick, children, big }: { label: string; onClick:
  * Session view: audio player + speaker-labelled transcript. Click a segment to play from there;
  * `startSec` (from ?t=) seeks on load. Live job updates come from SSE, with polling as fallback.
  */
-export function SessionPlayer({ sessionId, startSec }: { sessionId: string; startSec?: number }) {
+export function SessionPlayer({
+  sessionId,
+  startSec,
+  aside,
+  tabBar,
+  showTranscript = true,
+}: {
+  sessionId: string;
+  startSec?: number;
+  /** Desktop: right column next to the player and transcript (sticky). Phones: shown when the transcript is not. */
+  aside?: ReactNode;
+  /** Phones only: tabs between the player and the content. */
+  tabBar?: ReactNode;
+  /** Phones: whether the transcript tab is the active one (desktop always shows it). */
+  showTranscript?: boolean;
+}) {
   const live = useSseConnected();
   const viewer = useQuery(viewerQuery());
   const t = useTranslations('session');
@@ -69,6 +84,8 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
     el.currentTime = Math.max(0, ms / 1000);
     void el.play().catch(() => undefined);
   };
+  // Visuals elsewhere on the page (timeline, component cards, concept map) jump here.
+  useSeekRequests(seek);
   const toggle = () => {
     const el = audio.current;
     if (!el) return;
@@ -113,7 +130,8 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
   const s = session.data;
 
   return (
-    <article className="flex flex-col gap-6">
+    <div className={aside ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-8' : undefined}>
+      <article className="flex min-w-0 flex-col gap-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="text-xs font-medium uppercase tracking-[0.08em] text-accent">{s.topic.name}</p>
@@ -124,7 +142,7 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
             </p>
           ) : null}
         </div>
-        {s.latestJob && s.latestJob.state !== 'COMPLETED' && <JobStateBadge state={s.latestJob.state} />}
+        {s.latestJob && s.latestJob.state !== 'COMPLETED' && <JobProgress job={s.latestJob} />}
       </header>
 
       {s.hasAudio ? (
@@ -186,6 +204,8 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
         return <SessionAudioList session={s} editable={editable} onSeek={seek} addAction={editable ? <AddAudioButton sessionId={s.id} /> : undefined} />;
       })()}
 
+      {tabBar && <div className="lg:hidden">{tabBar}</div>}
+      <div className={showTranscript ? undefined : 'hidden lg:block'}>
       {!ready ? (
         <Card className="flex items-center gap-4 p-6">
           <span className="flex size-11 shrink-0 animate-pulse items-center justify-center rounded-full bg-accent-soft text-accent-strong">
@@ -237,6 +257,11 @@ export function SessionPlayer({ sessionId, startSec }: { sessionId: string; star
           </ol>
         </section>
       )}
-    </article>
+      </div>
+      </article>
+      {aside && (
+        <aside className={`${showTranscript ? 'hidden lg:block' : 'mt-6 lg:mt-0'} min-w-0 lg:sticky lg:top-[4.5rem] lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:pb-6`}>{aside}</aside>
+      )}
+    </div>
   );
 }

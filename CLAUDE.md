@@ -101,6 +101,20 @@ same layer.
   rendered client-side with `mermaid` (MIT, lazy-loaded, `securityLevel: 'strict'`), power
   sequences as a small SVG timing view from the WaveDrom waves; `features/schematic-request` for
   `system:read` viewers). Polls every 5 s while a diagram is PENDING/WAITING_QUOTA.
+- Session workspace (`pages/session`): desktop = player + transcript left, sticky right panel with
+  tabs Visuals / Concept map; phones = player on top, tabs Transcript / Visuals / Concept map
+  (`SessionPlayer` props `aside`, `tabBar`, `showTranscript`). Visual kinds (`entities/schematic/model/kinds.ts`):
+  study (MIND_MAP, KEY_COMPONENTS, DIAGNOSTIC_FLOW, CLASS_TIMELINE) + circuit graphs. Mermaid via
+  `useMermaidSvg` (theme tokens); `DiagramViewer` = full-screen pan/zoom (pure math in
+  `model/pan-zoom.ts`, no library), SVG download. `KeyComponentsView` draws inline schematic
+  symbols (`ComponentSymbol`); `ClassTimelineView` and component quotes jump the player through
+  `shared/lib/seek.ts` (`requestSeek` → `useSeekRequests` in the player; slices never import the
+  player). `features/schematic-request`: `VisualPicker` (every kind with what/example + optional
+  focus) and `VisualSuggestions` (AI suggestions, one tap to generate). `widgets/concept-map`:
+  `@xyflow/react` 12 (MIT) + `@dagrejs/dagre` (MIT) layout from `GET /sessions/:id/concept-map`.
+- Job progress: `entities/audio-job` `JobProgress` (percent bar, place in the upload queue, GPU
+  queue, plain step hint) from `SessionJob.progress/queueAhead/remoteStatus`; SSE progress-only
+  events (state = previousState) refresh the session without reloading the transcript.
 - `/study` (needs `study:use`): `entities/study-card` + `features/review-card` (reveal with space,
   grade 1–4, UUIDv7 review ids; "Otra vez" repeats the card at the end of the session).
 - `/ask`: `features/ask-question` (text → `/qa/ask`; push-to-talk MediaRecorder Opus ≤ 15 s →

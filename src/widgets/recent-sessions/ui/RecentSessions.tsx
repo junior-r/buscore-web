@@ -4,7 +4,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { AudioLines } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { isSettled, JobStateBadge, pollInterval } from '@/entities/audio-job';
+import { isSettled, JobProgress, pollInterval } from '@/entities/audio-job';
 import { SessionCard, sessionsInfiniteQuery } from '@/entities/session';
 import { useSseConnected } from '@/shared/lib';
 import { Button, EmptyState, FadeIn, Notice, SectionTitle, SkeletonList } from '@/shared/ui';
@@ -40,7 +40,7 @@ export function RecentSessions({ emptyAction }: { emptyAction?: ReactNode }) {
           <FadeIn>
             <ul className="grid gap-3 md:grid-cols-2">
               {items.map((s) => (
-                <SessionCard key={s.id} session={s} status={s.latestJob && s.latestJob.state !== 'COMPLETED' ? <JobStateBadge state={s.latestJob.state} /> : null} />
+                <SessionCard key={s.id} session={s} status={s.latestJob && s.latestJob.state !== 'COMPLETED' ? <JobProgress job={s.latestJob} compact /> : null} />
               ))}
             </ul>
           </FadeIn>
