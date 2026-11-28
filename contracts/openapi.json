@@ -1701,6 +1701,118 @@
         ]
       }
     },
+    "/api/v1/sessions/{id}/visual-suggestions": {
+      "post": {
+        "operationId": "SchematicsController_requestSuggestions_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Reviewers: ask the AI which visuals fit this class (background; or the pending run)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisualSuggestionRun_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "visual"
+        ]
+      },
+      "get": {
+        "operationId": "SchematicsController_latestSuggestions_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The newest suggestion run of the class (null when never asked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestVisualSuggestions_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "visual"
+        ]
+      }
+    },
+    "/api/v1/sessions/{id}/concept-map": {
+      "get": {
+        "operationId": "SchematicsController_conceptMap_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Concepts of the class and their typed relations (no AI call; from the knowledge graph)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptMap_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "visual"
+        ]
+      }
+    },
     "/api/v1/schematics/{id}": {
       "get": {
         "operationId": "SchematicsController_get_v1",
@@ -3526,13 +3638,63 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Overall progress 0..1 for a status bar (null: no bar, e.g. failed)"
+          },
+          "stageProgress": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Progress of the current step when it reports one (transcription)"
+          },
+          "queueAhead": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Older uploads sent to transcription first (FIFO); null once sent"
+          },
+          "remoteStatus": {
+            "description": "While TRANSCRIBING_REMOTE: QUEUED (waiting for the GPU) or TRANSCRIBING",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
           "state",
           "stateReason",
-          "updatedAt"
+          "updatedAt",
+          "progress",
+          "stageProgress",
+          "queueAhead",
+          "remoteStatus"
         ],
         "additionalProperties": false
       },
@@ -5143,7 +5305,23 @@
               "POWER_TREE",
               "POWER_SEQUENCE",
               "SIGNAL_FLOW",
-              "STAGE_TOPOLOGY"
+              "STAGE_TOPOLOGY",
+              "MIND_MAP",
+              "DIAGNOSTIC_FLOW",
+              "CLASS_TIMELINE",
+              "KEY_COMPONENTS"
+            ]
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -5168,7 +5346,11 @@
               "POWER_TREE",
               "POWER_SEQUENCE",
               "SIGNAL_FLOW",
-              "STAGE_TOPOLOGY"
+              "STAGE_TOPOLOGY",
+              "MIND_MAP",
+              "DIAGNOSTIC_FLOW",
+              "CLASS_TIMELINE",
+              "KEY_COMPONENTS"
             ]
           },
           "status": {
@@ -5188,6 +5370,13 @@
             ]
           },
           "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "focus": {
+            "description": "Part of the class it covers (from a suggestion), null = all",
             "type": [
               "string",
               "null"
@@ -5423,10 +5612,511 @@
                 "type": "null"
               }
             ],
-            "description": "BusCore Schematic Graph v1 (source of truth)"
+            "description": "Circuit kinds: BusCore Schematic Graph v1 (source of truth)"
+          },
+          "mindMap": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "schema": {
+                    "type": "string",
+                    "const": "mindmap.v1"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "root": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "description": "The central idea of the class"
+                  },
+                  "branches": {
+                    "minItems": 2,
+                    "maxItems": 7,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "children": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "children": {
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "label": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 60
+                                    }
+                                  },
+                                  "required": [
+                                    "label"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "children"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "children"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Main ideas; each with up to 6 sub-ideas, each with up to 6 details"
+                  }
+                },
+                "required": [
+                  "schema",
+                  "title",
+                  "root",
+                  "branches"
+                ],
+                "additionalProperties": false,
+                "title": "mindmap.v1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MIND_MAP only"
+          },
+          "diagnosticFlow": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "schema": {
+                    "type": "string",
+                    "const": "diagflow.v1"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "symptom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The fault this flow diagnoses, e.g. \"La placa no enciende\""
+                  },
+                  "steps": {
+                    "minItems": 3,
+                    "maxItems": 25,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                          "description": "lower_snake_case, unique; the first step is the start"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "CHECK",
+                            "ACTION",
+                            "RESULT"
+                          ],
+                          "description": "CHECK = yes/no question; ACTION = do something; RESULT = conclusion"
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "measure": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 120
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What to measure and where, when the step is a measurement"
+                        },
+                        "expected": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Expected value, e.g. \"5 V\", \"0.4–0.7 V en modo diodo\""
+                        },
+                        "yes": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "CHECK only: next step when the answer is yes"
+                        },
+                        "no": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "CHECK only: next step when the answer is no"
+                        },
+                        "next": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "ACTION only: the step after it"
+                        },
+                        "segment": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "Transcript line number (in brackets) this is based on"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "text",
+                        "measure",
+                        "expected",
+                        "yes",
+                        "no",
+                        "next",
+                        "segment"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "schema",
+                  "title",
+                  "symptom",
+                  "steps"
+                ],
+                "additionalProperties": false,
+                "title": "diagflow.v1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "DIAGNOSTIC_FLOW only"
+          },
+          "timeline": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "schema": {
+                    "type": "string",
+                    "const": "timeline.v1"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "sections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "summary": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300,
+                          "description": "One or two sentences: what was explained"
+                        },
+                        "segmentFrom": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Transcript line number (in brackets) this is based on"
+                        },
+                        "segmentTo": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Transcript line number (in brackets) this is based on"
+                        },
+                        "keyTerms": {
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          }
+                        },
+                        "startMs": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "endMs": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "summary",
+                        "segmentFrom",
+                        "segmentTo",
+                        "keyTerms",
+                        "startMs",
+                        "endMs"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "schema",
+                  "title",
+                  "sections"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CLASS_TIMELINE only: sections with class times"
+          },
+          "components": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "schema": {
+                    "type": "string",
+                    "const": "components.v1"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "components": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "description": "As said in class, e.g. \"MOSFET de lado alto\""
+                        },
+                        "symbol": {
+                          "type": "string",
+                          "enum": [
+                            "MOSFET_N",
+                            "MOSFET_P",
+                            "BJT_NPN",
+                            "BJT_PNP",
+                            "DIODE",
+                            "ZENER",
+                            "SCHOTTKY",
+                            "LED",
+                            "RESISTOR",
+                            "CAPACITOR",
+                            "CAPACITOR_POLARIZED",
+                            "INDUCTOR",
+                            "TRANSFORMER",
+                            "FUSE",
+                            "CRYSTAL",
+                            "IC",
+                            "CONNECTOR",
+                            "OTHER"
+                          ]
+                        },
+                        "partNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 40
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "role": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "What it does in this circuit"
+                        },
+                        "whyCritical": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "Why it matters for diagnosis or repair"
+                        },
+                        "typicalValues": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 120
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "failureSymptoms": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "howToTest": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "evidence": {
+                          "type": "object",
+                          "properties": {
+                            "segmentFrom": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "Transcript line number (in brackets) this is based on"
+                            },
+                            "segmentTo": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "Transcript line number (in brackets) this is based on"
+                            },
+                            "quote": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300
+                            }
+                          },
+                          "required": [
+                            "segmentFrom",
+                            "segmentTo",
+                            "quote"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Exact words from the transcript"
+                        },
+                        "startMs": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Class time of the evidence"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "symbol",
+                        "partNumber",
+                        "role",
+                        "whyCritical",
+                        "typicalValues",
+                        "failureSymptoms",
+                        "howToTest",
+                        "evidence",
+                        "startMs"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "schema",
+                  "title",
+                  "components"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "KEY_COMPONENTS only: grounded components with the class time of their evidence"
           },
           "mermaid": {
-            "description": "Render client-side with securityLevel \"strict\"",
+            "description": "Render client-side with securityLevel \"strict\" (circuit kinds, MIND_MAP, DIAGNOSTIC_FLOW)",
             "type": [
               "string",
               "null"
@@ -5516,13 +6206,256 @@
           "status",
           "statusReason",
           "title",
+          "focus",
           "graph",
+          "mindMap",
+          "diagnosticFlow",
+          "timeline",
+          "components",
           "mermaid",
           "dot",
           "wavedrom",
           "retryAt",
           "createdAt",
           "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "VisualSuggestionRun_Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "WAITING_QUOTA",
+              "READY",
+              "FAILED"
+            ],
+            "description": "WAITING_QUOTA resumes automatically at retryAt"
+          },
+          "statusReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "anyOf": [
+              {
+                "minItems": 2,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "BLOCK",
+                        "POWER_TREE",
+                        "POWER_SEQUENCE",
+                        "SIGNAL_FLOW",
+                        "STAGE_TOPOLOGY",
+                        "MIND_MAP",
+                        "DIAGNOSTIC_FLOW",
+                        "CLASS_TIMELINE",
+                        "KEY_COMPONENTS"
+                      ]
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "description": "What the visual would show, e.g. \"Árbol de alimentación del VRM\""
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "description": "Why this visual helps to study this class"
+                    },
+                    "focus": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 160
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Part of the class to focus on, passed to the generator"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "title",
+                    "reason",
+                    "focus"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "READY only: 2–5 visuals that fit the class, best first"
+          },
+          "retryAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "status",
+          "statusReason",
+          "items",
+          "retryAt",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "LatestVisualSuggestions_Output": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisualSuggestionRun_Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "run"
+        ],
+        "additionalProperties": false
+      },
+      "ConceptMap_Output": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "definition": {
+                  "type": "string"
+                },
+                "verified": {
+                  "type": "boolean",
+                  "description": "false: pending review (reviewers only)"
+                },
+                "mentions": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "firstMs": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "First time the class talks about it"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "definition",
+                "verified",
+                "mentions",
+                "firstMs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "to": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "PART_OF, POWERS, ENABLES, DRIVES, CONTROLS, FEEDS_BACK, PRECEDES, MEASURED_AT, FAILS_AS, DIAGNOSED_BY"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
         ],
         "additionalProperties": false
       },
@@ -5551,7 +6484,11 @@
                     "POWER_TREE",
                     "POWER_SEQUENCE",
                     "SIGNAL_FLOW",
-                    "STAGE_TOPOLOGY"
+                    "STAGE_TOPOLOGY",
+                    "MIND_MAP",
+                    "DIAGNOSTIC_FLOW",
+                    "CLASS_TIMELINE",
+                    "KEY_COMPONENTS"
                   ]
                 },
                 "status": {
@@ -5571,6 +6508,13 @@
                   ]
                 },
                 "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "focus": {
+                  "description": "Part of the class it covers (from a suggestion), null = all",
                   "type": [
                     "string",
                     "null"
@@ -5806,10 +6750,511 @@
                       "type": "null"
                     }
                   ],
-                  "description": "BusCore Schematic Graph v1 (source of truth)"
+                  "description": "Circuit kinds: BusCore Schematic Graph v1 (source of truth)"
+                },
+                "mindMap": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "string",
+                          "const": "mindmap.v1"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "root": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "description": "The central idea of the class"
+                        },
+                        "branches": {
+                          "minItems": 2,
+                          "maxItems": 7,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              },
+                              "children": {
+                                "maxItems": 6,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "label": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 60
+                                    },
+                                    "children": {
+                                      "maxItems": 6,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "label": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 60
+                                          }
+                                        },
+                                        "required": [
+                                          "label"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "label",
+                                    "children"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "children"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Main ideas; each with up to 6 sub-ideas, each with up to 6 details"
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "title",
+                        "root",
+                        "branches"
+                      ],
+                      "additionalProperties": false,
+                      "title": "mindmap.v1"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "MIND_MAP only"
+                },
+                "diagnosticFlow": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "string",
+                          "const": "diagflow.v1"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "symptom": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160,
+                          "description": "The fault this flow diagnoses, e.g. \"La placa no enciende\""
+                        },
+                        "steps": {
+                          "minItems": 3,
+                          "maxItems": 25,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                "description": "lower_snake_case, unique; the first step is the start"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "CHECK",
+                                  "ACTION",
+                                  "RESULT"
+                                ],
+                                "description": "CHECK = yes/no question; ACTION = do something; RESULT = conclusion"
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120
+                              },
+                              "measure": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 120
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "What to measure and where, when the step is a measurement"
+                              },
+                              "expected": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 60
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Expected value, e.g. \"5 V\", \"0.4–0.7 V en modo diodo\""
+                              },
+                              "yes": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "CHECK only: next step when the answer is yes"
+                              },
+                              "no": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "CHECK only: next step when the answer is no"
+                              },
+                              "next": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "ACTION only: the step after it"
+                              },
+                              "segment": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "description": "Transcript line number (in brackets) this is based on"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "text",
+                              "measure",
+                              "expected",
+                              "yes",
+                              "no",
+                              "next",
+                              "segment"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "title",
+                        "symptom",
+                        "steps"
+                      ],
+                      "additionalProperties": false,
+                      "title": "diagflow.v1"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "DIAGNOSTIC_FLOW only"
+                },
+                "timeline": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "string",
+                          "const": "timeline.v1"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "sections": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "summary": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300,
+                                "description": "One or two sentences: what was explained"
+                              },
+                              "segmentFrom": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "description": "Transcript line number (in brackets) this is based on"
+                              },
+                              "segmentTo": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "description": "Transcript line number (in brackets) this is based on"
+                              },
+                              "keyTerms": {
+                                "maxItems": 5,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40
+                                }
+                              },
+                              "startMs": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "endMs": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "summary",
+                              "segmentFrom",
+                              "segmentTo",
+                              "keyTerms",
+                              "startMs",
+                              "endMs"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "title",
+                        "sections"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "CLASS_TIMELINE only: sections with class times"
+                },
+                "components": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "string",
+                          "const": "components.v1"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "components": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80,
+                                "description": "As said in class, e.g. \"MOSFET de lado alto\""
+                              },
+                              "symbol": {
+                                "type": "string",
+                                "enum": [
+                                  "MOSFET_N",
+                                  "MOSFET_P",
+                                  "BJT_NPN",
+                                  "BJT_PNP",
+                                  "DIODE",
+                                  "ZENER",
+                                  "SCHOTTKY",
+                                  "LED",
+                                  "RESISTOR",
+                                  "CAPACITOR",
+                                  "CAPACITOR_POLARIZED",
+                                  "INDUCTOR",
+                                  "TRANSFORMER",
+                                  "FUSE",
+                                  "CRYSTAL",
+                                  "IC",
+                                  "CONNECTOR",
+                                  "OTHER"
+                                ]
+                              },
+                              "partNumber": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 40
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "What it does in this circuit"
+                              },
+                              "whyCritical": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "Why it matters for diagnosis or repair"
+                              },
+                              "typicalValues": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 120
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "failureSymptoms": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "howToTest": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "evidence": {
+                                "type": "object",
+                                "properties": {
+                                  "segmentFrom": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "description": "Transcript line number (in brackets) this is based on"
+                                  },
+                                  "segmentTo": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "description": "Transcript line number (in brackets) this is based on"
+                                  },
+                                  "quote": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  }
+                                },
+                                "required": [
+                                  "segmentFrom",
+                                  "segmentTo",
+                                  "quote"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Exact words from the transcript"
+                              },
+                              "startMs": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991,
+                                "description": "Class time of the evidence"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "symbol",
+                              "partNumber",
+                              "role",
+                              "whyCritical",
+                              "typicalValues",
+                              "failureSymptoms",
+                              "howToTest",
+                              "evidence",
+                              "startMs"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "title",
+                        "components"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "KEY_COMPONENTS only: grounded components with the class time of their evidence"
                 },
                 "mermaid": {
-                  "description": "Render client-side with securityLevel \"strict\"",
+                  "description": "Render client-side with securityLevel \"strict\" (circuit kinds, MIND_MAP, DIAGNOSTIC_FLOW)",
                   "type": [
                     "string",
                     "null"
@@ -5899,7 +7344,12 @@
                 "status",
                 "statusReason",
                 "title",
+                "focus",
                 "graph",
+                "mindMap",
+                "diagnosticFlow",
+                "timeline",
+                "components",
                 "mermaid",
                 "dot",
                 "wavedrom",

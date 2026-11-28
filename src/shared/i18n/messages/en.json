@@ -143,7 +143,24 @@
     "FAILED_PERMANENT": "Failed",
     "CANCELLED": "Cancelled",
     "quotaWait": "Waiting for AI quota",
-    "resumesHint": "Resumes automatically"
+    "resumesHint": "Resumes automatically",
+    "percent": "{pct}%",
+    "queueAhead": "{count, plural, one {# audio ahead of this one} other {# audios ahead of this one}}",
+    "nextInLine": "Next in line",
+    "gpuQueued": "Queued on the transcription GPU",
+    "progressLabel": "Processing progress",
+    "hint": {
+      "UPLOADING": "Uploading the file",
+      "UPLOADED": "Received, preparing shortly",
+      "PREPARING": "Converting the audio for transcription",
+      "READY_FOR_TRANSCRIPTION": "Waiting for its turn to be transcribed",
+      "SUBMITTING": "Sending the audio to the transcription service",
+      "WAITING_TRANSCRIPTION_API": "The transcription service is not answering; it will resume by itself",
+      "TRANSCRIBING_REMOTE": "Turning speech into text",
+      "TRANSCRIPT_RECEIVED": "Text received, preparing search",
+      "INDEXING": "Preparing meaning-based search",
+      "ENRICHING": "AI is extracting concepts and study cards"
+    }
   },
   "session": {
     "loading": "Loading class…",
@@ -162,11 +179,11 @@
     "waveform": "Waveform: click to jump"
   },
   "diagrams": {
-    "title": "Diagrams",
-    "emptyTitle": "No diagrams yet",
-    "emptyBody": "Generate a power tree, a power-on sequence or a topology from this class.",
+    "title": "Visuals",
+    "emptyTitle": "No visuals yet",
+    "emptyBody": "Ask the AI for suggestions or pick a type: power tree, mind map, diagnostic flow and more.",
     "kindLabel": "Diagram type",
-    "generate": "Generate diagram",
+    "generate": "Generate",
     "fallbackTitle": "Diagram",
     "status": {
       "PENDING": "Generating…",
@@ -178,7 +195,107 @@
       "POWER_SEQUENCE": "Power-on sequence",
       "BLOCK": "Blocks",
       "SIGNAL_FLOW": "Signal flow",
-      "STAGE_TOPOLOGY": "Stage topology"
+      "STAGE_TOPOLOGY": "Stage topology",
+      "MIND_MAP": "Mind map",
+      "DIAGNOSTIC_FLOW": "Diagnostic flow",
+      "CLASS_TIMELINE": "Class timeline",
+      "KEY_COMPONENTS": "Key components"
+    },
+    "newVisual": "New visual",
+    "pickerTitle": "What do you want to see from this class?",
+    "pickerDescription": "Each type shows the class in a different way. It is generated in the background.",
+    "groupCircuit": "Circuits",
+    "groupStudy": "Study",
+    "example": "Example",
+    "focusLabel": "Focus on (optional)",
+    "focusPlaceholder": "For example: the VRM phase",
+    "focusBadge": "Focus: {focus}",
+    "suggest": "Suggest with AI",
+    "suggestAgain": "Suggest again",
+    "suggestionsTitle": "AI suggestions",
+    "suggestionsPending": "The AI is reading the class to suggest visuals…",
+    "suggestionsWaiting": "Waiting for AI quota; it will continue by itself.",
+    "suggestionsFailed": "Could not suggest visuals.",
+    "useSuggestion": "Generate this",
+    "expand": "View large",
+    "viewerHint": "Drag to move · wheel, pinch or +/− to zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Fit to screen",
+    "download": "Download SVG",
+    "close": "Close",
+    "jumpTo": "Go to {time} in the audio",
+    "help": {
+      "POWER_TREE": {
+        "what": "Where each voltage comes from: supply → regulators → rails → loads.",
+        "example": "12 V → VRM → VCORE 1.2 V → CPU"
+      },
+      "POWER_SEQUENCE": {
+        "what": "The order in which rails and signals come up, like a timing chart.",
+        "example": "3VSB → PS_ON# → 5 V/12 V → PWR_OK"
+      },
+      "BLOCK": {
+        "what": "The functional parts of a board or circuit and how they connect.",
+        "example": "PCH · Super I/O · BIOS · VRM"
+      },
+      "SIGNAL_FLOW": {
+        "what": "Who drives each signal and where it goes.",
+        "example": "Super I/O → SLP_S3# → VRM controller"
+      },
+      "STAGE_TOPOLOGY": {
+        "what": "The components of one stage and their job.",
+        "example": "Controller → driver → high/low MOSFET → inductor"
+      },
+      "MIND_MAP": {
+        "what": "The ideas of the class grouped around the central topic.",
+        "example": "VRM → phases · controller · typical faults"
+      },
+      "DIAGNOSTIC_FLOW": {
+        "what": "Yes/no steps to find a fault, as the teacher explained them.",
+        "example": "3VSB present? → no → check the PSU"
+      },
+      "CLASS_TIMELINE": {
+        "what": "The topics in the order they were explained; tap one to jump to that moment.",
+        "example": "00:00 Intro · 12:40 Phases · 31:05 Measurements"
+      },
+      "KEY_COMPONENTS": {
+        "what": "Cards for the most critical components: job, faults and how to test them.",
+        "example": "High-side MOSFET · inductor · capacitors"
+      }
+    },
+    "components": {
+      "role": "Job",
+      "why": "Why it matters",
+      "values": "Typical values",
+      "symptoms": "Failure symptoms",
+      "test": "How to test",
+      "quote": "What was said in class"
+    },
+    "timeline": {
+      "keyTerms": "Terms"
+    },
+    "flow": {
+      "symptom": "Symptom"
+    },
+    "conceptMap": {
+      "emptyTitle": "No map yet",
+      "emptyBody": "The map appears once the AI has extracted the class's concepts and their relations.",
+      "unverified": "Pending review",
+      "mentions": "{count, plural, one {# mention} other {# mentions}}",
+      "firstAt": "First at {time}",
+      "fit": "Fit",
+      "relation": {
+        "PART_OF": "is part of",
+        "POWERS": "powers",
+        "ENABLES": "enables",
+        "DRIVES": "drives",
+        "CONTROLS": "controls",
+        "FEEDS_BACK": "feeds back",
+        "PRECEDES": "precedes",
+        "MEASURED_AT": "measured at",
+        "FAILS_AS": "fails as",
+        "DIAGNOSED_BY": "diagnosed with"
+      }
     }
   },
   "concepts": {
@@ -621,5 +738,11 @@
     "submit": "Create account",
     "created": "Account created. You can sign in now.",
     "haveAccount": "Already have an account? Sign in"
+  },
+  "workspace": {
+    "transcript": "Transcript",
+    "visuals": "Visuals",
+    "conceptMap": "Concept map",
+    "label": "Class sections"
   }
 }

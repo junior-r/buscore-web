@@ -10,7 +10,8 @@ export const sessionKeys = {
   all: ['session'] as const,
   lists: () => [...sessionKeys.all, 'list'] as const,
   list: (topicId?: string) => [...sessionKeys.lists(), { topicId: topicId ?? null }] as const,
-  detail: (id: string) => [...sessionKeys.all, 'detail', id] as const,
+  details: () => [...sessionKeys.all, 'detail'] as const,
+  detail: (id: string) => [...sessionKeys.details(), id] as const,
   transcript: (id: string) => [...sessionKeys.all, 'transcript', id] as const,
 };
 

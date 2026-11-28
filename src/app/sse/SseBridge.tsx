@@ -12,7 +12,9 @@ interface AudioJobUpdated {
   audioJobId: string;
   sessionId: string;
   state: string;
+  previousState: string;
   transcriptReady: boolean;
+  progress?: number | null;
 }
 
 /**
@@ -43,10 +45,14 @@ export function SseBridge() {
       });
       source.addEventListener('audio-job.updated', (e) => {
         const data = JSON.parse((e as MessageEvent<string>).data) as AudioJobUpdated;
+        // Same state on both sides = a progress-only update (percent while transcribing).
+        const changed = data.state !== data.previousState;
         void queryClient.invalidateQueries({ queryKey: audioJobKeys.detail(data.audioJobId) });
         void queryClient.invalidateQueries({ queryKey: sessionKeys.detail(data.sessionId) });
         void queryClient.invalidateQueries({ queryKey: sessionKeys.lists() });
-        if (data.transcriptReady) void queryClient.invalidateQueries({ queryKey: sessionKeys.transcript(data.sessionId) });
+        // Any job leaving the upload queue moves everyone else's place in line.
+        if (changed) void queryClient.invalidateQueries({ queryKey: sessionKeys.details() });
+        if (changed && data.transcriptReady) void queryClient.invalidateQueries({ queryKey: sessionKeys.transcript(data.sessionId) });
       });
       source.addEventListener('session.timeline.updated', (e) => {
         const data = JSON.parse((e as MessageEvent<string>).data) as { sessionId: string; reason: 'order' | 'media' };

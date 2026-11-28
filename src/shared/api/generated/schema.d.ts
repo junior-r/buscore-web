@@ -548,6 +548,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/visual-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SchematicsController_latestSuggestions_v1"];
+        put?: never;
+        post: operations["SchematicsController_requestSuggestions_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{id}/concept-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SchematicsController_conceptMap_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schematics/{id}": {
         parameters: {
             query?: never;
@@ -1043,6 +1075,14 @@ export interface components {
             stateReason: string | null;
             /** Format: date-time */
             updatedAt: string;
+            /** @description Overall progress 0..1 for a status bar (null: no bar, e.g. failed) */
+            progress: number | null;
+            /** @description Progress of the current step when it reports one (transcription) */
+            stageProgress: number | null;
+            /** @description Older uploads sent to transcription first (FIFO); null once sent */
+            queueAhead: number | null;
+            /** @description While TRANSCRIBING_REMOTE: QUEUED (waiting for the GPU) or TRANSCRIBING */
+            remoteStatus: string | null;
         };
         SessionPage_Output: {
             items: components["schemas"]["SessionSummary_Output"][];
@@ -1382,7 +1422,8 @@ export interface components {
              * @default POWER_TREE
              * @enum {string}
              */
-            kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY";
+            kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS";
+            focus?: string | null;
         };
         Schematic_Output: {
             /** Format: uuid */
@@ -1390,7 +1431,7 @@ export interface components {
             /** Format: uuid */
             sessionId: string;
             /** @enum {string} */
-            kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY";
+            kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS";
             /**
              * @description WAITING_QUOTA resumes automatically at retryAt
              * @enum {string}
@@ -1398,7 +1439,9 @@ export interface components {
             status: "PENDING" | "WAITING_QUOTA" | "READY" | "FAILED";
             statusReason: string | null;
             title: string | null;
-            /** @description BusCore Schematic Graph v1 (source of truth) */
+            /** @description Part of the class it covers (from a suggestion), null = all */
+            focus: string | null;
+            /** @description Circuit kinds: BusCore Schematic Graph v1 (source of truth) */
             graph: {
                 /** @constant */
                 schema: "bsg.v1";
@@ -1438,7 +1481,102 @@ export interface components {
                     segmentTo: number;
                 }[];
             } | null;
-            /** @description Render client-side with securityLevel "strict" */
+            /** @description MIND_MAP only */
+            mindMap: {
+                /** @constant */
+                schema: "mindmap.v1";
+                title: string;
+                /** @description The central idea of the class */
+                root: string;
+                /** @description Main ideas; each with up to 6 sub-ideas, each with up to 6 details */
+                branches: {
+                    label: string;
+                    children: {
+                        label: string;
+                        children: {
+                            label: string;
+                        }[];
+                    }[];
+                }[];
+            } | null;
+            /** @description DIAGNOSTIC_FLOW only */
+            diagnosticFlow: {
+                /** @constant */
+                schema: "diagflow.v1";
+                title: string;
+                /** @description The fault this flow diagnoses, e.g. "La placa no enciende" */
+                symptom: string;
+                steps: {
+                    /** @description lower_snake_case, unique; the first step is the start */
+                    id: string;
+                    /**
+                     * @description CHECK = yes/no question; ACTION = do something; RESULT = conclusion
+                     * @enum {string}
+                     */
+                    type: "CHECK" | "ACTION" | "RESULT";
+                    text: string;
+                    /** @description What to measure and where, when the step is a measurement */
+                    measure: string | null;
+                    /** @description Expected value, e.g. "5 V", "0.4–0.7 V en modo diodo" */
+                    expected: string | null;
+                    /** @description CHECK only: next step when the answer is yes */
+                    yes: string | null;
+                    /** @description CHECK only: next step when the answer is no */
+                    no: string | null;
+                    /** @description ACTION only: the step after it */
+                    next: string | null;
+                    segment: number | null;
+                }[];
+            } | null;
+            /** @description CLASS_TIMELINE only: sections with class times */
+            timeline: {
+                /** @constant */
+                schema: "timeline.v1";
+                title: string;
+                sections: {
+                    title: string;
+                    /** @description One or two sentences: what was explained */
+                    summary: string;
+                    /** @description Transcript line number (in brackets) this is based on */
+                    segmentFrom: number;
+                    /** @description Transcript line number (in brackets) this is based on */
+                    segmentTo: number;
+                    keyTerms: string[];
+                    startMs: number;
+                    endMs: number;
+                }[];
+            } | null;
+            /** @description KEY_COMPONENTS only: grounded components with the class time of their evidence */
+            components: {
+                /** @constant */
+                schema: "components.v1";
+                title: string;
+                components: {
+                    /** @description As said in class, e.g. "MOSFET de lado alto" */
+                    name: string;
+                    /** @enum {string} */
+                    symbol: "MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER";
+                    partNumber: string | null;
+                    /** @description What it does in this circuit */
+                    role: string;
+                    /** @description Why it matters for diagnosis or repair */
+                    whyCritical: string;
+                    typicalValues: string | null;
+                    failureSymptoms: string | null;
+                    howToTest: string | null;
+                    /** @description Exact words from the transcript */
+                    evidence: {
+                        /** @description Transcript line number (in brackets) this is based on */
+                        segmentFrom: number;
+                        /** @description Transcript line number (in brackets) this is based on */
+                        segmentTo: number;
+                        quote: string;
+                    };
+                    /** @description Class time of the evidence */
+                    startMs: number;
+                }[];
+            } | null;
+            /** @description Render client-side with securityLevel "strict" (circuit kinds, MIND_MAP, DIAGNOSTIC_FLOW) */
             mermaid: string | null;
             dot: string | null;
             wavedrom: {
@@ -1456,6 +1594,59 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        VisualSuggestionRun_Output: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sessionId: string;
+            /**
+             * @description WAITING_QUOTA resumes automatically at retryAt
+             * @enum {string}
+             */
+            status: "PENDING" | "WAITING_QUOTA" | "READY" | "FAILED";
+            statusReason: string | null;
+            /** @description READY only: 2–5 visuals that fit the class, best first */
+            items: {
+                /** @enum {string} */
+                kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS";
+                /** @description What the visual would show, e.g. "Árbol de alimentación del VRM" */
+                title: string;
+                /** @description Why this visual helps to study this class */
+                reason: string;
+                /** @description Part of the class to focus on, passed to the generator */
+                focus: string | null;
+            }[] | null;
+            retryAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        LatestVisualSuggestions_Output: {
+            run: components["schemas"]["VisualSuggestionRun_Output"] | null;
+        };
+        ConceptMap_Output: {
+            nodes: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                kind: string;
+                definition: string;
+                /** @description false: pending review (reviewers only) */
+                verified: boolean;
+                mentions: number;
+                /** @description First time the class talks about it */
+                firstMs: number | null;
+            }[];
+            edges: {
+                /** Format: uuid */
+                from: string;
+                /** Format: uuid */
+                to: string;
+                /** @description PART_OF, POWERS, ENABLES, DRIVES, CONTROLS, FEEDS_BACK, PRECEDES, MEASURED_AT, FAILS_AS, DIAGNOSED_BY */
+                type: string;
+            }[];
+        };
         SchematicList_Output: {
             items: {
                 /** Format: uuid */
@@ -1463,7 +1654,7 @@ export interface components {
                 /** Format: uuid */
                 sessionId: string;
                 /** @enum {string} */
-                kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY";
+                kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS";
                 /**
                  * @description WAITING_QUOTA resumes automatically at retryAt
                  * @enum {string}
@@ -1471,7 +1662,9 @@ export interface components {
                 status: "PENDING" | "WAITING_QUOTA" | "READY" | "FAILED";
                 statusReason: string | null;
                 title: string | null;
-                /** @description BusCore Schematic Graph v1 (source of truth) */
+                /** @description Part of the class it covers (from a suggestion), null = all */
+                focus: string | null;
+                /** @description Circuit kinds: BusCore Schematic Graph v1 (source of truth) */
                 graph: {
                     /** @constant */
                     schema: "bsg.v1";
@@ -1511,7 +1704,102 @@ export interface components {
                         segmentTo: number;
                     }[];
                 } | null;
-                /** @description Render client-side with securityLevel "strict" */
+                /** @description MIND_MAP only */
+                mindMap: {
+                    /** @constant */
+                    schema: "mindmap.v1";
+                    title: string;
+                    /** @description The central idea of the class */
+                    root: string;
+                    /** @description Main ideas; each with up to 6 sub-ideas, each with up to 6 details */
+                    branches: {
+                        label: string;
+                        children: {
+                            label: string;
+                            children: {
+                                label: string;
+                            }[];
+                        }[];
+                    }[];
+                } | null;
+                /** @description DIAGNOSTIC_FLOW only */
+                diagnosticFlow: {
+                    /** @constant */
+                    schema: "diagflow.v1";
+                    title: string;
+                    /** @description The fault this flow diagnoses, e.g. "La placa no enciende" */
+                    symptom: string;
+                    steps: {
+                        /** @description lower_snake_case, unique; the first step is the start */
+                        id: string;
+                        /**
+                         * @description CHECK = yes/no question; ACTION = do something; RESULT = conclusion
+                         * @enum {string}
+                         */
+                        type: "CHECK" | "ACTION" | "RESULT";
+                        text: string;
+                        /** @description What to measure and where, when the step is a measurement */
+                        measure: string | null;
+                        /** @description Expected value, e.g. "5 V", "0.4–0.7 V en modo diodo" */
+                        expected: string | null;
+                        /** @description CHECK only: next step when the answer is yes */
+                        yes: string | null;
+                        /** @description CHECK only: next step when the answer is no */
+                        no: string | null;
+                        /** @description ACTION only: the step after it */
+                        next: string | null;
+                        segment: number | null;
+                    }[];
+                } | null;
+                /** @description CLASS_TIMELINE only: sections with class times */
+                timeline: {
+                    /** @constant */
+                    schema: "timeline.v1";
+                    title: string;
+                    sections: {
+                        title: string;
+                        /** @description One or two sentences: what was explained */
+                        summary: string;
+                        /** @description Transcript line number (in brackets) this is based on */
+                        segmentFrom: number;
+                        /** @description Transcript line number (in brackets) this is based on */
+                        segmentTo: number;
+                        keyTerms: string[];
+                        startMs: number;
+                        endMs: number;
+                    }[];
+                } | null;
+                /** @description KEY_COMPONENTS only: grounded components with the class time of their evidence */
+                components: {
+                    /** @constant */
+                    schema: "components.v1";
+                    title: string;
+                    components: {
+                        /** @description As said in class, e.g. "MOSFET de lado alto" */
+                        name: string;
+                        /** @enum {string} */
+                        symbol: "MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER";
+                        partNumber: string | null;
+                        /** @description What it does in this circuit */
+                        role: string;
+                        /** @description Why it matters for diagnosis or repair */
+                        whyCritical: string;
+                        typicalValues: string | null;
+                        failureSymptoms: string | null;
+                        howToTest: string | null;
+                        /** @description Exact words from the transcript */
+                        evidence: {
+                            /** @description Transcript line number (in brackets) this is based on */
+                            segmentFrom: number;
+                            /** @description Transcript line number (in brackets) this is based on */
+                            segmentTo: number;
+                            quote: string;
+                        };
+                        /** @description Class time of the evidence */
+                        startMs: number;
+                    }[];
+                } | null;
+                /** @description Render client-side with securityLevel "strict" (circuit kinds, MIND_MAP, DIAGNOSTIC_FLOW) */
                 mermaid: string | null;
                 dot: string | null;
                 wavedrom: {
@@ -2738,6 +3026,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Schematic_Output"];
+                };
+            };
+        };
+    };
+    SchematicsController_latestSuggestions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The newest suggestion run of the class (null when never asked) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestVisualSuggestions_Output"];
+                };
+            };
+        };
+    };
+    SchematicsController_requestSuggestions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reviewers: ask the AI which visuals fit this class (background; or the pending run) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualSuggestionRun_Output"];
+                };
+            };
+        };
+    };
+    SchematicsController_conceptMap_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Concepts of the class and their typed relations (no AI call; from the knowledge graph) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptMap_Output"];
                 };
             };
         };

@@ -21,6 +21,3 @@ export function wavePoints(levels: readonly (0 | 1)[], w: number, h: number): st
   });
   return points.join(' ');
 }
-
-/** Diagram kinds in menu order; labels live in messages (`diagrams.kind.<KIND>`). */
-export const SCHEMATIC_KINDS = ['POWER_TREE', 'POWER_SEQUENCE', 'BLOCK', 'SIGNAL_FLOW', 'STAGE_TOPOLOGY'] as const;

@@ -7,7 +7,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { ArrowDown, ArrowUp, FileAudio, GripVertical, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
-import { JobStateBadge } from '@/entities/audio-job';
+import { JobProgress } from '@/entities/audio-job';
 import type { SessionAsset, SessionDetail } from '@/entities/session';
 import { formatClock } from '@/shared/lib';
 import { AnimatePresence, Button, Dialog, m, notify } from '@/shared/ui';
@@ -65,7 +65,7 @@ function Row({
           {asset.durationSec ? ` · ${formatClock(asset.durationSec * 1000)}` : ''}
         </span>
       </button>
-      {asset.job && asset.job.state !== 'COMPLETED' && <JobStateBadge state={asset.job.state} />}
+      {asset.job && asset.job.state !== 'COMPLETED' && <JobProgress job={asset.job} compact />}
       {editable && (
         <div className="flex shrink-0 items-center">
           <Button variant="ghost" size="sm" disabled={index === 0} aria-label={t('moveUp')} title={t('moveUp')} icon={<ArrowUp className="size-4" aria-hidden />} onClick={() => onMove(index, index - 1)} />
