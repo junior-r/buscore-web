@@ -199,7 +199,8 @@
       "MIND_MAP": "Mapa mental",
       "DIAGNOSTIC_FLOW": "Flujo de diagnóstico",
       "CLASS_TIMELINE": "Línea de tiempo de la clase",
-      "KEY_COMPONENTS": "Componentes clave"
+      "KEY_COMPONENTS": "Componentes clave",
+      "SIMULATION": "Simulación del tema"
     },
     "newVisual": "Nuevo visual",
     "pickerTitle": "¿Qué quieres ver de esta clase?",
@@ -261,6 +262,10 @@
       "KEY_COMPONENTS": {
         "what": "Fichas de los componentes más críticos: función, fallas y cómo medirlos.",
         "example": "MOSFET de lado alto · bobina · condensadores"
+      },
+      "SIMULATION": {
+        "what": "El proceso que explica la clase, paso a paso y animado como un simulador; cada paso salta a su momento del audio.",
+        "example": "B+ → 3VALW → KBC → RSMRST# → PWR_BTN# → VCORE"
       }
     },
     "components": {
@@ -324,6 +329,13 @@
         "ENABLES": "habilita a",
         "FEEDS": "entrega a",
         "PART_OF": "es parte de"
+      },
+      "edgeTypeIn": {
+        "POWERS": "alimentado por",
+        "SIGNAL": "recibe señal de",
+        "ENABLES": "habilitado por",
+        "FEEDS": "recibe de",
+        "PART_OF": "contiene a"
       }
     },
     "sim": {
@@ -350,7 +362,22 @@
         "DEASSERTS": "se desactiva",
         "PULSES_LOW": "da un pulso bajo",
         "PULSES_HIGH": "da un pulso alto"
-      }
+      },
+      "follow": "Seguir la clase",
+      "followHint": "El paso cambia con el audio",
+      "goToMoment": "Ir a este momento",
+      "reading": "Valor en este paso:",
+      "phase": "Fase",
+      "stepTitle": "Paso {step}: {title}",
+      "noStep": "La clase todavía no llega al primer paso.",
+      "topic": "Tema"
+    },
+    "statusCode": {
+      "AI_QUOTA_WAIT": "Esperando cuota de IA; seguirá sola.",
+      "TRANSCRIPT_NOT_READY": "La clase todavía no tiene transcripción.",
+      "AI_NO_PROVIDER": "Ningún proveedor de IA permitido puede procesar esta clase.",
+      "AI_INVALID_OUTPUT": "La IA no devolvió un resultado válido. Prueba de nuevo.",
+      "NOT_GROUNDED": "Lo que propuso la IA no está respaldado por la transcripción."
     }
   },
   "concepts": {

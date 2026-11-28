@@ -199,7 +199,8 @@
       "MIND_MAP": "Mind map",
       "DIAGNOSTIC_FLOW": "Diagnostic flow",
       "CLASS_TIMELINE": "Class timeline",
-      "KEY_COMPONENTS": "Key components"
+      "KEY_COMPONENTS": "Key components",
+      "SIMULATION": "Topic simulation"
     },
     "newVisual": "New visual",
     "pickerTitle": "What do you want to see from this class?",
@@ -261,6 +262,10 @@
       "KEY_COMPONENTS": {
         "what": "Cards for the most critical components: job, faults and how to test them.",
         "example": "High-side MOSFET · inductor · capacitors"
+      },
+      "SIMULATION": {
+        "what": "The process the class explains, step by step and animated like a simulator; each step jumps to its moment in the audio.",
+        "example": "B+ → 3VALW → KBC → RSMRST# → PWR_BTN# → VCORE"
       }
     },
     "components": {
@@ -324,6 +329,13 @@
         "ENABLES": "enables",
         "FEEDS": "feeds",
         "PART_OF": "is part of"
+      },
+      "edgeTypeIn": {
+        "POWERS": "powered by",
+        "SIGNAL": "gets a signal from",
+        "ENABLES": "enabled by",
+        "FEEDS": "fed by",
+        "PART_OF": "contains"
       }
     },
     "sim": {
@@ -350,7 +362,22 @@
         "DEASSERTS": "deasserts",
         "PULSES_LOW": "pulses low",
         "PULSES_HIGH": "pulses high"
-      }
+      },
+      "follow": "Follow the class",
+      "followHint": "The step changes with the audio",
+      "goToMoment": "Go to this moment",
+      "reading": "Value in this step:",
+      "phase": "Phase",
+      "stepTitle": "Step {step}: {title}",
+      "noStep": "The class has not reached the first step yet.",
+      "topic": "Topic"
+    },
+    "statusCode": {
+      "AI_QUOTA_WAIT": "Waiting for AI quota; it will resume on its own.",
+      "TRANSCRIPT_NOT_READY": "The class has no transcript yet.",
+      "AI_NO_PROVIDER": "No allowed AI provider can process this class.",
+      "AI_INVALID_OUTPUT": "The AI did not return a valid result. Try again.",
+      "NOT_GROUNDED": "What the AI proposed is not backed by the transcript."
     }
   },
   "concepts": {

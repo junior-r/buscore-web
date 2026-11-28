@@ -119,7 +119,13 @@ same layer.
   play/pause, ←/→, Space, 0.5–2×, `aria-live` step). Looping effects check `shared/ui`
   `usePrefersReducedMotion()` (live `matchMedia`) and render static. The player publishes its time
   (`shared/lib/playback.ts` `publishPlaybackTime` → `usePlaybackTime`); the interactive view shows
-  the current class-timeline section (`sectionAt`). `widgets/concept-map`:
+  the current class-timeline section (`sectionAt`). `SIMULATION` (sim.v1) renders with
+  `SimulationView` on the same engine (`model/simulation.ts`: frame per step, `stepAt`):
+  topic/phase, narration + readings (`aria-live`), "Seguir la clase" (steps follow
+  `usePlaybackTime`; any manual control stops following), "Ir a este momento", timed step list,
+  shared `PieceInspector` (symbol, role, notes, reading, links with active/passive wording,
+  grounded quote + seek, concept). Failed visuals and suggestion runs show
+  `diagrams.statusCode.<CODE>` when the backend sends `statusCode`. `widgets/concept-map`:
   `@xyflow/react` 12 (MIT) + `@dagrejs/dagre` (MIT) layout from `GET /sessions/:id/concept-map`.
 - Job progress: `entities/audio-job` `JobProgress` (percent bar, place in the upload queue, GPU
   queue, plain step hint) from `SessionJob.progress/queueAhead/remoteStatus`; SSE progress-only

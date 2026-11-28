@@ -13,5 +13,6 @@ describe('visual kinds', () => {
     expect(isMermaidKind('POWER_TREE')).toBe(true);
     expect(isMermaidKind('CLASS_TIMELINE')).toBe(false);
     expect(isMermaidKind('KEY_COMPONENTS')).toBe(false);
+    expect(isMermaidKind('SIMULATION')).toBe(false);
   });
 });

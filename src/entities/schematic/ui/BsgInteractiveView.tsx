@@ -1,16 +1,13 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { formatClock, requestSeek } from '@/shared/lib';
-import { conceptMapQuery, type GraphContent, type Schematic } from '../api/schematic.queries';
+import type { GraphContent, Schematic } from '../api/schematic.queries';
 import { layoutGraph } from '../model/graph-layout';
 import { linkState, matchSignalNode, sequenceFrames, type PieceState } from '../model/power-sequence';
 import { useStepper } from '../model/use-stepper';
 import { InteractiveGraph } from './InteractiveGraph';
+import { PieceInspector, type PieceInfo } from './PieceInspector';
 import { StepControls } from './StepControls';
 
 type Node = GraphContent['nodes'][number];
@@ -95,7 +92,7 @@ export function BsgInteractiveView({ visual, graph, topic }: { visual: Pick<Sche
         </ol>
       )}
       {node ? (
-        <PieceInspector node={node} graph={graph} sessionId={visual.sessionId} state={stateOf(node.id)} onSelect={setSelected} />
+        <PieceInspector piece={bsgPiece(node, graph, stateOf(node.id), t)} sessionId={visual.sessionId} onSelect={setSelected} />
       ) : (
         <p className="text-xs text-muted">{t('interactive.hint')}</p>
       )}
@@ -103,99 +100,32 @@ export function BsgInteractiveView({ visual, graph, topic }: { visual: Pick<Sche
   );
 }
 
-function PieceInspector({
-  node,
-  graph,
-  sessionId,
-  state,
-  onSelect,
-}: {
-  node: Node;
-  graph: GraphContent;
-  sessionId: string;
-  state: string | null;
-  onSelect: (id: string) => void;
-}) {
-  const t = useTranslations('diagrams');
+type T = ReturnType<typeof useTranslations<'diagrams'>>;
+
+/** What the inspector shows for a BSG node. */
+function bsgPiece(node: Node, graph: GraphContent, state: string | null, t: T): PieceInfo {
   const label = new Map(graph.nodes.map((n) => [n.id, n.label]));
-  const outgoing = graph.edges.filter((e) => e.from === node.id);
-  const incoming = graph.edges.filter((e) => e.to === node.id);
+  // Outgoing links read "alimenta a X", incoming ones "alimentado por X".
+  const link = (dir: 'edgeType' | 'edgeTypeIn', id: string, type: GraphContent['edges'][number]['type'], note: string | null) => ({
+    id,
+    label: label.get(id) ?? id,
+    relation: t(`interactive.${dir}.${type}`),
+    note,
+  });
   const steps = graph.sequence.filter((s) => matchSignalNode(s.signal, graph.nodes) === node.id);
-  // The concept behind the piece (from the class's knowledge graph): definition and first mention.
-  const concepts = useQuery({ ...conceptMapQuery(sessionId), enabled: node.conceptName !== null });
-  const concept = node.conceptName ? concepts.data?.nodes.find((c) => c.name.toLowerCase() === node.conceptName!.toLowerCase()) : undefined;
-
-  return (
-    <section aria-label={t('interactive.inspector', { piece: node.label })} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 animate-enter">
-      <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <h4 className="font-semibold">{node.label}</h4>
-        <span className="text-xs text-muted">{t(`interactive.nodeType.${node.type}`)}</span>
-        {node.voltage && <span className="font-mono text-xs text-accent-strong">{node.voltage}</span>}
-        {state && <span className="ml-auto rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted">{state}</span>}
-      </header>
-      {concept && <p className="text-sm">{concept.definition}</p>}
-      {(outgoing.length > 0 || incoming.length > 0) && (
-        <dl className="grid gap-2 text-sm">
-          {outgoing.length > 0 && <Links title={t('interactive.outgoing')} icon="out" edges={outgoing.map((e) => ({ id: e.to, type: e.type, note: e.label }))} label={label} onSelect={onSelect} />}
-          {incoming.length > 0 && <Links title={t('interactive.incoming')} icon="in" edges={incoming.map((e) => ({ id: e.from, type: e.type, note: e.label }))} label={label} onSelect={onSelect} />}
-        </dl>
-      )}
-      {steps.length > 0 && (
-        <p className="text-xs text-muted">{steps.map((s) => t('interactive.sequenceStep', { order: s.order, event: t(`sim.event.${s.event}`) })).join(' · ')}</p>
-      )}
-      {concept && (
-        <div className="flex flex-wrap gap-2">
-          {concept.firstMs !== null && (
-            <button
-              type="button"
-              onClick={() => requestSeek(concept.firstMs!)}
-              className="step inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent-strong hover:bg-accent hover:text-accent-ink"
-            >
-              <Play className="size-3.5" aria-hidden />
-              {t('jumpTo', { time: formatClock(concept.firstMs) })}
-            </button>
-          )}
-          <Link href={`/concepts/${concept.id}`} className="draw self-center text-xs text-muted hover:text-ink">
-            {t('interactive.openConcept')}
-          </Link>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function Links({
-  title,
-  icon,
-  edges,
-  label,
-  onSelect,
-}: {
-  title: string;
-  icon: 'in' | 'out';
-  edges: { id: string; type: GraphContent['edges'][number]['type']; note: string | null }[];
-  label: Map<string, string>;
-  onSelect: (id: string) => void;
-}) {
-  const t = useTranslations('diagrams.interactive');
-  const Icon = icon === 'out' ? ArrowRight : ArrowLeft;
-  return (
-    <div>
-      <dt className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted">{title}</dt>
-      <dd>
-        <ul className="flex flex-col gap-1">
-          {edges.map((e, i) => (
-            <li key={`${e.id}-${i}`}>
-              <button type="button" onClick={() => onSelect(e.id)} className="group inline-flex items-center gap-1.5 text-left hover:text-accent-strong">
-                <Icon className="size-3.5 shrink-0 text-muted group-hover:text-accent" aria-hidden />
-                <span className="text-muted">{t(`edgeType.${e.type}`)}</span>
-                <span className="font-medium">{label.get(e.id) ?? e.id}</span>
-                {e.note && <span className="text-xs text-muted">({e.note})</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </dd>
-    </div>
-  );
+  return {
+    label: node.label,
+    typeLabel: t(`interactive.nodeType.${node.type}`),
+    value: node.voltage,
+    state,
+    symbol: null,
+    role: null,
+    notes: null,
+    reading: null,
+    extra: steps.length > 0 ? steps.map((s) => t('interactive.sequenceStep', { order: s.order, event: t(`sim.event.${s.event}`) })).join(' · ') : null,
+    outgoing: graph.edges.filter((e) => e.from === node.id).map((e) => link('edgeType', e.to, e.type, e.label)),
+    incoming: graph.edges.filter((e) => e.to === node.id).map((e) => link('edgeTypeIn', e.from, e.type, e.label)),
+    quote: null,
+    conceptName: node.conceptName,
+  };
 }

@@ -6,6 +6,7 @@ export type SchematicKind = Schematic['kind'];
 export type GraphContent = NonNullable<Schematic['graph']>;
 export type TimelineContent = NonNullable<Schematic['timeline']>;
 export type ComponentsContent = NonNullable<Schematic['components']>;
+export type SimulationContent = NonNullable<Schematic['simulation']>;
 export type SuggestionRun = components['schemas']['VisualSuggestionRun_Output'];
 export type SuggestedVisual = NonNullable<SuggestionRun['items']>[number];
 export type ConceptMap = components['schemas']['ConceptMap_Output'];

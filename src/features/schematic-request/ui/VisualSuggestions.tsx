@@ -45,7 +45,7 @@ export function VisualSuggestions({ sessionId, existing }: { sessionId: string; 
           <Skeleton className="h-14 w-full rounded-lg" />
         </div>
       )}
-      {data?.status === 'FAILED' && <Notice tone="danger">{data.statusReason ?? t('suggestionsFailed')}</Notice>}
+      {data?.status === 'FAILED' && <Notice tone="danger">{data.statusCode ? t(`statusCode.${data.statusCode}`) : (data.statusReason ?? t('suggestionsFailed'))}</Notice>}
       {data?.status === 'READY' && (
         <ul className="flex flex-col gap-2">
           {(data.items ?? []).map((s) => {
