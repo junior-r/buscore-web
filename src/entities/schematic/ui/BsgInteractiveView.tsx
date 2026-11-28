@@ -125,7 +125,8 @@ function bsgPiece(node: Node, graph: GraphContent, state: string | null, t: T): 
     extra: steps.length > 0 ? steps.map((s) => t('interactive.sequenceStep', { order: s.order, event: t(`sim.event.${s.event}`) })).join(' · ') : null,
     outgoing: graph.edges.filter((e) => e.from === node.id).map((e) => link('edgeType', e.to, e.type, e.label)),
     incoming: graph.edges.filter((e) => e.to === node.id).map((e) => link('edgeTypeIn', e.from, e.type, e.label)),
-    quote: null,
+    // Newer graphs quote the class for each node (grounded on the server) with its time.
+    quote: node.evidence ? { text: node.evidence.quote, startMs: node.startMs } : null,
     conceptName: node.conceptName,
   };
 }
