@@ -5309,7 +5309,8 @@
               "MIND_MAP",
               "DIAGNOSTIC_FLOW",
               "CLASS_TIMELINE",
-              "KEY_COMPONENTS"
+              "KEY_COMPONENTS",
+              "SIMULATION"
             ]
           },
           "focus": {
@@ -5350,7 +5351,8 @@
               "MIND_MAP",
               "DIAGNOSTIC_FLOW",
               "CLASS_TIMELINE",
-              "KEY_COMPONENTS"
+              "KEY_COMPONENTS",
+              "SIMULATION"
             ]
           },
           "status": {
@@ -5368,6 +5370,24 @@
               "string",
               "null"
             ]
+          },
+          "statusCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AI_QUOTA_WAIT",
+                  "TRANSCRIPT_NOT_READY",
+                  "AI_NO_PROVIDER",
+                  "AI_INVALID_OUTPUT",
+                  "NOT_GROUNDED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it waits or failed (pick the message by code; statusReason is a log line). Null when READY/PENDING or for older rows"
           },
           "title": {
             "type": [
@@ -6115,6 +6135,397 @@
             ],
             "description": "KEY_COMPONENTS only: grounded components with the class time of their evidence"
           },
+          "simulation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "schema": {
+                    "type": "string",
+                    "const": "sim.v1"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "topic": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "description": "The topic of the class this simulation explains"
+                  },
+                  "pieces": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                          "description": "lower_snake_case, unique"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "description": "As said in class, e.g. \"KBC\", \"B+\", \"R1 10 kΩ\""
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "RAIL",
+                            "IC",
+                            "STAGE",
+                            "COMPONENT",
+                            "SIGNAL",
+                            "CONNECTOR",
+                            "BLOCK"
+                          ]
+                        },
+                        "symbol": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "MOSFET_N",
+                                "MOSFET_P",
+                                "BJT_NPN",
+                                "BJT_PNP",
+                                "DIODE",
+                                "ZENER",
+                                "SCHOTTKY",
+                                "LED",
+                                "RESISTOR",
+                                "CAPACITOR",
+                                "CAPACITOR_POLARIZED",
+                                "INDUCTOR",
+                                "TRANSFORMER",
+                                "FUSE",
+                                "CRYSTAL",
+                                "IC",
+                                "CONNECTOR",
+                                "OTHER"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Schematic symbol for discrete components, else null"
+                        },
+                        "role": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "What it does here"
+                        },
+                        "notes": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "What the class says about it (values, failures, how to measure)"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 40
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Nominal value when stated, e.g. \"3.3 V\", \"10 kΩ\""
+                        },
+                        "conceptName": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 160
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Name of a concept from the list, when the piece is one"
+                        },
+                        "evidence": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "segmentFrom": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "description": "Transcript line number (in brackets) this is based on"
+                                },
+                                "segmentTo": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "description": "Transcript line number (in brackets) this is based on"
+                                },
+                                "quote": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                }
+                              },
+                              "required": [
+                                "segmentFrom",
+                                "segmentTo",
+                                "quote"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Exact words from the transcript about this piece"
+                        },
+                        "startMs": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Class time of its grounded evidence (null: no grounded quote)"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "type",
+                        "symbol",
+                        "role",
+                        "notes",
+                        "value",
+                        "conceptName",
+                        "evidence",
+                        "startMs"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "links": {
+                    "maxItems": 40,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                          "description": "lower_snake_case, unique"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                          "description": "lower_snake_case, unique"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                          "description": "lower_snake_case, unique"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "POWERS",
+                            "SIGNAL",
+                            "ENABLES",
+                            "FEEDS",
+                            "PART_OF"
+                          ]
+                        },
+                        "label": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 60
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "from",
+                        "to",
+                        "type",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                          "description": "lower_snake_case, unique"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "narration": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300,
+                          "description": "One or two sentences: what happens in this step"
+                        },
+                        "phase": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 80
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Part of the class / phase, e.g. \"Standby\", \"Encendido\""
+                        },
+                        "active": {
+                          "maxItems": 24,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                            "description": "lower_snake_case, unique"
+                          },
+                          "description": "Pieces active (powered, asserted, conducting) in this step"
+                        },
+                        "flows": {
+                          "maxItems": 40,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "link": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                "description": "lower_snake_case, unique"
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "ON",
+                                  "OFF",
+                                  "PULSE"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "link",
+                              "state"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Links whose signal changes in this step"
+                        },
+                        "readings": {
+                          "maxItems": 12,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "piece": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                "description": "lower_snake_case, unique"
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                              }
+                            },
+                            "required": [
+                              "piece",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Values to show, e.g. \"3.3 V\""
+                        },
+                        "segmentFrom": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Transcript line number (in brackets) this is based on"
+                        },
+                        "segmentTo": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "Transcript line number (in brackets) this is based on"
+                        },
+                        "startMs": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "endMs": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "narration",
+                        "phase",
+                        "active",
+                        "flows",
+                        "readings",
+                        "segmentFrom",
+                        "segmentTo",
+                        "startMs",
+                        "endMs"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "schema",
+                  "title",
+                  "topic",
+                  "pieces",
+                  "links",
+                  "steps"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SIMULATION only: pieces, links and timed steps (sim.v1)"
+          },
           "mermaid": {
             "description": "Render client-side with securityLevel \"strict\" (circuit kinds, MIND_MAP, DIAGNOSTIC_FLOW)",
             "type": [
@@ -6205,6 +6616,7 @@
           "kind",
           "status",
           "statusReason",
+          "statusCode",
           "title",
           "focus",
           "graph",
@@ -6212,6 +6624,7 @@
           "diagnosticFlow",
           "timeline",
           "components",
+          "simulation",
           "mermaid",
           "dot",
           "wavedrom",
@@ -6250,6 +6663,24 @@
               "null"
             ]
           },
+          "statusCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AI_QUOTA_WAIT",
+                  "TRANSCRIPT_NOT_READY",
+                  "AI_NO_PROVIDER",
+                  "AI_INVALID_OUTPUT",
+                  "NOT_GROUNDED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it waits or failed (pick the message by code; statusReason is a log line). Null when READY/PENDING or for older rows"
+          },
           "items": {
             "anyOf": [
               {
@@ -6270,7 +6701,8 @@
                         "MIND_MAP",
                         "DIAGNOSTIC_FLOW",
                         "CLASS_TIMELINE",
-                        "KEY_COMPONENTS"
+                        "KEY_COMPONENTS",
+                        "SIMULATION"
                       ]
                     },
                     "title": {
@@ -6341,6 +6773,7 @@
           "sessionId",
           "status",
           "statusReason",
+          "statusCode",
           "items",
           "retryAt",
           "createdAt",
@@ -6488,7 +6921,8 @@
                     "MIND_MAP",
                     "DIAGNOSTIC_FLOW",
                     "CLASS_TIMELINE",
-                    "KEY_COMPONENTS"
+                    "KEY_COMPONENTS",
+                    "SIMULATION"
                   ]
                 },
                 "status": {
@@ -6506,6 +6940,24 @@
                     "string",
                     "null"
                   ]
+                },
+                "statusCode": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "AI_QUOTA_WAIT",
+                        "TRANSCRIPT_NOT_READY",
+                        "AI_NO_PROVIDER",
+                        "AI_INVALID_OUTPUT",
+                        "NOT_GROUNDED"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Why it waits or failed (pick the message by code; statusReason is a log line). Null when READY/PENDING or for older rows"
                 },
                 "title": {
                   "type": [
@@ -7253,6 +7705,397 @@
                   ],
                   "description": "KEY_COMPONENTS only: grounded components with the class time of their evidence"
                 },
+                "simulation": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "string",
+                          "const": "sim.v1"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "topic": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "description": "The topic of the class this simulation explains"
+                        },
+                        "pieces": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                "description": "lower_snake_case, unique"
+                              },
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60,
+                                "description": "As said in class, e.g. \"KBC\", \"B+\", \"R1 10 kΩ\""
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "RAIL",
+                                  "IC",
+                                  "STAGE",
+                                  "COMPONENT",
+                                  "SIGNAL",
+                                  "CONNECTOR",
+                                  "BLOCK"
+                                ]
+                              },
+                              "symbol": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "MOSFET_N",
+                                      "MOSFET_P",
+                                      "BJT_NPN",
+                                      "BJT_PNP",
+                                      "DIODE",
+                                      "ZENER",
+                                      "SCHOTTKY",
+                                      "LED",
+                                      "RESISTOR",
+                                      "CAPACITOR",
+                                      "CAPACITOR_POLARIZED",
+                                      "INDUCTOR",
+                                      "TRANSFORMER",
+                                      "FUSE",
+                                      "CRYSTAL",
+                                      "IC",
+                                      "CONNECTOR",
+                                      "OTHER"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Schematic symbol for discrete components, else null"
+                              },
+                              "role": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "What it does here"
+                              },
+                              "notes": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "What the class says about it (values, failures, how to measure)"
+                              },
+                              "value": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 40
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Nominal value when stated, e.g. \"3.3 V\", \"10 kΩ\""
+                              },
+                              "conceptName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 160
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Name of a concept from the list, when the piece is one"
+                              },
+                              "evidence": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "segmentFrom": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991,
+                                        "description": "Transcript line number (in brackets) this is based on"
+                                      },
+                                      "segmentTo": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991,
+                                        "description": "Transcript line number (in brackets) this is based on"
+                                      },
+                                      "quote": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      }
+                                    },
+                                    "required": [
+                                      "segmentFrom",
+                                      "segmentTo",
+                                      "quote"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Exact words from the transcript about this piece"
+                              },
+                              "startMs": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Class time of its grounded evidence (null: no grounded quote)"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label",
+                              "type",
+                              "symbol",
+                              "role",
+                              "notes",
+                              "value",
+                              "conceptName",
+                              "evidence",
+                              "startMs"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "links": {
+                          "maxItems": 40,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                "description": "lower_snake_case, unique"
+                              },
+                              "from": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                "description": "lower_snake_case, unique"
+                              },
+                              "to": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                "description": "lower_snake_case, unique"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "POWERS",
+                                  "SIGNAL",
+                                  "ENABLES",
+                                  "FEEDS",
+                                  "PART_OF"
+                                ]
+                              },
+                              "label": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 60
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "from",
+                              "to",
+                              "type",
+                              "label"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "steps": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                "description": "lower_snake_case, unique"
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "narration": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300,
+                                "description": "One or two sentences: what happens in this step"
+                              },
+                              "phase": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 80
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Part of the class / phase, e.g. \"Standby\", \"Encendido\""
+                              },
+                              "active": {
+                                "maxItems": 24,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                  "description": "lower_snake_case, unique"
+                                },
+                                "description": "Pieces active (powered, asserted, conducting) in this step"
+                              },
+                              "flows": {
+                                "maxItems": 40,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "link": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                      "description": "lower_snake_case, unique"
+                                    },
+                                    "state": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ON",
+                                        "OFF",
+                                        "PULSE"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "link",
+                                    "state"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "Links whose signal changes in this step"
+                              },
+                              "readings": {
+                                "maxItems": 12,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "piece": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                                      "description": "lower_snake_case, unique"
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 60
+                                    }
+                                  },
+                                  "required": [
+                                    "piece",
+                                    "text"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "Values to show, e.g. \"3.3 V\""
+                              },
+                              "segmentFrom": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "description": "Transcript line number (in brackets) this is based on"
+                              },
+                              "segmentTo": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "description": "Transcript line number (in brackets) this is based on"
+                              },
+                              "startMs": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "endMs": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "narration",
+                              "phase",
+                              "active",
+                              "flows",
+                              "readings",
+                              "segmentFrom",
+                              "segmentTo",
+                              "startMs",
+                              "endMs"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "title",
+                        "topic",
+                        "pieces",
+                        "links",
+                        "steps"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "SIMULATION only: pieces, links and timed steps (sim.v1)"
+                },
                 "mermaid": {
                   "description": "Render client-side with securityLevel \"strict\" (circuit kinds, MIND_MAP, DIAGNOSTIC_FLOW)",
                   "type": [
@@ -7343,6 +8186,7 @@
                 "kind",
                 "status",
                 "statusReason",
+                "statusCode",
                 "title",
                 "focus",
                 "graph",
@@ -7350,6 +8194,7 @@
                 "diagnosticFlow",
                 "timeline",
                 "components",
+                "simulation",
                 "mermaid",
                 "dot",
                 "wavedrom",

@@ -1422,7 +1422,7 @@ export interface components {
              * @default POWER_TREE
              * @enum {string}
              */
-            kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS";
+            kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS" | "SIMULATION";
             focus?: string | null;
         };
         Schematic_Output: {
@@ -1431,13 +1431,15 @@ export interface components {
             /** Format: uuid */
             sessionId: string;
             /** @enum {string} */
-            kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS";
+            kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS" | "SIMULATION";
             /**
              * @description WAITING_QUOTA resumes automatically at retryAt
              * @enum {string}
              */
             status: "PENDING" | "WAITING_QUOTA" | "READY" | "FAILED";
             statusReason: string | null;
+            /** @description Why it waits or failed (pick the message by code; statusReason is a log line). Null when READY/PENDING or for older rows */
+            statusCode: ("AI_QUOTA_WAIT" | "TRANSCRIPT_NOT_READY" | "AI_NO_PROVIDER" | "AI_INVALID_OUTPUT" | "NOT_GROUNDED") | null;
             title: string | null;
             /** @description Part of the class it covers (from a suggestion), null = all */
             focus: string | null;
@@ -1576,6 +1578,83 @@ export interface components {
                     startMs: number;
                 }[];
             } | null;
+            /** @description SIMULATION only: pieces, links and timed steps (sim.v1) */
+            simulation: {
+                /** @constant */
+                schema: "sim.v1";
+                title: string;
+                /** @description The topic of the class this simulation explains */
+                topic: string;
+                pieces: {
+                    /** @description lower_snake_case, unique */
+                    id: string;
+                    /** @description As said in class, e.g. "KBC", "B+", "R1 10 kΩ" */
+                    label: string;
+                    /** @enum {string} */
+                    type: "RAIL" | "IC" | "STAGE" | "COMPONENT" | "SIGNAL" | "CONNECTOR" | "BLOCK";
+                    /** @description Schematic symbol for discrete components, else null */
+                    symbol: ("MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER") | null;
+                    /** @description What it does here */
+                    role: string;
+                    /** @description What the class says about it (values, failures, how to measure) */
+                    notes: string | null;
+                    /** @description Nominal value when stated, e.g. "3.3 V", "10 kΩ" */
+                    value: string | null;
+                    /** @description Name of a concept from the list, when the piece is one */
+                    conceptName: string | null;
+                    /** @description Exact words from the transcript about this piece */
+                    evidence: {
+                        /** @description Transcript line number (in brackets) this is based on */
+                        segmentFrom: number;
+                        /** @description Transcript line number (in brackets) this is based on */
+                        segmentTo: number;
+                        quote: string;
+                    } | null;
+                    /** @description Class time of its grounded evidence (null: no grounded quote) */
+                    startMs: number | null;
+                }[];
+                links: {
+                    /** @description lower_snake_case, unique */
+                    id: string;
+                    /** @description lower_snake_case, unique */
+                    from: string;
+                    /** @description lower_snake_case, unique */
+                    to: string;
+                    /** @enum {string} */
+                    type: "POWERS" | "SIGNAL" | "ENABLES" | "FEEDS" | "PART_OF";
+                    label: string | null;
+                }[];
+                steps: {
+                    /** @description lower_snake_case, unique */
+                    id: string;
+                    title: string;
+                    /** @description One or two sentences: what happens in this step */
+                    narration: string;
+                    /** @description Part of the class / phase, e.g. "Standby", "Encendido" */
+                    phase: string | null;
+                    /** @description Pieces active (powered, asserted, conducting) in this step */
+                    active: string[];
+                    /** @description Links whose signal changes in this step */
+                    flows: {
+                        /** @description lower_snake_case, unique */
+                        link: string;
+                        /** @enum {string} */
+                        state: "ON" | "OFF" | "PULSE";
+                    }[];
+                    /** @description Values to show, e.g. "3.3 V" */
+                    readings: {
+                        /** @description lower_snake_case, unique */
+                        piece: string;
+                        text: string;
+                    }[];
+                    /** @description Transcript line number (in brackets) this is based on */
+                    segmentFrom: number;
+                    /** @description Transcript line number (in brackets) this is based on */
+                    segmentTo: number;
+                    startMs: number;
+                    endMs: number;
+                }[];
+            } | null;
             /** @description Render client-side with securityLevel "strict" (circuit kinds, MIND_MAP, DIAGNOSTIC_FLOW) */
             mermaid: string | null;
             dot: string | null;
@@ -1605,10 +1684,12 @@ export interface components {
              */
             status: "PENDING" | "WAITING_QUOTA" | "READY" | "FAILED";
             statusReason: string | null;
+            /** @description Why it waits or failed (pick the message by code; statusReason is a log line). Null when READY/PENDING or for older rows */
+            statusCode: ("AI_QUOTA_WAIT" | "TRANSCRIPT_NOT_READY" | "AI_NO_PROVIDER" | "AI_INVALID_OUTPUT" | "NOT_GROUNDED") | null;
             /** @description READY only: 2–5 visuals that fit the class, best first */
             items: {
                 /** @enum {string} */
-                kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS";
+                kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS" | "SIMULATION";
                 /** @description What the visual would show, e.g. "Árbol de alimentación del VRM" */
                 title: string;
                 /** @description Why this visual helps to study this class */
@@ -1654,13 +1735,15 @@ export interface components {
                 /** Format: uuid */
                 sessionId: string;
                 /** @enum {string} */
-                kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS";
+                kind: "BLOCK" | "POWER_TREE" | "POWER_SEQUENCE" | "SIGNAL_FLOW" | "STAGE_TOPOLOGY" | "MIND_MAP" | "DIAGNOSTIC_FLOW" | "CLASS_TIMELINE" | "KEY_COMPONENTS" | "SIMULATION";
                 /**
                  * @description WAITING_QUOTA resumes automatically at retryAt
                  * @enum {string}
                  */
                 status: "PENDING" | "WAITING_QUOTA" | "READY" | "FAILED";
                 statusReason: string | null;
+                /** @description Why it waits or failed (pick the message by code; statusReason is a log line). Null when READY/PENDING or for older rows */
+                statusCode: ("AI_QUOTA_WAIT" | "TRANSCRIPT_NOT_READY" | "AI_NO_PROVIDER" | "AI_INVALID_OUTPUT" | "NOT_GROUNDED") | null;
                 title: string | null;
                 /** @description Part of the class it covers (from a suggestion), null = all */
                 focus: string | null;
@@ -1797,6 +1880,83 @@ export interface components {
                         };
                         /** @description Class time of the evidence */
                         startMs: number;
+                    }[];
+                } | null;
+                /** @description SIMULATION only: pieces, links and timed steps (sim.v1) */
+                simulation: {
+                    /** @constant */
+                    schema: "sim.v1";
+                    title: string;
+                    /** @description The topic of the class this simulation explains */
+                    topic: string;
+                    pieces: {
+                        /** @description lower_snake_case, unique */
+                        id: string;
+                        /** @description As said in class, e.g. "KBC", "B+", "R1 10 kΩ" */
+                        label: string;
+                        /** @enum {string} */
+                        type: "RAIL" | "IC" | "STAGE" | "COMPONENT" | "SIGNAL" | "CONNECTOR" | "BLOCK";
+                        /** @description Schematic symbol for discrete components, else null */
+                        symbol: ("MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER") | null;
+                        /** @description What it does here */
+                        role: string;
+                        /** @description What the class says about it (values, failures, how to measure) */
+                        notes: string | null;
+                        /** @description Nominal value when stated, e.g. "3.3 V", "10 kΩ" */
+                        value: string | null;
+                        /** @description Name of a concept from the list, when the piece is one */
+                        conceptName: string | null;
+                        /** @description Exact words from the transcript about this piece */
+                        evidence: {
+                            /** @description Transcript line number (in brackets) this is based on */
+                            segmentFrom: number;
+                            /** @description Transcript line number (in brackets) this is based on */
+                            segmentTo: number;
+                            quote: string;
+                        } | null;
+                        /** @description Class time of its grounded evidence (null: no grounded quote) */
+                        startMs: number | null;
+                    }[];
+                    links: {
+                        /** @description lower_snake_case, unique */
+                        id: string;
+                        /** @description lower_snake_case, unique */
+                        from: string;
+                        /** @description lower_snake_case, unique */
+                        to: string;
+                        /** @enum {string} */
+                        type: "POWERS" | "SIGNAL" | "ENABLES" | "FEEDS" | "PART_OF";
+                        label: string | null;
+                    }[];
+                    steps: {
+                        /** @description lower_snake_case, unique */
+                        id: string;
+                        title: string;
+                        /** @description One or two sentences: what happens in this step */
+                        narration: string;
+                        /** @description Part of the class / phase, e.g. "Standby", "Encendido" */
+                        phase: string | null;
+                        /** @description Pieces active (powered, asserted, conducting) in this step */
+                        active: string[];
+                        /** @description Links whose signal changes in this step */
+                        flows: {
+                            /** @description lower_snake_case, unique */
+                            link: string;
+                            /** @enum {string} */
+                            state: "ON" | "OFF" | "PULSE";
+                        }[];
+                        /** @description Values to show, e.g. "3.3 V" */
+                        readings: {
+                            /** @description lower_snake_case, unique */
+                            piece: string;
+                            text: string;
+                        }[];
+                        /** @description Transcript line number (in brackets) this is based on */
+                        segmentFrom: number;
+                        /** @description Transcript line number (in brackets) this is based on */
+                        segmentTo: number;
+                        startMs: number;
+                        endMs: number;
                     }[];
                 } | null;
                 /** @description Render client-side with securityLevel "strict" (circuit kinds, MIND_MAP, DIAGNOSTIC_FLOW) */

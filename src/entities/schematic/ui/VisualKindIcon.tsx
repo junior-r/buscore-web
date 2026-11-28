@@ -1,9 +1,10 @@
-import { Brain, CircuitBoard, Clock3, GitBranch, Layers, ListOrdered, Network, Route, Waypoints, type LucideIcon } from 'lucide-react';
+import { Activity, Brain, CircuitBoard, Clock3, GitBranch, Layers, ListOrdered, Network, Route, Waypoints, type LucideIcon } from 'lucide-react';
 import type { VisualKind } from '../model/kinds';
 
 const ICONS: Record<VisualKind, LucideIcon> = {
   MIND_MAP: Brain,
   KEY_COMPONENTS: CircuitBoard,
+  SIMULATION: Activity,
   DIAGNOSTIC_FLOW: GitBranch,
   CLASS_TIMELINE: ListOrdered,
   POWER_TREE: Network,

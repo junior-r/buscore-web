@@ -13,6 +13,7 @@ import {
   MermaidDiagram,
   sectionAt,
   sessionSchematicsQuery,
+  SimulationView,
   TimingDiagram,
   VisualKindIcon,
   type Schematic,
@@ -101,7 +102,9 @@ function VisualCard({ visual: s, timeline }: { visual: Schematic; timeline: Time
           </button>
         )}
       </header>
-      {s.status === 'FAILED' && s.statusReason && <p className="text-xs text-danger">{s.statusReason}</p>}
+      {s.status === 'FAILED' && (s.statusCode || s.statusReason) && (
+        <p className="text-xs text-danger">{s.statusCode ? t(`statusCode.${s.statusCode}`) : s.statusReason}</p>
+      )}
       {interactive && <ViewSwitch view={showing} onChange={setView} />}
       {s.status === 'READY' &&
         (showing === 'interactive' && s.graph ? (
@@ -141,6 +144,7 @@ function InteractiveBody({ visual, graph, timeline }: { visual: Schematic; graph
 }
 
 function VisualBody({ visual: s, title, onExpand }: { visual: Schematic; title: string; onExpand: () => void }) {
+  if (s.simulation) return <SimulationView visual={s} sim={s.simulation} />;
   if (s.timeline) return <ClassTimelineView content={s.timeline} />;
   if (s.components) return <KeyComponentsView content={s.components} />;
   return (

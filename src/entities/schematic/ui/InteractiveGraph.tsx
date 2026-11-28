@@ -2,7 +2,7 @@
 
 import { useId, type KeyboardEvent } from 'react';
 import { m, usePrefersReducedMotion } from '@/shared/ui';
-import type { GraphLayout } from '../model/graph-layout';
+import type { GraphLayout, PlacedEdge } from '../model/graph-layout';
 import type { LinkState, PieceState } from '../model/power-sequence';
 
 const LINK_CLASS: Record<LinkState, string> = {
@@ -29,7 +29,7 @@ export interface InteractiveGraphProps {
   /** Simulation state; without it every piece and link is drawn neutral. */
   readonly states?: ReadonlyMap<string, PieceState>;
   readonly current?: string | null;
-  readonly links?: (edge: { from: string; to: string }) => LinkState;
+  readonly links?: (edge: PlacedEdge) => LinkState;
   /** Simulation speed (signal flow runs faster at 2×). */
   readonly speed?: number;
 }
