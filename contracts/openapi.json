@@ -5427,8 +5427,6 @@
                     "maxLength": 200
                   },
                   "nodes": {
-                    "minItems": 1,
-                    "maxItems": 40,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -5484,6 +5482,53 @@
                             }
                           ],
                           "description": "Name of a concept from the list, when the node is one"
+                        },
+                        "evidence": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "segmentFrom": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "segmentTo": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "quote": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                }
+                              },
+                              "required": [
+                                "segmentFrom",
+                                "segmentTo",
+                                "quote"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Exact words from the transcript about this node and their line numbers, or null"
+                        },
+                        "startMs": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Class time of its grounded evidence (null: none)"
                         }
                       },
                       "required": [
@@ -5492,7 +5537,9 @@
                         "type",
                         "level",
                         "voltage",
-                        "conceptName"
+                        "conceptName",
+                        "evidence",
+                        "startMs"
                       ],
                       "additionalProperties": false
                     }
@@ -5625,14 +5672,13 @@
                   "sequence",
                   "sources"
                 ],
-                "additionalProperties": false,
-                "title": "bsg.v1"
+                "additionalProperties": false
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Circuit kinds: BusCore Schematic Graph v1 (source of truth)"
+            "description": "Circuit kinds: BusCore Schematic Graph v1 (source of truth); nodes carry the class time of their grounded evidence"
           },
           "mindMap": {
             "anyOf": [
@@ -6997,8 +7043,6 @@
                           "maxLength": 200
                         },
                         "nodes": {
-                          "minItems": 1,
-                          "maxItems": 40,
                           "type": "array",
                           "items": {
                             "type": "object",
@@ -7054,6 +7098,53 @@
                                   }
                                 ],
                                 "description": "Name of a concept from the list, when the node is one"
+                              },
+                              "evidence": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "segmentFrom": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "segmentTo": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "quote": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      }
+                                    },
+                                    "required": [
+                                      "segmentFrom",
+                                      "segmentTo",
+                                      "quote"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Exact words from the transcript about this node and their line numbers, or null"
+                              },
+                              "startMs": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "Class time of its grounded evidence (null: none)"
                               }
                             },
                             "required": [
@@ -7062,7 +7153,9 @@
                               "type",
                               "level",
                               "voltage",
-                              "conceptName"
+                              "conceptName",
+                              "evidence",
+                              "startMs"
                             ],
                             "additionalProperties": false
                           }
@@ -7195,14 +7288,13 @@
                         "sequence",
                         "sources"
                       ],
-                      "additionalProperties": false,
-                      "title": "bsg.v1"
+                      "additionalProperties": false
                     },
                     {
                       "type": "null"
                     }
                   ],
-                  "description": "Circuit kinds: BusCore Schematic Graph v1 (source of truth)"
+                  "description": "Circuit kinds: BusCore Schematic Graph v1 (source of truth); nodes carry the class time of their grounded evidence"
                 },
                 "mindMap": {
                   "anyOf": [

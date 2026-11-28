@@ -1443,7 +1443,7 @@ export interface components {
             title: string | null;
             /** @description Part of the class it covers (from a suggestion), null = all */
             focus: string | null;
-            /** @description Circuit kinds: BusCore Schematic Graph v1 (source of truth) */
+            /** @description Circuit kinds: BusCore Schematic Graph v1 (source of truth); nodes carry the class time of their grounded evidence */
             graph: {
                 /** @constant */
                 schema: "bsg.v1";
@@ -1462,6 +1462,14 @@ export interface components {
                     voltage: string | null;
                     /** @description Name of a concept from the list, when the node is one */
                     conceptName: string | null;
+                    /** @description Exact words from the transcript about this node and their line numbers, or null */
+                    evidence: {
+                        segmentFrom: number;
+                        segmentTo: number;
+                        quote: string;
+                    } | null;
+                    /** @description Class time of its grounded evidence (null: none) */
+                    startMs: number | null;
                 }[];
                 edges: {
                     from: string;
@@ -1747,7 +1755,7 @@ export interface components {
                 title: string | null;
                 /** @description Part of the class it covers (from a suggestion), null = all */
                 focus: string | null;
-                /** @description Circuit kinds: BusCore Schematic Graph v1 (source of truth) */
+                /** @description Circuit kinds: BusCore Schematic Graph v1 (source of truth); nodes carry the class time of their grounded evidence */
                 graph: {
                     /** @constant */
                     schema: "bsg.v1";
@@ -1766,6 +1774,14 @@ export interface components {
                         voltage: string | null;
                         /** @description Name of a concept from the list, when the node is one */
                         conceptName: string | null;
+                        /** @description Exact words from the transcript about this node and their line numbers, or null */
+                        evidence: {
+                            segmentFrom: number;
+                            segmentTo: number;
+                            quote: string;
+                        } | null;
+                        /** @description Class time of its grounded evidence (null: none) */
+                        startMs: number | null;
                     }[];
                     edges: {
                         from: string;

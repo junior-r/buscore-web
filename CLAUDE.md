@@ -114,7 +114,8 @@ same layer.
   **Diagrama | Interactivo** switch (Mermaid stays the default): `BsgInteractiveView` draws the
   graph as inspectable pieces (`model/graph-layout.ts`, dagre, deterministic; `InteractiveGraph`
   SVG, every box a keyboard button) with a side panel (type, voltage, links, concept definition,
-  jump to its first mention). `POWER_SEQUENCE` plays step by step from `graph.sequence`
+  jump to its first mention; graphs generated with node `evidence` show the quote and seek to
+  the node's `startMs`). `POWER_SEQUENCE` plays step by step from `graph.sequence`
   (`model/power-sequence.ts`: active-low aware levels; `model/stepper.ts` + `StepControls`:
   play/pause, ←/→, Space, 0.5–2×, `aria-live` step). Looping effects check `shared/ui`
   `usePrefersReducedMotion()` (live `matchMedia`) and render static. The player publishes its time
