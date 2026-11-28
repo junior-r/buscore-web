@@ -33,7 +33,7 @@ This is a **self-contained repository** (`buscore-web`). When checked out inside
 | API client | `openapi-typescript` + `openapi-fetch` (generated from backend contract, pinned in `contracts.lock`) |
 | UI | Tailwind CSS 4 + own kit in `shared/ui` (Button, Card, Badge, Field, Notice, Skeleton…); icons `lucide-react` (ISC); fonts Host Grotesk + JetBrains Mono via `@fontsource-variable` (OFL, self-hosted for the CSP) |
 | Forms / validation | React Hook Form + Zod |
-| Diagrams | `mermaid`, `@viz-js/viz` (Graphviz WASM), `wavedrom`, `@xyflow/react` (concept map) |
+| Diagrams | `mermaid` (Mermaid text), own SVG views (timing, interactive graph/simulation via `@dagrejs/dagre`), `@xyflow/react` (concept map). DOT is not drawn on web yet |
 | Audio | Native `<audio>` + `shared/ui` `Waveform` (canvas from the backend's `/peaks`, no extra dependency), MediaRecorder (push-to-talk) |
 | Uploads | `tus-js-client` 4 (MIT; resumable, 16 MB chunks, fingerprints in localStorage) |
 | i18n | `next-intl` 4 (MIT), es/en, no locale in URLs (see §4.2) |
@@ -110,7 +110,16 @@ same layer.
   symbols (`ComponentSymbol`); `ClassTimelineView` and component quotes jump the player through
   `shared/lib/seek.ts` (`requestSeek` → `useSeekRequests` in the player; slices never import the
   player). `features/schematic-request`: `VisualPicker` (every kind with what/example + optional
-  focus) and `VisualSuggestions` (AI suggestions, one tap to generate). `widgets/concept-map`:
+  focus) and `VisualSuggestions` (AI suggestions, one tap to generate). Circuit graphs (BSG) get a
+  **Diagrama | Interactivo** switch (Mermaid stays the default): `BsgInteractiveView` draws the
+  graph as inspectable pieces (`model/graph-layout.ts`, dagre, deterministic; `InteractiveGraph`
+  SVG, every box a keyboard button) with a side panel (type, voltage, links, concept definition,
+  jump to its first mention). `POWER_SEQUENCE` plays step by step from `graph.sequence`
+  (`model/power-sequence.ts`: active-low aware levels; `model/stepper.ts` + `StepControls`:
+  play/pause, ←/→, Space, 0.5–2×, `aria-live` step). Looping effects check `shared/ui`
+  `usePrefersReducedMotion()` (live `matchMedia`) and render static. The player publishes its time
+  (`shared/lib/playback.ts` `publishPlaybackTime` → `usePlaybackTime`); the interactive view shows
+  the current class-timeline section (`sectionAt`). `widgets/concept-map`:
   `@xyflow/react` 12 (MIT) + `@dagrejs/dagre` (MIT) layout from `GET /sessions/:id/concept-map`.
 - Job progress: `entities/audio-job` `JobProgress` (percent bar, place in the upload queue, GPU
   queue, plain step hint) from `SessionJob.progress/queueAhead/remoteStatus`; SSE progress-only

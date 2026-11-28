@@ -296,6 +296,61 @@
         "FAILS_AS": "fails as",
         "DIAGNOSED_BY": "diagnosed with"
       }
+    },
+    "view": {
+      "label": "View",
+      "diagram": "Diagram",
+      "interactive": "Interactive"
+    },
+    "interactive": {
+      "hint": "Tap a piece to see what it is, what it connects to and where the class explains it.",
+      "inspector": "Details of {piece}",
+      "outgoing": "To",
+      "incoming": "From",
+      "sequenceStep": "Sequence step {order}: {event}",
+      "openConcept": "Open the concept",
+      "nodeType": {
+        "RAIL": "Rail",
+        "IC": "Integrated circuit",
+        "STAGE": "Stage",
+        "COMPONENT": "Component",
+        "SIGNAL": "Signal",
+        "CONNECTOR": "Connector",
+        "BLOCK": "Block"
+      },
+      "edgeType": {
+        "POWERS": "powers",
+        "SIGNAL": "signals",
+        "ENABLES": "enables",
+        "FEEDS": "feeds",
+        "PART_OF": "is part of"
+      }
+    },
+    "sim": {
+      "controls": "Simulation controls",
+      "prev": "Previous step",
+      "next": "Next step",
+      "play": "Play",
+      "pause": "Pause",
+      "stepOf": "Step {step} of {total}",
+      "speed": "Speed",
+      "steps": "Sequence steps",
+      "nowInClass": "Now in class:",
+      "after": "after {signal}",
+      "state": {
+        "idle": "not reached yet",
+        "high": "high",
+        "low": "low",
+        "pulse": "pulse"
+      },
+      "event": {
+        "RISES": "rises",
+        "FALLS": "falls",
+        "ASSERTS": "asserts",
+        "DEASSERTS": "deasserts",
+        "PULSES_LOW": "pulses low",
+        "PULSES_HIGH": "pulses high"
+      }
     }
   },
   "concepts": {

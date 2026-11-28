@@ -3,6 +3,7 @@ import { api, toApiError, type components } from '@/shared/api';
 
 export type Schematic = components['schemas']['Schematic_Output'];
 export type SchematicKind = Schematic['kind'];
+export type GraphContent = NonNullable<Schematic['graph']>;
 export type TimelineContent = NonNullable<Schematic['timeline']>;
 export type ComponentsContent = NonNullable<Schematic['components']>;
 export type SuggestionRun = components['schemas']['VisualSuggestionRun_Output'];

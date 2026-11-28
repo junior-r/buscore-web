@@ -6,6 +6,7 @@ export {
   visualSuggestionsQuery,
   type ComponentsContent,
   type ConceptMap,
+  type GraphContent,
   type Schematic,
   type SchematicKind,
   type SuggestedVisual,
@@ -13,6 +14,8 @@ export {
   type TimelineContent,
 } from './api/schematic.queries';
 export { CIRCUIT_KINDS, isMermaidKind, STUDY_KINDS, VISUAL_KINDS, type VisualKind } from './model/kinds';
+export { sectionAt } from './model/topic';
+export { BsgInteractiveView } from './ui/BsgInteractiveView';
 export { ClassTimelineView } from './ui/ClassTimelineView';
 export { ComponentSymbol } from './ui/ComponentSymbol';
 export { DiagramViewer } from './ui/DiagramViewer';

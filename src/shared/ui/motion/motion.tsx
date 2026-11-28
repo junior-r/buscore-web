@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig, type Transition } from 'motion/react';
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 
 // Motion (MIT) via LazyMotion + `m` components: only the features in use are bundled. Every
 // animation respects the OS "reduce motion" setting (MotionConfig reducedMotion="user":
@@ -35,5 +35,24 @@ export const listItem = {
   animate: { opacity: 1, height: 'auto', scale: 1 },
   exit: { opacity: 0, height: 0, scale: 0.98 },
 } as const;
+
+const REDUCE = '(prefers-reduced-motion: reduce)';
+const subscribeReduce = (onChange: () => void) => {
+  const query = window.matchMedia(REDUCE);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
+
+/**
+ * True when the OS asks for reduced motion (follows live changes). MotionConfig only drops
+ * transform/layout animations; looping effects (signal flow, pulses) must check this and render a
+ * static state instead. Server render assumes reduced motion, so nothing loops before hydration.
+ */
+export const usePrefersReducedMotion = (): boolean =>
+  useSyncExternalStore(
+    subscribeReduce,
+    () => window.matchMedia(REDUCE).matches,
+    () => true,
+  );
 
 export { AnimatePresence, m };

@@ -296,6 +296,61 @@
         "FAILS_AS": "falla como",
         "DIAGNOSED_BY": "se diagnostica con"
       }
+    },
+    "view": {
+      "label": "Vista",
+      "diagram": "Diagrama",
+      "interactive": "Interactivo"
+    },
+    "interactive": {
+      "hint": "Toca una pieza para ver qué es, con qué se conecta y dónde se explica en la clase.",
+      "inspector": "Detalle de {piece}",
+      "outgoing": "Hacia",
+      "incoming": "Desde",
+      "sequenceStep": "Paso {order} de la secuencia: {event}",
+      "openConcept": "Abrir el concepto",
+      "nodeType": {
+        "RAIL": "Riel",
+        "IC": "Circuito integrado",
+        "STAGE": "Etapa",
+        "COMPONENT": "Componente",
+        "SIGNAL": "Señal",
+        "CONNECTOR": "Conector",
+        "BLOCK": "Bloque"
+      },
+      "edgeType": {
+        "POWERS": "alimenta a",
+        "SIGNAL": "envía señal a",
+        "ENABLES": "habilita a",
+        "FEEDS": "entrega a",
+        "PART_OF": "es parte de"
+      }
+    },
+    "sim": {
+      "controls": "Controles de la simulación",
+      "prev": "Paso anterior",
+      "next": "Paso siguiente",
+      "play": "Reproducir",
+      "pause": "Pausar",
+      "stepOf": "Paso {step} de {total}",
+      "speed": "Velocidad",
+      "steps": "Pasos de la secuencia",
+      "nowInClass": "Ahora en la clase:",
+      "after": "después de {signal}",
+      "state": {
+        "idle": "sin activar",
+        "high": "en alto",
+        "low": "en bajo",
+        "pulse": "pulso"
+      },
+      "event": {
+        "RISES": "sube",
+        "FALLS": "baja",
+        "ASSERTS": "se activa",
+        "DEASSERTS": "se desactiva",
+        "PULSES_LOW": "da un pulso bajo",
+        "PULSES_HIGH": "da un pulso alto"
+      }
     }
   },
   "concepts": {
