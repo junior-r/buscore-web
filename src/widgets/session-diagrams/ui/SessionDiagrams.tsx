@@ -3,20 +3,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { Expand, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  BsgInteractiveView,
   ClassTimelineView,
   DiagramViewer,
   isMermaidKind,
   KeyComponentsView,
   MermaidDiagram,
+  sectionAt,
   sessionSchematicsQuery,
   TimingDiagram,
   VisualKindIcon,
   type Schematic,
+  type TimelineContent,
 } from '@/entities/schematic';
 import { viewerQuery } from '@/entities/viewer';
 import { VisualPicker, VisualSuggestions } from '@/features/schematic-request';
+import { usePlaybackTime } from '@/shared/lib';
 import { Badge, Card, EmptyState } from '@/shared/ui';
 
 const STATUS_TONE = { PENDING: 'info', WAITING_QUOTA: 'warn', FAILED: 'danger', READY: 'success' } as const;
@@ -32,6 +36,8 @@ export function SessionDiagrams({ sessionId }: { sessionId: string }) {
   const schematics = useQuery(sessionSchematicsQuery(sessionId));
   const canRequest = viewer.data?.permissions.includes('system:read') ?? false;
   const items = schematics.data ?? [];
+  // A ready class timeline tells interactive visuals which topic the audio is on.
+  const timeline = useMemo(() => schematics.data?.find((s) => s.status === 'READY' && s.timeline)?.timeline ?? null, [schematics.data]);
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="diagrams-title">
@@ -49,18 +55,24 @@ export function SessionDiagrams({ sessionId }: { sessionId: string }) {
       )}
       <div className="flex flex-col gap-4">
         {items.map((s) => (
-          <VisualCard key={s.id} visual={s} />
+          <VisualCard key={s.id} visual={s} timeline={timeline} />
         ))}
       </div>
     </section>
   );
 }
 
-function VisualCard({ visual: s }: { visual: Schematic }) {
+type View = 'diagram' | 'interactive';
+
+function VisualCard({ visual: s, timeline }: { visual: Schematic; timeline: TimelineContent | null }) {
   const t = useTranslations('diagrams');
   const [expanded, setExpanded] = useState(false);
+  // The existing drawing stays the default; circuit graphs can switch to the interactive view.
+  const [view, setView] = useState<View>('diagram');
   const title = s.title ?? t(`kind.${s.kind}`);
-  const zoomable = s.status === 'READY' && !!s.mermaid && isMermaidKind(s.kind);
+  const interactive = s.status === 'READY' && s.graph !== null && s.graph.nodes.length > 0;
+  const showing: View = interactive ? view : 'diagram';
+  const zoomable = s.status === 'READY' && !!s.mermaid && isMermaidKind(s.kind) && showing === 'diagram';
 
   return (
     <Card as="article" className="flex flex-col gap-3 p-4">
@@ -90,10 +102,42 @@ function VisualCard({ visual: s }: { visual: Schematic }) {
         )}
       </header>
       {s.status === 'FAILED' && s.statusReason && <p className="text-xs text-danger">{s.statusReason}</p>}
-      {s.status === 'READY' && <VisualBody visual={s} title={title} onExpand={() => setExpanded(true)} />}
+      {interactive && <ViewSwitch view={showing} onChange={setView} />}
+      {s.status === 'READY' &&
+        (showing === 'interactive' && s.graph ? (
+          <InteractiveBody visual={s} graph={s.graph} timeline={timeline} />
+        ) : (
+          <VisualBody visual={s} title={title} onExpand={() => setExpanded(true)} />
+        ))}
       {zoomable && <DiagramViewer open={expanded} onClose={() => setExpanded(false)} source={s.mermaid!} title={title} />}
     </Card>
   );
+}
+
+function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+  const t = useTranslations('diagrams.view');
+  return (
+    <div role="group" aria-label={t('label')} className="inline-flex self-start rounded-full border border-line bg-surface-2 p-0.5 text-xs font-medium">
+      {(['diagram', 'interactive'] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          onClick={() => onChange(v)}
+          className={`rounded-full px-3 py-1.5 transition-colors motion-reduce:transition-none ${view === v ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink'}`}
+        >
+          {t(v)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Reads the player time only while the interactive view is open (no re-render otherwise). */
+function InteractiveBody({ visual, graph, timeline }: { visual: Schematic; graph: NonNullable<Schematic['graph']>; timeline: TimelineContent | null }) {
+  const nowMs = usePlaybackTime();
+  const topic = timeline ? (sectionAt(timeline.sections, nowMs)?.title ?? null) : null;
+  return <BsgInteractiveView visual={visual} graph={graph} topic={topic} />;
 }
 
 function VisualBody({ visual: s, title, onExpand }: { visual: Schematic; title: string; onExpand: () => void }) {

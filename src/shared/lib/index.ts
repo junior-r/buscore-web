@@ -10,3 +10,4 @@ export {
   type ThemePreference,
 } from './theme';
 export { requestSeek, useSeekRequests } from './seek';
+export { publishPlaybackTime, usePlaybackTime } from './playback';

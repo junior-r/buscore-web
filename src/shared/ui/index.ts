@@ -8,5 +8,5 @@ export { BrandMark, Wordmark } from './brand/BrandMark';
 export { dismissToast, notify, toastDuration, type ToastAction, type ToastKind } from './toast/toast-store';
 export { Toaster } from './toast/Toaster';
 export { Dialog } from './dialog/Dialog';
-export { AnimatePresence, ease, FadeIn, listItem, m, MotionProvider, spring } from './motion/motion';
+export { AnimatePresence, ease, FadeIn, listItem, m, MotionProvider, spring, usePrefersReducedMotion } from './motion/motion';
 export { Turnstile, type TurnstileHandle } from './turnstile/Turnstile';

@@ -10,7 +10,7 @@ import { JobProgress, pollInterval } from '@/entities/audio-job';
 import { canWriteIn, viewerQuery } from '@/entities/viewer';
 import { findActiveSegment, peaksQuery, sessionAudioUrl, sessionQuery, transcriptQuery } from '@/entities/session';
 import { useDescribeError } from '@/shared/i18n';
-import { formatClock, useSeekRequests, useSseConnected } from '@/shared/lib';
+import { formatClock, publishPlaybackTime, useSeekRequests, useSseConnected } from '@/shared/lib';
 import { Card, Notice, Skeleton, SkeletonList, Waveform } from '@/shared/ui';
 
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75] as const;
@@ -181,7 +181,11 @@ export function SessionPlayer({
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
-            onTimeUpdate={(e) => setNowMs(e.currentTarget.currentTime * 1000)}
+            onTimeUpdate={(e) => {
+              setNowMs(e.currentTarget.currentTime * 1000);
+              // Visuals that follow the class (current topic, simulation step) read it.
+              publishPlaybackTime(e.currentTarget.currentTime * 1000);
+            }}
             onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setDurationMs(e.currentTarget.duration * 1000)}
             onLoadedMetadata={(e) => {
               if (Number.isFinite(e.currentTarget.duration)) setDurationMs(e.currentTarget.duration * 1000);
