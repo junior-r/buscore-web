@@ -76,12 +76,15 @@ function NavGroups({ groups, pathname, onNavigate }: { groups: NavGroup[]; pathn
 }
 
 function UserBlock({ viewer }: { viewer: Viewer }) {
+  const t = useTranslations('nav');
   return (
     <div className="flex items-center gap-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-fresh text-xs font-semibold text-accent-ink">
         {initials(viewer.displayName)}
       </span>
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">{viewer.displayName}</span>
+      <Link href="/account" title={t('account')} className="min-w-0 flex-1 truncate rounded-sm text-sm font-medium hover:text-accent">
+        {viewer.displayName}
+      </Link>
       <SignOutButton />
     </div>
   );

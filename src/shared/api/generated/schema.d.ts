@@ -68,6 +68,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/passkey/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_postPasskeyOptions_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/passkey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_postPasskeySignIn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
@@ -127,6 +159,70 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/passkeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PasskeysController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/passkeys/registration/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PasskeysController_startRegistration_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/passkeys/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PasskeysController_finishRegistration_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/passkeys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["PasskeysController_remove_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -863,6 +959,32 @@ export interface components {
             /** @description Mobile only. Rotated on every refresh; store encrypted. */
             refreshToken?: string;
         };
+        PasskeyCeremony_Output: {
+            /**
+             * Format: uuid
+             * @description Send it back with the response; valid once, for 5 minutes
+             */
+            challengeId: string;
+            /** @description WebAuthn options JSON for navigator.credentials.create()/get() (startRegistration/startAuthentication) */
+            options: {
+                [key: string]: unknown;
+            };
+        };
+        PasskeySignInRequest: {
+            /** Format: uuid */
+            challengeId: string;
+            /** @description PublicKeyCredential as JSON (`credential.toJSON()` / @simplewebauthn/browser), verified by the server */
+            response: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description web: HttpOnly cookies + CSRF; mobile: tokens in the body
+             * @default web
+             * @enum {string}
+             */
+            client: "web" | "mobile";
+            deviceLabel?: string;
+        };
         /** @default {} */
         RefreshRequest: {
             /** @description Mobile only. The web app sends the HttpOnly cookie and X-CSRF-Token instead. */
@@ -902,6 +1024,33 @@ export interface components {
             permissions: ("content:read" | "content:write" | "audio:upload" | "study:use" | "voice:use" | "apk:download" | "apk:publish" | "users:manage" | "system:read")[];
             /** @description Active grants. Empty for OWNER/ADMIN: their permissions apply everywhere. */
             grants: components["schemas"]["AccessGrant_Output"][];
+        };
+        Passkey_Output: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description true for passkeys synced by a password manager (multi-device) */
+            synced: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            lastUsedAt: string | null;
+        };
+        PasskeyList_Output: {
+            items: components["schemas"]["Passkey_Output"][];
+        };
+        StartPasskeyRegistrationRequest: {
+            /** @description Current password: a session alone cannot add a passkey */
+            password: string;
+        };
+        FinishPasskeyRegistrationRequest: {
+            /** Format: uuid */
+            challengeId: string;
+            /** @description PublicKeyCredential as JSON (`credential.toJSON()` / @simplewebauthn/browser), verified by the server */
+            response: {
+                [key: string]: unknown;
+            };
+            /** @description Shown in the passkey list, e.g. "Windows Hello · PC de casa" */
+            name: string;
         };
         CreateDeployTokenRequest: {
             /** @description Where it is used, e.g. "github-actions buscore-mobile" */
@@ -2351,6 +2500,50 @@ export interface operations {
             };
         };
     };
+    AuthController_postPasskeyOptions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Options for navigator.credentials.get() (usernameless) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyCeremony_Output"];
+                };
+            };
+        };
+    };
+    AuthController_postPasskeySignIn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasskeySignInRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed in with a passkey. 401 PASSKEY_INVALID otherwise. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session_Output"];
+                };
+            };
+        };
+    };
     AuthController_postRefresh_v1: {
         parameters: {
             query?: never;
@@ -2440,6 +2633,94 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CurrentUser_Output"];
                 };
+            };
+        };
+    };
+    PasskeysController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Passkeys of the signed-in user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyList_Output"];
+                };
+            };
+        };
+    };
+    PasskeysController_startRegistration_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartPasskeyRegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description Options for navigator.credentials.create(). 401 INVALID_CREDENTIALS on a wrong password */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyCeremony_Output"];
+                };
+            };
+        };
+    };
+    PasskeysController_finishRegistration_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishPasskeyRegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description Passkey added. 401 PASSKEY_INVALID if the response does not verify */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Passkey_Output"];
+                };
+            };
+        };
+    };
+    PasskeysController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Passkey removed (the authenticator may still list it until deleted there) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

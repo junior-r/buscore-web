@@ -11,3 +11,4 @@ export {
 } from './theme';
 export { requestSeek, useSeekRequests } from './seek';
 export { publishPlaybackTime, usePlaybackTime } from './playback';
+export { createPasskey, defaultPasskeyName, getPasskey, isPasskeyCancelled, usePasskeySupport } from './webauthn';

@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { ApiError } from '@/shared/api';
 
 /** Screens whose errors read differently from the generic wording (e.g. FILE_TOO_LARGE). */
-export type ErrorContext = 'upload' | 'apk' | 'download' | 'review' | 'schematic' | 'study' | 'ask' | 'signIn' | 'invite';
+export type ErrorContext = 'upload' | 'apk' | 'download' | 'review' | 'schematic' | 'study' | 'ask' | 'signIn' | 'invite' | 'passkey';
 
 /** A backend code from an ApiError, a `{ code }` object (tus, XHR) or a bare code string. */
 export function errorCode(error: unknown): string | undefined {

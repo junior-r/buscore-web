@@ -45,7 +45,8 @@
       "review": "Concept review",
       "ai": "AI usage",
       "catalog": "Library"
-    }
+    },
+    "account": "Account and passkeys"
   },
   "theme": {
     "label": "Theme",
@@ -92,7 +93,10 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "submit": "Sign in",
-    "submitting": "Signing in…"
+    "submitting": "Signing in…",
+    "or": "or",
+    "passkey": "Sign in with a passkey",
+    "passkeyHint": "Windows Hello, fingerprint, Face ID or your phone screen lock. Add one in Account first."
   },
   "home": {
     "morning": "Good morning",
@@ -698,7 +702,10 @@
       "TIMELINE_MISMATCH": "The new order does not match the class audio. Reload the page.",
       "ASSET_BUSY": "That audio is still processing; remove it when it finishes.",
       "ASSET_NOT_FOUND": "That audio is no longer in the class.",
-      "CAPTCHA_FAILED": "We could not verify you are a person. Complete the check and try again."
+      "CAPTCHA_FAILED": "We could not verify you are a person. Complete the check and try again.",
+      "PASSKEY_INVALID": "The passkey could not be verified. Try again or sign in with your password.",
+      "PASSKEY_LIMIT_REACHED": "You already have the maximum of 10 passkeys. Remove one first.",
+      "PASSKEY_NOT_FOUND": "That passkey no longer exists."
     },
     "upload": {
       "fallback": "Could not upload the file. Try again to resume.",
@@ -741,6 +748,9 @@
     "invite": {
       "fallback": "Could not accept the invitation.",
       "EMAIL_ALREADY_REGISTERED": "An account with this email already exists. Sign in with it."
+    },
+    "passkey": {
+      "fallback": "The passkey could not be used on this device."
     }
   },
   "catalog": {
@@ -826,5 +836,31 @@
     "visuals": "Visuals",
     "conceptMap": "Concept map",
     "label": "Class sections"
+  },
+  "account": {
+    "eyebrow": "Your account",
+    "title": "Account",
+    "description": "How you sign in to BusCore."
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "description": "Sign in without a password using Windows Hello, your fingerprint, Face ID or your phone screen lock. The private key never leaves your device.",
+    "add": "Add passkey",
+    "unsupported": "This browser does not support passkeys.",
+    "empty": "You have no passkeys yet.",
+    "synced": "Synced",
+    "created": "Created {date}",
+    "lastUsed": "Last used {date}",
+    "neverUsed": "Never used",
+    "remove": "Remove",
+    "addTitle": "Add passkey",
+    "addBody": "Confirm your password. Your system will then ask for your fingerprint, face or PIN (on Windows: Windows Hello).",
+    "password": "Current password",
+    "name": "Name",
+    "continue": "Continue",
+    "addedToast": "Passkey added. You can sign in with it now.",
+    "removedToast": "Passkey removed.",
+    "removeTitle": "Remove passkey",
+    "removeBody": "\"{name}\" will no longer sign you in. Also delete it from your device's password manager if you no longer use it."
   }
 }
