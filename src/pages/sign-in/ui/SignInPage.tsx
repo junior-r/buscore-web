@@ -1,6 +1,6 @@
 import { AudioLines, BookOpenCheck, Search } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { SignInForm } from '@/features/auth';
+import { PasskeySignIn, SignInForm } from '@/features/auth';
 import { LocaleSwitch } from '@/features/locale-switch';
 import { ThemeSwitch } from '@/features/theme-switch';
 import { Wordmark } from '@/shared/ui';
@@ -51,6 +51,7 @@ export async function SignInPage({ next, email }: { next?: string; email?: strin
             <p className="text-sm text-muted">{t('intro')}</p>
           </div>
           <SignInForm next={next} email={email} />
+          <PasskeySignIn next={next} />
         </div>
       </main>
     </div>

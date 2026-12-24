@@ -222,6 +222,13 @@ RBAC: hide what the user cannot use, but never rely on the UI for security — t
   only in `script-src` and `frame-src` (Turnstile). Turnstile (free) on `/sign-in` and `/invite/[token]`:
   the site key comes from `GET /api/v1/auth/config` at runtime (null = no widget, e.g. dev);
   `features/auth` `useHumanCheck` (token, `reset()` after each attempt) + `shared/ui` `Turnstile`.
+- Passkeys (WebAuthn, `@simplewebauthn/browser` MIT, wrapped in `shared/lib/webauthn.ts`):
+  `features/auth` `PasskeySignIn` ("Entrar con passkey", usernameless, same HttpOnly cookies) on
+  `/sign-in`; `features/manage-passkeys` on `/account` (reached from the user name in the shell):
+  add (current password, then the system prompt: Windows Hello, Touch ID, phone lock, security key),
+  list, remove. A closed system prompt is a cancel, never a toast. RP id = the page's host, so it
+  works on `buscore.juniorz.dev` and `localhost`. QA: Chromium virtual authenticator over CDP
+  (`WebAuthn.addVirtualAuthenticator`, `ctap2`, `internal`, resident key, UV).
 - The Docker image is built here and run by the backend repo's compose stack.
 
 ---

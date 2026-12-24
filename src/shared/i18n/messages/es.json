@@ -45,7 +45,8 @@
       "review": "Revisión",
       "ai": "Uso de IA",
       "catalog": "Biblioteca"
-    }
+    },
+    "account": "Cuenta y passkeys"
   },
   "theme": {
     "label": "Tema",
@@ -92,7 +93,10 @@
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "submit": "Entrar",
-    "submitting": "Entrando…"
+    "submitting": "Entrando…",
+    "or": "o",
+    "passkey": "Entrar con passkey",
+    "passkeyHint": "Windows Hello, huella, Face ID o el bloqueo de pantalla del teléfono. Primero añádela en Cuenta."
   },
   "home": {
     "morning": "Buenos días",
@@ -698,7 +702,10 @@
       "TIMELINE_MISMATCH": "El nuevo orden no coincide con los audios de la clase. Recarga la página.",
       "ASSET_BUSY": "Ese audio aún se está procesando; quítalo cuando termine.",
       "ASSET_NOT_FOUND": "Ese audio ya no está en la clase.",
-      "CAPTCHA_FAILED": "No pudimos verificar que eres una persona. Completa la verificación e inténtalo otra vez."
+      "CAPTCHA_FAILED": "No pudimos verificar que eres una persona. Completa la verificación e inténtalo otra vez.",
+      "PASSKEY_INVALID": "No se pudo verificar la passkey. Inténtalo otra vez o entra con tu contraseña.",
+      "PASSKEY_LIMIT_REACHED": "Ya tienes el máximo de passkeys (10). Quita una antes de añadir otra.",
+      "PASSKEY_NOT_FOUND": "Esa passkey ya no existe."
     },
     "upload": {
       "fallback": "No se pudo subir el archivo. Se reintentará si vuelves a intentarlo.",
@@ -741,6 +748,9 @@
     "invite": {
       "fallback": "No se pudo aceptar la invitación.",
       "EMAIL_ALREADY_REGISTERED": "Ya existe una cuenta con este correo. Entra con ella."
+    },
+    "passkey": {
+      "fallback": "No se pudo usar la passkey en este dispositivo."
     }
   },
   "catalog": {
@@ -826,5 +836,31 @@
     "visuals": "Visuales",
     "conceptMap": "Mapa conceptual",
     "label": "Secciones de la clase"
+  },
+  "account": {
+    "eyebrow": "Tu cuenta",
+    "title": "Cuenta",
+    "description": "Cómo entras a BusCore."
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "description": "Entra sin contraseña con Windows Hello, la huella, Face ID o el bloqueo de pantalla del teléfono. La clave privada nunca sale de tu dispositivo.",
+    "add": "Añadir passkey",
+    "unsupported": "Este navegador no admite passkeys.",
+    "empty": "Aún no tienes passkeys.",
+    "synced": "Sincronizada",
+    "created": "Creada el {date}",
+    "lastUsed": "Último uso {date}",
+    "neverUsed": "Sin usar",
+    "remove": "Quitar",
+    "addTitle": "Añadir passkey",
+    "addBody": "Confirma tu contraseña. Después el sistema te pedirá tu huella, rostro o PIN (en Windows: Windows Hello).",
+    "password": "Contraseña actual",
+    "name": "Nombre",
+    "continue": "Continuar",
+    "addedToast": "Passkey añadida. Ya puedes entrar con ella.",
+    "removedToast": "Passkey quitada.",
+    "removeTitle": "Quitar passkey",
+    "removeBody": "«{name}» dejará de servir para entrar. Bórrala también del gestor del dispositivo si ya no la usas."
   }
 }
