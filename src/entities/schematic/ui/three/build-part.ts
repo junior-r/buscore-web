@@ -14,7 +14,27 @@ interface PartGroupData {
   readonly explode: THREE.Vector3;
 }
 
+/**
+ * Geometries are shared by every built part with the same shape (a board with 12 capacitors
+ * uploads one cylinder). Flagged `shared` so `disposePart` keeps them; the catalog is small and
+ * fixed, so the cache stays bounded.
+ */
+const geometries = new Map<string, THREE.BufferGeometry>();
+
 function geometry(s: PartShape): THREE.BufferGeometry {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- placement and look are not part of the form
+  const { at, material, repeat, ...form } = s;
+  const key = JSON.stringify(form);
+  let g = geometries.get(key);
+  if (!g) {
+    g = newGeometry(s);
+    g.userData.shared = true;
+    geometries.set(key, g);
+  }
+  return g;
+}
+
+function newGeometry(s: PartShape): THREE.BufferGeometry {
   switch (s.kind) {
     case 'box':
       return new THREE.BoxGeometry(s.size[0], s.size[1], s.size[2]);
@@ -100,14 +120,19 @@ export function buildPart(pkg: PackageId, label?: string): THREE.Group {
       mats.set(s.material, mat);
       const geo = geometry(s);
       const n = s.repeat?.count ?? 1;
-      for (let i = 0; i < n; i++) {
-        const mesh = new THREE.Mesh(geo, mat);
-        const step = s.repeat?.step ?? [0, 0, 0];
-        mesh.position.set(s.at[0] + step[0] * i, s.at[1] + step[1] * i, s.at[2] + step[2] * i);
-        mesh.userData = { partId: p.id, inner: p.inner } satisfies PartMeshData;
-        mesh.castShadow = true;
-        group.add(mesh);
+      const step = s.repeat?.step ?? [0, 0, 0];
+      // Repeated shapes (pins, pads, fins) are one instanced draw call instead of n meshes.
+      const mesh = n > 1 ? new THREE.InstancedMesh(geo, mat, n) : new THREE.Mesh(geo, mat);
+      if (mesh instanceof THREE.InstancedMesh) {
+        const m = new THREE.Matrix4();
+        for (let i = 0; i < n; i++) mesh.setMatrixAt(i, m.makeTranslation(s.at[0] + step[0] * i, s.at[1] + step[1] * i, s.at[2] + step[2] * i));
+        mesh.computeBoundingSphere();
+      } else {
+        mesh.position.set(...s.at);
       }
+      mesh.userData = { partId: p.id, inner: p.inner } satisfies PartMeshData;
+      mesh.castShadow = true;
+      group.add(mesh);
     }
     root.add(group);
   }
@@ -160,7 +185,8 @@ export function applyPartView(root: THREE.Group, view: PartView): void {
 export function disposePart(root: THREE.Object3D): void {
   root.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
-    o.geometry.dispose();
+    if (!(o.geometry as THREE.BufferGeometry).userData.shared) o.geometry.dispose();
+    if (o instanceof THREE.InstancedMesh) o.dispose();
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
       if ('map' in m && m.map instanceof THREE.Texture) m.map.dispose();

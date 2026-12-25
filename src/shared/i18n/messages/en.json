@@ -417,7 +417,9 @@
       "resetCamera": "Recenter",
       "fullscreen": "Full screen",
       "exitFullscreen": "Exit full screen",
-      "boardHint": "Small parts are shown enlarged so you can see them; copper traces follow the schematic links."
+      "boardHint": "Small parts are shown magnified so you can see them; copper traces follow the schematic's connections. Drag a piece to move it (or use the arrow keys on its label) and press R to turn it.",
+      "rotatePiece": "Turn {piece} 90°",
+      "resetPieces": "Back to the schematic layout"
     }
   },
   "concepts": {
