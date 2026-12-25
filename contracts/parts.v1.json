@@ -1,0 +1,4310 @@
+{
+  "schema": "parts.v1",
+  "materials": {
+    "epoxy": {
+      "color": "#1d1f22",
+      "metalness": 0,
+      "roughness": 0.55,
+      "opacity": 1
+    },
+    "tin": {
+      "color": "#c9ccd1",
+      "metalness": 0.9,
+      "roughness": 0.3,
+      "opacity": 1
+    },
+    "copper": {
+      "color": "#c46a32",
+      "metalness": 0.85,
+      "roughness": 0.35,
+      "opacity": 1
+    },
+    "gold": {
+      "color": "#d8a93b",
+      "metalness": 1,
+      "roughness": 0.25,
+      "opacity": 1
+    },
+    "silicon": {
+      "color": "#3b4357",
+      "metalness": 0.6,
+      "roughness": 0.2,
+      "opacity": 1
+    },
+    "ceramic": {
+      "color": "#b8946a",
+      "metalness": 0,
+      "roughness": 0.7,
+      "opacity": 1
+    },
+    "ceramicWhite": {
+      "color": "#ecebe6",
+      "metalness": 0,
+      "roughness": 0.6,
+      "opacity": 1
+    },
+    "ferrite": {
+      "color": "#3a3a3c",
+      "metalness": 0.3,
+      "roughness": 0.8,
+      "opacity": 1
+    },
+    "aluminium": {
+      "color": "#b9bec4",
+      "metalness": 0.95,
+      "roughness": 0.35,
+      "opacity": 1
+    },
+    "sleeve": {
+      "color": "#1f4e8c",
+      "metalness": 0.1,
+      "roughness": 0.4,
+      "opacity": 1
+    },
+    "rubber": {
+      "color": "#2a2a2a",
+      "metalness": 0,
+      "roughness": 0.9,
+      "opacity": 1
+    },
+    "resistorBody": {
+      "color": "#d9c49b",
+      "metalness": 0,
+      "roughness": 0.6,
+      "opacity": 1
+    },
+    "bandBrown": {
+      "color": "#6b3d1e",
+      "metalness": 0,
+      "roughness": 0.6,
+      "opacity": 1
+    },
+    "bandBlack": {
+      "color": "#151515",
+      "metalness": 0,
+      "roughness": 0.6,
+      "opacity": 1
+    },
+    "bandOrange": {
+      "color": "#e07b1f",
+      "metalness": 0,
+      "roughness": 0.6,
+      "opacity": 1
+    },
+    "bandGold": {
+      "color": "#c9a23a",
+      "metalness": 0.8,
+      "roughness": 0.3,
+      "opacity": 1
+    },
+    "quartz": {
+      "color": "#dfe9ee",
+      "metalness": 0.1,
+      "roughness": 0.1,
+      "opacity": 0.75
+    },
+    "lens": {
+      "color": "#f4e7a1",
+      "metalness": 0,
+      "roughness": 0.1,
+      "opacity": 0.6
+    },
+    "nickel": {
+      "color": "#9ea3a8",
+      "metalness": 0.9,
+      "roughness": 0.35,
+      "opacity": 1
+    },
+    "substrate": {
+      "color": "#3d5a3c",
+      "metalness": 0.1,
+      "roughness": 0.6,
+      "opacity": 1
+    },
+    "plastic": {
+      "color": "#202124",
+      "metalness": 0,
+      "roughness": 0.6,
+      "opacity": 1
+    },
+    "solder": {
+      "color": "#d5d8dc",
+      "metalness": 0.9,
+      "roughness": 0.2,
+      "opacity": 1
+    },
+    "paper": {
+      "color": "#cdbb94",
+      "metalness": 0,
+      "roughness": 0.9,
+      "opacity": 1
+    },
+    "polymer": {
+      "color": "#6a3f8f",
+      "metalness": 0.2,
+      "roughness": 0.5,
+      "opacity": 1
+    },
+    "mark": {
+      "color": "#d7dadf",
+      "metalness": 0,
+      "roughness": 0.6,
+      "opacity": 1
+    }
+  },
+  "packages": {
+    "TO_220": {
+      "name": {
+        "es": "TO-220 (pasante)",
+        "en": "TO-220 (through-hole)"
+      },
+      "size": "10 × 15 × 4.5 mm",
+      "bounds": [
+        10,
+        28,
+        4.5
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Encapsulado de epoxi",
+            "en": "Epoxy body"
+          },
+          "about": {
+            "es": "Plástico negro que protege la pastilla. Grietas o un abultamiento indican que el componente se sobrecalentó.",
+            "en": "Black plastic that protects the die. Cracks or a bulge mean the part overheated."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            0,
+            5
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                0,
+                18,
+                0.5
+              ],
+              "size": [
+                10,
+                9,
+                4.5
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "tab",
+          "name": {
+            "es": "Aleta metálica",
+            "en": "Metal tab"
+          },
+          "about": {
+            "es": "Disipa el calor hacia un radiador. Suele estar unida al drenador (o colector): cuidado, tiene tensión.",
+            "en": "Carries heat to a heatsink. It is usually tied to the drain (or collector): careful, it is live."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            0,
+            -5
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                19.5,
+                -1.9
+              ],
+              "size": [
+                10,
+                13,
+                1.3
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "die",
+          "name": {
+            "es": "Pastilla de silicio (die)",
+            "en": "Silicon die"
+          },
+          "about": {
+            "es": "El componente real: un trozo de silicio con las uniones P-N. Todo lo demás es encapsulado y conexiones.",
+            "en": "The actual device: a piece of silicon with the P-N junctions. Everything else is package and wiring."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            2,
+            3
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "silicon",
+              "at": [
+                0,
+                18,
+                0.2
+              ],
+              "size": [
+                4,
+                3.5,
+                0.4
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "wires",
+          "name": {
+            "es": "Hilos de unión",
+            "en": "Bond wires"
+          },
+          "about": {
+            "es": "Hilos finísimos (oro, cobre o aluminio) que unen la pastilla con las patas. Un pico de corriente puede fundirlos.",
+            "en": "Very thin wires (gold, copper or aluminium) joining the die to the leads. A current spike can fuse them."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            -2,
+            3
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "gold",
+              "at": [
+                -1.2,
+                15.5,
+                0.4
+              ],
+              "r": 0.08,
+              "r2": null,
+              "h": 3,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "gold",
+              "at": [
+                1.2,
+                15.5,
+                0.4
+              ],
+              "r": 0.08,
+              "r2": null,
+              "h": 3,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas",
+            "en": "Leads"
+          },
+          "about": {
+            "es": "Conectan el chip con la placa. Se miden aquí: continuidad, diodo, resistencia a masa.",
+            "en": "Connect the die to the board. This is where you measure: continuity, diode mode, resistance to ground."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -5,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -2.54,
+                7,
+                0.5
+              ],
+              "size": [
+                0.8,
+                14,
+                0.5
+              ],
+              "repeat": {
+                "count": 3,
+                "step": [
+                  2.54,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          18,
+          2.76
+        ],
+        "width": 8
+      },
+      "pads": [
+        [
+          -2.54,
+          0.5
+        ],
+        [
+          0,
+          0.5
+        ],
+        [
+          2.54,
+          0.5
+        ]
+      ]
+    },
+    "TO_252": {
+      "name": {
+        "es": "DPAK / TO-252 (MOSFET de potencia)",
+        "en": "DPAK / TO-252 (power MOSFET)"
+      },
+      "size": "6.5 × 6.1 mm",
+      "bounds": [
+        6.6,
+        2.4,
+        9.8
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Encapsulado de epoxi",
+            "en": "Epoxy body"
+          },
+          "about": {
+            "es": "Plástico negro que protege la pastilla. Grietas o un abultamiento indican que el componente se sobrecalentó.",
+            "en": "Black plastic that protects the die. Cracks or a bulge mean the part overheated."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            4,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                0,
+                1.2,
+                0
+              ],
+              "size": [
+                6.5,
+                2.3,
+                6.1
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "tab",
+          "name": {
+            "es": "Pad de drenador",
+            "en": "Drain pad"
+          },
+          "about": {
+            "es": "Placa metálica bajo el encapsulado soldada a una zona grande de cobre: es el drenador y la salida de calor.",
+            "en": "Metal plate under the body soldered to a large copper area: it is the drain and the heat path."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -2,
+            -2
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                0.25,
+                -1.1
+              ],
+              "size": [
+                5.4,
+                0.5,
+                6.4
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "die",
+          "name": {
+            "es": "Pastilla de silicio (die)",
+            "en": "Silicon die"
+          },
+          "about": {
+            "es": "El componente real: un trozo de silicio con las uniones P-N. Todo lo demás es encapsulado y conexiones.",
+            "en": "The actual device: a piece of silicon with the P-N junctions. Everything else is package and wiring."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            2.4,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "silicon",
+              "at": [
+                0,
+                1.1,
+                -0.3
+              ],
+              "size": [
+                3,
+                0.3,
+                3
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "wires",
+          "name": {
+            "es": "Hilos de unión",
+            "en": "Bond wires"
+          },
+          "about": {
+            "es": "Hilos finísimos (oro, cobre o aluminio) que unen la pastilla con las patas. Un pico de corriente puede fundirlos.",
+            "en": "Very thin wires (gold, copper or aluminium) joining the die to the leads. A current spike can fuse them."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            1.4,
+            1.2
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "gold",
+              "at": [
+                -1.3,
+                1.25,
+                1.8
+              ],
+              "r": 0.08,
+              "r2": null,
+              "h": 1.6,
+              "axis": "z",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "gold",
+              "at": [
+                1.3,
+                1.25,
+                1.8
+              ],
+              "r": 0.08,
+              "r2": null,
+              "h": 1.6,
+              "axis": "z",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas (puerta y fuente)",
+            "en": "Leads (gate and source)"
+          },
+          "about": {
+            "es": "Puerta (G) a la izquierda, fuente (S) a la derecha; el drenador es el pad de abajo. En diodo: fuente→drenador ≈ 0.4–0.6 V.",
+            "en": "Gate (G) on the left, source (S) on the right; the drain is the bottom pad. Diode mode: source→drain ≈ 0.4–0.6 V."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -1,
+            3
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -2.28,
+                0.25,
+                4.2
+              ],
+              "size": [
+                0.8,
+                0.5,
+                2.6
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                2.28,
+                0.25,
+                4.2
+              ],
+              "size": [
+                0.8,
+                0.5,
+                2.6
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          2.36,
+          0
+        ],
+        "width": 5.5
+      },
+      "pads": [
+        [
+          -2.28,
+          4.6
+        ],
+        [
+          2.28,
+          4.6
+        ],
+        [
+          0,
+          -1.1
+        ]
+      ]
+    },
+    "SOT_23": {
+      "name": {
+        "es": "SOT-23 (transistor pequeño)",
+        "en": "SOT-23 (small transistor)"
+      },
+      "size": "2.9 × 1.3 mm",
+      "bounds": [
+        2.9,
+        1.1,
+        2.4
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Encapsulado de epoxi",
+            "en": "Epoxy body"
+          },
+          "about": {
+            "es": "Plástico negro que protege la pastilla. Grietas o un abultamiento indican que el componente se sobrecalentó.",
+            "en": "Black plastic that protects the die. Cracks or a bulge mean the part overheated."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            1.5,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                0,
+                0.6,
+                0
+              ],
+              "size": [
+                2.9,
+                1,
+                1.3
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "die",
+          "name": {
+            "es": "Pastilla de silicio (die)",
+            "en": "Silicon die"
+          },
+          "about": {
+            "es": "El componente real: un trozo de silicio con las uniones P-N. Todo lo demás es encapsulado y conexiones.",
+            "en": "The actual device: a piece of silicon with the P-N junctions. Everything else is package and wiring."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "silicon",
+              "at": [
+                0,
+                0.55,
+                0
+              ],
+              "size": [
+                0.8,
+                0.2,
+                0.6
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas",
+            "en": "Leads"
+          },
+          "about": {
+            "es": "Tres patas: en un MOSFET suelen ser puerta, fuente y drenador (el drenador solo en un lado). Mira la hoja de datos: el orden cambia.",
+            "en": "Three leads: on a MOSFET usually gate, source and drain (drain alone on one side). Check the datasheet: the order varies."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -0.95,
+                0.15,
+                -0.95
+              ],
+              "size": [
+                0.4,
+                0.3,
+                0.7
+              ],
+              "repeat": {
+                "count": 2,
+                "step": [
+                  1.9,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                0.15,
+                0.95
+              ],
+              "size": [
+                0.4,
+                0.3,
+                0.7
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          1.11,
+          0
+        ],
+        "width": 2.4
+      },
+      "pads": [
+        [
+          -0.95,
+          -1.1
+        ],
+        [
+          0.95,
+          -1.1
+        ],
+        [
+          0,
+          1.1
+        ]
+      ]
+    },
+    "SOIC_8": {
+      "name": {
+        "es": "SOIC-8 (circuito integrado)",
+        "en": "SOIC-8 (integrated circuit)"
+      },
+      "size": "4.9 × 3.9 mm",
+      "bounds": [
+        4.9,
+        1.6,
+        6
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Encapsulado de epoxi",
+            "en": "Epoxy body"
+          },
+          "about": {
+            "es": "Plástico negro que protege la pastilla. Grietas o un abultamiento indican que el componente se sobrecalentó.",
+            "en": "Black plastic that protects the die. Cracks or a bulge mean the part overheated."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                0,
+                0.85,
+                0
+              ],
+              "size": [
+                4.9,
+                1.5,
+                3.9
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "mark",
+              "at": [
+                -1.9,
+                1.61,
+                1.4
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 0.02,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "die",
+          "name": {
+            "es": "Pastilla de silicio (die)",
+            "en": "Silicon die"
+          },
+          "about": {
+            "es": "El componente real: un trozo de silicio con las uniones P-N. Todo lo demás es encapsulado y conexiones.",
+            "en": "The actual device: a piece of silicon with the P-N junctions. Everything else is package and wiring."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            1.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "silicon",
+              "at": [
+                0,
+                0.8,
+                0
+              ],
+              "size": [
+                2.2,
+                0.25,
+                1.8
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "wires",
+          "name": {
+            "es": "Hilos de unión",
+            "en": "Bond wires"
+          },
+          "about": {
+            "es": "Hilos finísimos (oro, cobre o aluminio) que unen la pastilla con las patas. Un pico de corriente puede fundirlos.",
+            "en": "Very thin wires (gold, copper or aluminium) joining the die to the leads. A current spike can fuse them."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            1,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "gold",
+              "at": [
+                -1.9,
+                0.8,
+                -1.3
+              ],
+              "r": 0.05,
+              "r2": null,
+              "h": 0.9,
+              "axis": "z",
+              "repeat": {
+                "count": 4,
+                "step": [
+                  1.27,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "cylinder",
+              "material": "gold",
+              "at": [
+                -1.9,
+                0.8,
+                1.3
+              ],
+              "r": 0.05,
+              "r2": null,
+              "h": 0.9,
+              "axis": "z",
+              "repeat": {
+                "count": 4,
+                "step": [
+                  1.27,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas (8)",
+            "en": "Leads (8)"
+          },
+          "about": {
+            "es": "La pata 1 está junto al punto. Se cuentan en sentido antihorario mirando desde arriba. Típico en memorias BIOS SPI y controladores.",
+            "en": "Pin 1 is next to the dot; count anticlockwise from the top. Typical of SPI BIOS chips and controllers."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -1,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -1.905,
+                0.35,
+                -2.6
+              ],
+              "size": [
+                0.42,
+                0.3,
+                1.1
+              ],
+              "repeat": {
+                "count": 4,
+                "step": [
+                  1.27,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -1.905,
+                0.35,
+                2.6
+              ],
+              "size": [
+                0.42,
+                0.3,
+                1.1
+              ],
+              "repeat": {
+                "count": 4,
+                "step": [
+                  1.27,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          1.61,
+          0
+        ],
+        "width": 4
+      },
+      "pads": [
+        [
+          -1.905,
+          2.7
+        ],
+        [
+          1.905,
+          2.7
+        ],
+        [
+          -1.905,
+          -2.7
+        ],
+        [
+          1.905,
+          -2.7
+        ]
+      ]
+    },
+    "QFN": {
+      "name": {
+        "es": "QFN (chip sin patas)",
+        "en": "QFN (leadless chip)"
+      },
+      "size": "5 × 5 mm",
+      "bounds": [
+        5,
+        0.9,
+        5
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Encapsulado de epoxi",
+            "en": "Epoxy body"
+          },
+          "about": {
+            "es": "Plástico negro que protege la pastilla. Grietas o un abultamiento indican que el componente se sobrecalentó.",
+            "en": "Black plastic that protects the die. Cracks or a bulge mean the part overheated."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                5,
+                0.8,
+                5
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "mark",
+              "at": [
+                -1.9,
+                0.91,
+                -1.9
+              ],
+              "r": 0.25,
+              "r2": null,
+              "h": 0.02,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "die",
+          "name": {
+            "es": "Pastilla de silicio (die)",
+            "en": "Silicon die"
+          },
+          "about": {
+            "es": "El componente real: un trozo de silicio con las uniones P-N. Todo lo demás es encapsulado y conexiones.",
+            "en": "The actual device: a piece of silicon with the P-N junctions. Everything else is package and wiring."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            1.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "silicon",
+              "at": [
+                0,
+                0.45,
+                0
+              ],
+              "size": [
+                2.6,
+                0.2,
+                2.6
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "wires",
+          "name": {
+            "es": "Hilos de unión",
+            "en": "Bond wires"
+          },
+          "about": {
+            "es": "Hilos finísimos (oro, cobre o aluminio) que unen la pastilla con las patas. Un pico de corriente puede fundirlos.",
+            "en": "Very thin wires (gold, copper or aluminium) joining the die to the leads. A current spike can fuse them."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            1.1,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "gold",
+              "at": [
+                -1.75,
+                0.45,
+                -0.75
+              ],
+              "r": 0.04,
+              "r2": null,
+              "h": 0.9,
+              "axis": "x",
+              "repeat": {
+                "count": 4,
+                "step": [
+                  0,
+                  0,
+                  0.5
+                ]
+              }
+            },
+            {
+              "kind": "cylinder",
+              "material": "gold",
+              "at": [
+                1.75,
+                0.45,
+                -0.75
+              ],
+              "r": 0.04,
+              "r2": null,
+              "h": 0.9,
+              "axis": "x",
+              "repeat": {
+                "count": 4,
+                "step": [
+                  0,
+                  0,
+                  0.5
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "pads",
+          "name": {
+            "es": "Contactos perimetrales",
+            "en": "Edge pads"
+          },
+          "about": {
+            "es": "No hay patas: los contactos están en el borde inferior. Por eso se resuelda con aire caliente y flux, no con soldador.",
+            "en": "No leads: contacts sit on the bottom edge. That is why it is reworked with hot air and flux, not an iron."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -1.75,
+                0.05,
+                -2.35
+              ],
+              "size": [
+                0.25,
+                0.1,
+                0.5
+              ],
+              "repeat": {
+                "count": 8,
+                "step": [
+                  0.5,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -1.75,
+                0.05,
+                2.35
+              ],
+              "size": [
+                0.25,
+                0.1,
+                0.5
+              ],
+              "repeat": {
+                "count": 8,
+                "step": [
+                  0.5,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -2.35,
+                0.05,
+                -1.75
+              ],
+              "size": [
+                0.5,
+                0.1,
+                0.25
+              ],
+              "repeat": {
+                "count": 8,
+                "step": [
+                  0,
+                  0,
+                  0.5
+                ]
+              }
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                2.35,
+                0.05,
+                -1.75
+              ],
+              "size": [
+                0.5,
+                0.1,
+                0.25
+              ],
+              "repeat": {
+                "count": 8,
+                "step": [
+                  0,
+                  0,
+                  0.5
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "thermal",
+          "name": {
+            "es": "Pad térmico central",
+            "en": "Thermal pad"
+          },
+          "about": {
+            "es": "Pad grande debajo, casi siempre masa (GND). Si no suelda bien, el chip se calienta o pierde la referencia.",
+            "en": "Large pad underneath, almost always ground. A poor joint makes the chip run hot or lose its reference."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -1.6,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                0.03,
+                0
+              ],
+              "size": [
+                3.2,
+                0.06,
+                3.2
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          0.91,
+          0.3
+        ],
+        "width": 4
+      },
+      "pads": [
+        [
+          -2.5,
+          0
+        ],
+        [
+          2.5,
+          0
+        ],
+        [
+          0,
+          -2.5
+        ],
+        [
+          0,
+          2.5
+        ]
+      ]
+    },
+    "BGA": {
+      "name": {
+        "es": "BGA (bolas de soldadura)",
+        "en": "BGA (ball grid array)"
+      },
+      "size": "12 × 12 mm",
+      "bounds": [
+        12,
+        1.6,
+        12
+      ],
+      "parts": [
+        {
+          "id": "lid",
+          "name": {
+            "es": "Pastilla / tapa",
+            "en": "Die / lid"
+          },
+          "about": {
+            "es": "El silicio (o su tapa metálica) arriba del sustrato. En GPU y chipsets es lo que toca el disipador.",
+            "en": "The silicon (or its metal lid) on top of the substrate. On GPUs and chipsets it is what the heatsink touches."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "silicon",
+              "at": [
+                0,
+                1.15,
+                0
+              ],
+              "size": [
+                8,
+                0.5,
+                8
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "substrate",
+          "name": {
+            "es": "Sustrato",
+            "en": "Substrate"
+          },
+          "about": {
+            "es": "Pequeña placa multicapa que reparte las señales de la pastilla a las bolas. Puede tener condensadores en la cara superior.",
+            "en": "Small multilayer board that routes the die signals to the balls. May carry capacitors on top."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            1.2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "substrate",
+              "at": [
+                0,
+                0.7,
+                0
+              ],
+              "size": [
+                12,
+                0.4,
+                12
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "ceramic",
+              "at": [
+                -5,
+                0.95,
+                -5
+              ],
+              "size": [
+                1,
+                0.1,
+                0.5
+              ],
+              "repeat": {
+                "count": 3,
+                "step": [
+                  0.8,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "balls",
+          "name": {
+            "es": "Bolas de soldadura",
+            "en": "Solder balls"
+          },
+          "about": {
+            "es": "Cientos de bolas bajo el chip. Con el calor y la flexión se agrietan: síntoma clásico de \"reballing\".",
+            "en": "Hundreds of balls under the chip. Heat cycles and flexing crack them: the classic reballing failure."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -1,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                -5
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                -4
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                -3
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                -2
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                -1
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                0
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                1
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                2
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                3
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                4
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "sphere",
+              "material": "solder",
+              "at": [
+                -5,
+                0.25,
+                5
+              ],
+              "r": 0.25,
+              "repeat": {
+                "count": 11,
+                "step": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          1.41,
+          0
+        ],
+        "width": 7
+      },
+      "pads": [
+        [
+          -6,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          -6
+        ],
+        [
+          0,
+          6
+        ]
+      ]
+    },
+    "AXIAL": {
+      "name": {
+        "es": "Resistencia axial (pasante)",
+        "en": "Axial resistor (through-hole)"
+      },
+      "size": "6.3 × ⌀2.4 mm",
+      "bounds": [
+        10,
+        3,
+        2.6
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Cuerpo cerámico",
+            "en": "Ceramic body"
+          },
+          "about": {
+            "es": "Cilindro de cerámica que sostiene la capa resistiva. Ennegrecido o agrietado = se quemó por exceso de corriente.",
+            "en": "Ceramic rod that carries the resistive film. Blackened or cracked = burnt by overcurrent."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "resistorBody",
+              "at": [
+                0,
+                1.6,
+                0
+              ],
+              "r": 1.2,
+              "r2": null,
+              "h": 6.3,
+              "axis": "x",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "bands",
+          "name": {
+            "es": "Bandas de color",
+            "en": "Colour bands"
+          },
+          "about": {
+            "es": "Indican el valor: marrón-negro-naranja = 10 × 1000 = 10 kΩ; la dorada es la tolerancia (±5 %).",
+            "en": "Give the value: brown-black-orange = 10 × 1000 = 10 kΩ; gold is the tolerance (±5 %)."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            4,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "bandBrown",
+              "at": [
+                -1.9,
+                1.6,
+                0
+              ],
+              "r": 1.25,
+              "r2": null,
+              "h": 0.5,
+              "axis": "x",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "bandBlack",
+              "at": [
+                -1,
+                1.6,
+                0
+              ],
+              "r": 1.25,
+              "r2": null,
+              "h": 0.5,
+              "axis": "x",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "bandOrange",
+              "at": [
+                -0.1,
+                1.6,
+                0
+              ],
+              "r": 1.25,
+              "r2": null,
+              "h": 0.5,
+              "axis": "x",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "bandGold",
+              "at": [
+                1.9,
+                1.6,
+                0
+              ],
+              "r": 1.25,
+              "r2": null,
+              "h": 0.5,
+              "axis": "x",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "name": {
+            "es": "Capa resistiva",
+            "en": "Resistive film"
+          },
+          "about": {
+            "es": "Película de carbón o metal cortada en espiral: la longitud de la espiral fija la resistencia.",
+            "en": "Carbon or metal film cut in a spiral: the spiral length sets the resistance."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            1.5,
+            3
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "copper",
+              "at": [
+                0,
+                1.6,
+                0
+              ],
+              "r": 1.05,
+              "r2": null,
+              "h": 5.6,
+              "axis": "x",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas",
+            "en": "Leads"
+          },
+          "about": {
+            "es": "Conectan el chip con la placa. Se miden aquí: continuidad, diodo, resistencia a masa.",
+            "en": "Connect the die to the board. This is where you measure: continuity, diode mode, resistance to ground."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                -4.2,
+                1.6,
+                0
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 2.2,
+              "axis": "x",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                4.2,
+                1.6,
+                0
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 2.2,
+              "axis": "x",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                -5.1,
+                0.8,
+                0
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 1.6,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                5.1,
+                0.8,
+                0
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 1.6,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -5.1,
+          0
+        ],
+        [
+          5.1,
+          0
+        ]
+      ]
+    },
+    "RADIAL_CAN": {
+      "name": {
+        "es": "Condensador electrolítico",
+        "en": "Electrolytic capacitor"
+      },
+      "size": "⌀8 × 11.5 mm",
+      "bounds": [
+        8.2,
+        12,
+        8.2
+      ],
+      "parts": [
+        {
+          "id": "sleeve",
+          "name": {
+            "es": "Funda",
+            "en": "Sleeve"
+          },
+          "about": {
+            "es": "Plástico impreso con capacidad, tensión y la franja del negativo (−). Respeta la polaridad al soldar.",
+            "en": "Printed plastic with capacitance, voltage and the negative (−) stripe. Respect polarity when soldering."
+          },
+          "inner": false,
+          "explode": [
+            -8,
+            0,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "sleeve",
+              "at": [
+                0,
+                6.2,
+                0
+              ],
+              "r": 4.05,
+              "r2": null,
+              "h": 10.6,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "mark",
+              "at": [
+                -4.06,
+                6.2,
+                0
+              ],
+              "size": [
+                0.05,
+                10,
+                1.6
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "can",
+          "name": {
+            "es": "Bote de aluminio",
+            "en": "Aluminium can"
+          },
+          "about": {
+            "es": "Contiene el electrolito. La cruz de arriba es una válvula: si está abombada, el condensador falló.",
+            "en": "Holds the electrolyte. The cross on top is a vent: if it bulges, the capacitor has failed."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "aluminium",
+              "at": [
+                0,
+                6.3,
+                0
+              ],
+              "r": 3.95,
+              "r2": null,
+              "h": 10.8,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                11.71,
+                0
+              ],
+              "size": [
+                6,
+                0.04,
+                0.3
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                11.71,
+                0
+              ],
+              "size": [
+                0.3,
+                0.04,
+                6
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "roll",
+          "name": {
+            "es": "Bobinado de láminas",
+            "en": "Foil winding"
+          },
+          "about": {
+            "es": "Dos láminas de aluminio separadas por papel con electrolito, enrolladas. La capa de óxido es el dieléctrico.",
+            "en": "Two aluminium foils separated by electrolyte-soaked paper, rolled up. The oxide layer is the dielectric."
+          },
+          "inner": true,
+          "explode": [
+            8,
+            4,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "paper",
+              "at": [
+                0,
+                6,
+                0
+              ],
+              "r": 3.4,
+              "r2": null,
+              "h": 9,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "torus",
+              "material": "aluminium",
+              "at": [
+                0,
+                10.4,
+                0
+              ],
+              "r": 2.4,
+              "tube": 0.15,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "torus",
+              "material": "aluminium",
+              "at": [
+                0,
+                10.4,
+                0
+              ],
+              "r": 1.4,
+              "tube": 0.15,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "seal",
+          "name": {
+            "es": "Tapón de goma",
+            "en": "Rubber seal"
+          },
+          "about": {
+            "es": "Sella el bote por abajo. Si gotea electrolito (residuo marrón), hay que cambiarlo.",
+            "en": "Seals the can at the bottom. Leaking electrolyte (brown residue) means replace it."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "rubber",
+              "at": [
+                0,
+                0.9,
+                0
+              ],
+              "r": 3.7,
+              "r2": null,
+              "h": 1,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas",
+            "en": "Leads"
+          },
+          "about": {
+            "es": "Conectan el chip con la placa. Se miden aquí: continuidad, diodo, resistencia a masa.",
+            "en": "Connect the die to the board. This is where you measure: continuity, diode mode, resistance to ground."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -5,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                -1.75,
+                0.2,
+                0
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 1.6,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                1.75,
+                0.2,
+                0
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 1.6,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -1.75,
+          0
+        ],
+        [
+          1.75,
+          0
+        ]
+      ]
+    },
+    "POLYMER_CAN": {
+      "name": {
+        "es": "Condensador de polímero sólido",
+        "en": "Solid polymer capacitor"
+      },
+      "size": "⌀8 × 8 mm",
+      "bounds": [
+        8.2,
+        8.5,
+        8.2
+      ],
+      "parts": [
+        {
+          "id": "can",
+          "name": {
+            "es": "Bote de aluminio",
+            "en": "Aluminium can"
+          },
+          "about": {
+            "es": "Sin funda y sin válvula: el polímero no hierve ni se seca, por eso dura más cerca del VRM.",
+            "en": "No sleeve and no vent: the polymer does not boil or dry out, so it lasts longer next to the VRM."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            7,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "aluminium",
+              "at": [
+                0,
+                4.4,
+                0
+              ],
+              "r": 4,
+              "r2": null,
+              "h": 7.6,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "polymer",
+              "at": [
+                -2.6,
+                8.21,
+                0
+              ],
+              "size": [
+                1.6,
+                0.04,
+                5.6
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "element",
+          "name": {
+            "es": "Elemento de polímero",
+            "en": "Polymer element"
+          },
+          "about": {
+            "es": "Láminas de aluminio con polímero conductor sólido en lugar de electrolito líquido: ESR muy baja.",
+            "en": "Aluminium foils with a solid conductive polymer instead of liquid electrolyte: very low ESR."
+          },
+          "inner": true,
+          "explode": [
+            7,
+            3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "polymer",
+              "at": [
+                0,
+                4.4,
+                0
+              ],
+              "r": 3.3,
+              "r2": null,
+              "h": 6.2,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "seal",
+          "name": {
+            "es": "Base de goma",
+            "en": "Rubber base"
+          },
+          "about": {
+            "es": "Cierra el bote; las patas salen por ella hacia la placa.",
+            "en": "Closes the can; the leads go through it to the board."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "rubber",
+              "at": [
+                0,
+                0.4,
+                0
+              ],
+              "r": 3.9,
+              "r2": null,
+              "h": 0.8,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas",
+            "en": "Leads"
+          },
+          "about": {
+            "es": "Conectan el chip con la placa. Se miden aquí: continuidad, diodo, resistencia a masa.",
+            "en": "Connect the die to the board. This is where you measure: continuity, diode mode, resistance to ground."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -5,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                -1.75,
+                0.1,
+                0
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 1.2,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                1.75,
+                0.1,
+                0
+              ],
+              "r": 0.3,
+              "r2": null,
+              "h": 1.2,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -1.75,
+          0
+        ],
+        [
+          1.75,
+          0
+        ]
+      ]
+    },
+    "CHIP_RESISTOR": {
+      "name": {
+        "es": "Resistencia SMD (0805)",
+        "en": "SMD resistor (0805)"
+      },
+      "size": "2.0 × 1.25 mm",
+      "bounds": [
+        2,
+        0.6,
+        1.25
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Capa protectora",
+            "en": "Overcoat"
+          },
+          "about": {
+            "es": "Cubierta negra con el código impreso (103 = 10 × 10³ = 10 kΩ).",
+            "en": "Black coating with the printed code (103 = 10 × 10³ = 10 kΩ)."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            1.2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                0,
+                0.3,
+                0
+              ],
+              "size": [
+                1.5,
+                0.6,
+                1.25
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "film",
+          "name": {
+            "es": "Película resistiva",
+            "en": "Resistive film"
+          },
+          "about": {
+            "es": "Capa de óxido metálico sobre cerámica blanca, recortada con láser hasta el valor exacto.",
+            "en": "Metal-oxide layer on white ceramic, laser-trimmed to the exact value."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            0.6,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "ceramicWhite",
+              "at": [
+                0,
+                0.2,
+                0
+              ],
+              "size": [
+                1.5,
+                0.4,
+                1.2
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "copper",
+              "at": [
+                0,
+                0.45,
+                0
+              ],
+              "size": [
+                1.3,
+                0.06,
+                1
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "terminals",
+          "name": {
+            "es": "Terminales",
+            "en": "Terminals"
+          },
+          "about": {
+            "es": "Extremos metalizados (níquel + estaño): se sueldan a los pads de la placa. Una soldadura fría aquí causa fallos intermitentes.",
+            "en": "Metallised ends (nickel + tin) soldered to the board pads. A cold joint here causes intermittent faults."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -0.86,
+                0.3,
+                0
+              ],
+              "size": [
+                0.28,
+                0.62,
+                1.27
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0.86,
+                0.3,
+                0
+              ],
+              "size": [
+                0.28,
+                0.62,
+                1.27
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -0.9,
+          0
+        ],
+        [
+          0.9,
+          0
+        ]
+      ]
+    },
+    "CHIP_CAPACITOR": {
+      "name": {
+        "es": "Condensador cerámico MLCC (0805)",
+        "en": "MLCC ceramic capacitor (0805)"
+      },
+      "size": "2.0 × 1.25 mm",
+      "bounds": [
+        2,
+        0.6,
+        1.25
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Cuerpo cerámico",
+            "en": "Ceramic body"
+          },
+          "about": {
+            "es": "Sin marcas: el valor se mide. Uno en corto pone la línea a masa (se calienta al inyectar tensión).",
+            "en": "No markings: measure it. A shorted one pulls the rail to ground (it heats when you inject voltage)."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            1.2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "ceramic",
+              "at": [
+                0,
+                0.3,
+                0
+              ],
+              "size": [
+                1.5,
+                0.6,
+                1.25
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "layers",
+          "name": {
+            "es": "Capas de electrodos",
+            "en": "Electrode layers"
+          },
+          "about": {
+            "es": "Decenas de capas de níquel intercaladas con cerámica: cuantas más capas, más capacidad.",
+            "en": "Dozens of nickel layers interleaved with ceramic: more layers, more capacitance."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "nickel",
+              "at": [
+                -0.1,
+                0.12,
+                0
+              ],
+              "size": [
+                1.2,
+                0.03,
+                1
+              ],
+              "repeat": {
+                "count": 6,
+                "step": [
+                  0.2,
+                  0.07,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "terminals",
+          "name": {
+            "es": "Terminales",
+            "en": "Terminals"
+          },
+          "about": {
+            "es": "Extremos metalizados (níquel + estaño): se sueldan a los pads de la placa. Una soldadura fría aquí causa fallos intermitentes.",
+            "en": "Metallised ends (nickel + tin) soldered to the board pads. A cold joint here causes intermittent faults."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -0.86,
+                0.3,
+                0
+              ],
+              "size": [
+                0.28,
+                0.62,
+                1.27
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0.86,
+                0.3,
+                0
+              ],
+              "size": [
+                0.28,
+                0.62,
+                1.27
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -0.9,
+          0
+        ],
+        [
+          0.9,
+          0
+        ]
+      ]
+    },
+    "CHIP_LED": {
+      "name": {
+        "es": "LED SMD (0805)",
+        "en": "SMD LED (0805)"
+      },
+      "size": "2.0 × 1.25 mm",
+      "bounds": [
+        2,
+        0.6,
+        1.25
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Cuerpo",
+            "en": "Body"
+          },
+          "about": {
+            "es": "Base blanca con una marca verde o una esquina cortada del lado del cátodo.",
+            "en": "White base with a green mark or cut corner on the cathode side."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            1.2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "ceramicWhite",
+              "at": [
+                0,
+                0.3,
+                0
+              ],
+              "size": [
+                1.5,
+                0.6,
+                1.25
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "chip",
+          "name": {
+            "es": "Chip emisor y lente",
+            "en": "Emitter chip and lens"
+          },
+          "about": {
+            "es": "Una unión P-N que emite luz en directa (≈ 2 V rojo, ≈ 3 V azul/blanco) bajo una lente de resina.",
+            "en": "A P-N junction that emits light when forward biased (≈ 2 V red, ≈ 3 V blue/white) under a resin lens."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            0.9,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "silicon",
+              "at": [
+                0,
+                0.62,
+                0
+              ],
+              "size": [
+                0.3,
+                0.1,
+                0.3
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "lens",
+              "at": [
+                0,
+                0.7,
+                0
+              ],
+              "size": [
+                1.4,
+                0.2,
+                1.15
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "terminals",
+          "name": {
+            "es": "Terminales",
+            "en": "Terminals"
+          },
+          "about": {
+            "es": "Extremos metalizados (níquel + estaño): se sueldan a los pads de la placa. Una soldadura fría aquí causa fallos intermitentes.",
+            "en": "Metallised ends (nickel + tin) soldered to the board pads. A cold joint here causes intermittent faults."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -0.86,
+                0.3,
+                0
+              ],
+              "size": [
+                0.28,
+                0.62,
+                1.27
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0.86,
+                0.3,
+                0
+              ],
+              "size": [
+                0.28,
+                0.62,
+                1.27
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -0.9,
+          0
+        ],
+        [
+          0.9,
+          0
+        ]
+      ]
+    },
+    "CHIP_FUSE": {
+      "name": {
+        "es": "Fusible SMD",
+        "en": "SMD fuse"
+      },
+      "size": "2.0 × 1.25 mm",
+      "bounds": [
+        2,
+        0.6,
+        1.25
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Cuerpo cerámico",
+            "en": "Ceramic body"
+          },
+          "about": {
+            "es": "Suele llevar una letra de código de corriente. Abierto (sin continuidad) = algo aguas abajo consumió de más.",
+            "en": "Often marked with a current code letter. Open (no continuity) = something downstream drew too much."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            1.2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "ceramicWhite",
+              "at": [
+                0,
+                0.3,
+                0
+              ],
+              "size": [
+                1.5,
+                0.6,
+                1.25
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "element",
+          "name": {
+            "es": "Elemento fusible",
+            "en": "Fuse element"
+          },
+          "about": {
+            "es": "Pista metálica fina que se funde cuando pasa más corriente de la nominal, cortando la alimentación.",
+            "en": "Thin metal trace that melts above its rated current, cutting the supply."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "copper",
+              "at": [
+                0,
+                0.3,
+                0
+              ],
+              "size": [
+                1.4,
+                0.04,
+                0.15
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "terminals",
+          "name": {
+            "es": "Terminales",
+            "en": "Terminals"
+          },
+          "about": {
+            "es": "Extremos metalizados (níquel + estaño): se sueldan a los pads de la placa. Una soldadura fría aquí causa fallos intermitentes.",
+            "en": "Metallised ends (nickel + tin) soldered to the board pads. A cold joint here causes intermittent faults."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -0.86,
+                0.3,
+                0
+              ],
+              "size": [
+                0.28,
+                0.62,
+                1.27
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0.86,
+                0.3,
+                0
+              ],
+              "size": [
+                0.28,
+                0.62,
+                1.27
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -0.9,
+          0
+        ],
+        [
+          0.9,
+          0
+        ]
+      ]
+    },
+    "SOD_123": {
+      "name": {
+        "es": "Diodo SMD (SOD-123)",
+        "en": "SMD diode (SOD-123)"
+      },
+      "size": "2.7 × 1.6 mm",
+      "bounds": [
+        3.8,
+        1.2,
+        1.6
+      ],
+      "parts": [
+        {
+          "id": "body",
+          "name": {
+            "es": "Encapsulado de epoxi",
+            "en": "Epoxy body"
+          },
+          "about": {
+            "es": "Plástico negro que protege la pastilla. Grietas o un abultamiento indican que el componente se sobrecalentó.",
+            "en": "Black plastic that protects the die. Cracks or a bulge mean the part overheated."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            1.5,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                0,
+                0.6,
+                0
+              ],
+              "size": [
+                2.7,
+                1.1,
+                1.6
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "band",
+          "name": {
+            "es": "Franja del cátodo",
+            "en": "Cathode band"
+          },
+          "about": {
+            "es": "Marca el cátodo (K). En modo diodo, rojo en ánodo y negro en cátodo debe leer ≈ 0.2–0.7 V.",
+            "en": "Marks the cathode (K). In diode mode, red on anode and black on cathode should read ≈ 0.2–0.7 V."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "mark",
+              "at": [
+                -1,
+                1.16,
+                0
+              ],
+              "size": [
+                0.4,
+                0.02,
+                1.6
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "die",
+          "name": {
+            "es": "Pastilla de silicio (die)",
+            "en": "Silicon die"
+          },
+          "about": {
+            "es": "El componente real: un trozo de silicio con las uniones P-N. Todo lo demás es encapsulado y conexiones.",
+            "en": "The actual device: a piece of silicon with the P-N junctions. Everything else is package and wiring."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            0.9,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "silicon",
+              "at": [
+                0,
+                0.55,
+                0
+              ],
+              "size": [
+                0.6,
+                0.2,
+                0.6
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas",
+            "en": "Leads"
+          },
+          "about": {
+            "es": "Conectan el chip con la placa. Se miden aquí: continuidad, diodo, resistencia a masa.",
+            "en": "Connect the die to the board. This is where you measure: continuity, diode mode, resistance to ground."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -1.6,
+                0.1,
+                0
+              ],
+              "size": [
+                0.7,
+                0.2,
+                0.6
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                1.6,
+                0.1,
+                0
+              ],
+              "size": [
+                0.7,
+                0.2,
+                0.6
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -1.7,
+          0
+        ],
+        [
+          1.7,
+          0
+        ]
+      ]
+    },
+    "POWER_INDUCTOR": {
+      "name": {
+        "es": "Bobina de potencia blindada",
+        "en": "Shielded power inductor"
+      },
+      "size": "7 × 7 × 3 mm",
+      "bounds": [
+        7,
+        3,
+        7
+      ],
+      "parts": [
+        {
+          "id": "shield",
+          "name": {
+            "es": "Núcleo moldeado",
+            "en": "Moulded core"
+          },
+          "about": {
+            "es": "Polvo de ferrita/aleación que encierra la bobina y concentra el campo magnético (menos interferencia).",
+            "en": "Ferrite/alloy powder around the coil that concentrates the magnetic field (less interference)."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            5,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "ferrite",
+              "at": [
+                0,
+                1.5,
+                0
+              ],
+              "size": [
+                7,
+                3,
+                7
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "coil",
+          "name": {
+            "es": "Bobinado de cobre",
+            "en": "Copper winding"
+          },
+          "about": {
+            "es": "Hilo de cobre esmaltado. Mide casi 0 Ω: en un VRM, si mide abierto, la fase no entrega corriente.",
+            "en": "Enamelled copper wire. It measures almost 0 Ω: on a VRM, if it reads open, the phase delivers no current."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            2.4,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "torus",
+              "material": "copper",
+              "at": [
+                0,
+                1.1,
+                0
+              ],
+              "r": 2.2,
+              "tube": 0.45,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "torus",
+              "material": "copper",
+              "at": [
+                0,
+                1.9,
+                0
+              ],
+              "r": 2.2,
+              "tube": 0.45,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "terminals",
+          "name": {
+            "es": "Terminales",
+            "en": "Terminals"
+          },
+          "about": {
+            "es": "Dos terminales anchos: uno a la salida de los MOSFET (fase), otro a la línea de salida (VCORE).",
+            "en": "Two wide terminals: one to the MOSFET switch node (phase), the other to the output rail (VCORE)."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -1.2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -2.8,
+                0.1,
+                0
+              ],
+              "size": [
+                1.4,
+                0.2,
+                3
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                2.8,
+                0.1,
+                0
+              ],
+              "size": [
+                1.4,
+                0.2,
+                3
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          3.01,
+          0
+        ],
+        "width": 5
+      },
+      "pads": [
+        [
+          -2.8,
+          0
+        ],
+        [
+          2.8,
+          0
+        ]
+      ]
+    },
+    "TOROID": {
+      "name": {
+        "es": "Bobina toroidal",
+        "en": "Toroidal inductor"
+      },
+      "size": "⌀12 mm",
+      "bounds": [
+        13,
+        14,
+        6
+      ],
+      "parts": [
+        {
+          "id": "core",
+          "name": {
+            "es": "Núcleo toroidal",
+            "en": "Toroidal core"
+          },
+          "about": {
+            "es": "Anillo de ferrita o hierro en polvo: el campo queda dentro del anillo. Una grieta cambia la inductancia.",
+            "en": "Ferrite or iron-powder ring: the field stays inside the ring. A crack changes the inductance."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            6,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "torus",
+              "material": "ferrite",
+              "at": [
+                0,
+                7,
+                0
+              ],
+              "r": 4.5,
+              "tube": 1.8,
+              "axis": "z",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "winding",
+          "name": {
+            "es": "Espiras de cobre",
+            "en": "Copper turns"
+          },
+          "about": {
+            "es": "Vueltas de hilo alrededor del anillo: más vueltas, más inductancia. En un transformador hay dos devanados.",
+            "en": "Turns of wire around the ring: more turns, more inductance. A transformer has two windings."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            2,
+            4
+          ],
+          "shapes": [
+            {
+              "kind": "torus",
+              "material": "copper",
+              "at": [
+                -3.2,
+                7,
+                0
+              ],
+              "r": 2.1,
+              "tube": 0.3,
+              "axis": "y",
+              "repeat": {
+                "count": 7,
+                "step": [
+                  1.07,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas",
+            "en": "Leads"
+          },
+          "about": {
+            "es": "Conectan el chip con la placa. Se miden aquí: continuidad, diodo, resistencia a masa.",
+            "en": "Connect the die to the board. This is where you measure: continuity, diode mode, resistance to ground."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "copper",
+              "at": [
+                -2.5,
+                1.2,
+                0
+              ],
+              "r": 0.4,
+              "r2": null,
+              "h": 2.4,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "copper",
+              "at": [
+                2.5,
+                1.2,
+                0
+              ],
+              "r": 0.4,
+              "r2": null,
+              "h": 2.4,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -2.5,
+          0
+        ],
+        [
+          2.5,
+          0
+        ]
+      ]
+    },
+    "CRYSTAL_HC49": {
+      "name": {
+        "es": "Cristal de cuarzo HC-49",
+        "en": "HC-49 quartz crystal"
+      },
+      "size": "11 × 4.7 mm",
+      "bounds": [
+        11,
+        4,
+        4.7
+      ],
+      "parts": [
+        {
+          "id": "can",
+          "name": {
+            "es": "Cápsula metálica",
+            "en": "Metal can"
+          },
+          "about": {
+            "es": "Protege el cuarzo. La frecuencia va impresa (p. ej. 32.768 kHz para el RTC, 25 MHz para el chipset).",
+            "en": "Protects the quartz. The frequency is printed on it (e.g. 32.768 kHz for the RTC, 25 MHz for the chipset)."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            6,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                2.1,
+                0
+              ],
+              "size": [
+                10,
+                3.4,
+                4.3
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                -5,
+                2.1,
+                0
+              ],
+              "r": 1.7,
+              "r2": null,
+              "h": 4.3,
+              "axis": "z",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                5,
+                2.1,
+                0
+              ],
+              "r": 1.7,
+              "r2": null,
+              "h": 4.3,
+              "axis": "z",
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "blank",
+          "name": {
+            "es": "Lámina de cuarzo",
+            "en": "Quartz blank"
+          },
+          "about": {
+            "es": "Lámina que vibra a una frecuencia exacta (efecto piezoeléctrico). Un golpe la rompe y el reloj no arranca.",
+            "en": "Plate that vibrates at an exact frequency (piezoelectric effect). A drop breaks it and the clock will not start."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            3,
+            3
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "quartz",
+              "at": [
+                0,
+                2.1,
+                0
+              ],
+              "size": [
+                7,
+                2.4,
+                0.2
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                2.1,
+                0.12
+              ],
+              "size": [
+                4,
+                1.6,
+                0.04
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "base",
+          "name": {
+            "es": "Base",
+            "en": "Base"
+          },
+          "about": {
+            "es": "Sella la cápsula; las patas atraviesan el vidrio.",
+            "en": "Seals the can; the leads pass through glass."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -1,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                0.2,
+                0
+              ],
+              "size": [
+                11,
+                0.4,
+                4.7
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "leads",
+          "name": {
+            "es": "Patas",
+            "en": "Leads"
+          },
+          "about": {
+            "es": "Conectan el chip con la placa. Se miden aquí: continuidad, diodo, resistencia a masa.",
+            "en": "Connect the die to the board. This is where you measure: continuity, diode mode, resistance to ground."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -3,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                -2.44,
+                0,
+                0
+              ],
+              "r": 0.25,
+              "r2": null,
+              "h": 1,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "cylinder",
+              "material": "tin",
+              "at": [
+                2.44,
+                0,
+                0
+              ],
+              "r": 0.25,
+              "r2": null,
+              "h": 1,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          3.81,
+          0
+        ],
+        "width": 8
+      },
+      "pads": [
+        [
+          -2.44,
+          0
+        ],
+        [
+          2.44,
+          0
+        ]
+      ]
+    },
+    "CRYSTAL_SMD": {
+      "name": {
+        "es": "Cristal SMD (3225)",
+        "en": "SMD crystal (3225)"
+      },
+      "size": "3.2 × 2.5 mm",
+      "bounds": [
+        3.2,
+        0.8,
+        2.5
+      ],
+      "parts": [
+        {
+          "id": "lid",
+          "name": {
+            "es": "Tapa metálica",
+            "en": "Metal lid"
+          },
+          "about": {
+            "es": "Cierre hermético soldado sobre la base cerámica. Lleva la frecuencia grabada.",
+            "en": "Hermetic lid welded onto the ceramic base. The frequency is engraved on it."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                0.65,
+                0
+              ],
+              "size": [
+                3,
+                0.2,
+                2.3
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "blank",
+          "name": {
+            "es": "Lámina de cuarzo",
+            "en": "Quartz blank"
+          },
+          "about": {
+            "es": "Vibra a la frecuencia exacta. Con el osciloscopio se ve una senoide en sus patas cuando el circuito funciona.",
+            "en": "Vibrates at the exact frequency. With a scope you see a sine wave on its pins when the circuit runs."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            1.2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "quartz",
+              "at": [
+                0,
+                0.45,
+                0
+              ],
+              "size": [
+                2.2,
+                0.08,
+                1.4
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "base",
+          "name": {
+            "es": "Base cerámica",
+            "en": "Ceramic base"
+          },
+          "about": {
+            "es": "Cuerpo cerámico con cuatro contactos debajo (dos del cristal, dos de masa).",
+            "en": "Ceramic body with four contacts underneath (two for the crystal, two to ground)."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            0,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "ceramic",
+              "at": [
+                0,
+                0.25,
+                0
+              ],
+              "size": [
+                3.2,
+                0.5,
+                2.5
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "pads",
+          "name": {
+            "es": "Contactos",
+            "en": "Pads"
+          },
+          "about": {
+            "es": "Cuatro pads en las esquinas.",
+            "en": "Four corner pads."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -0.8,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "gold",
+              "at": [
+                -1.1,
+                0.02,
+                -0.8
+              ],
+              "size": [
+                0.8,
+                0.04,
+                0.6
+              ],
+              "repeat": {
+                "count": 2,
+                "step": [
+                  2.2,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "kind": "box",
+              "material": "gold",
+              "at": [
+                -1.1,
+                0.02,
+                0.8
+              ],
+              "size": [
+                0.8,
+                0.04,
+                0.6
+              ],
+              "repeat": {
+                "count": 2,
+                "step": [
+                  2.2,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          0.76,
+          0
+        ],
+        "width": 2.6
+      },
+      "pads": [
+        [
+          -1.1,
+          0.8
+        ],
+        [
+          1.1,
+          -0.8
+        ]
+      ]
+    },
+    "HEADER": {
+      "name": {
+        "es": "Conector de pines",
+        "en": "Pin header"
+      },
+      "size": "10.2 × 2.5 mm",
+      "bounds": [
+        10.2,
+        9,
+        2.6
+      ],
+      "parts": [
+        {
+          "id": "housing",
+          "name": {
+            "es": "Cuerpo plástico",
+            "en": "Plastic housing"
+          },
+          "about": {
+            "es": "Aísla y mantiene los pines a 2.54 mm. En placas: cabezales de ventiladores, panel frontal, depuración.",
+            "en": "Insulates and holds the pins at 2.54 mm. On boards: fan headers, front panel, debug ports."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            -2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "plastic",
+              "at": [
+                0,
+                1.25,
+                0
+              ],
+              "size": [
+                10.16,
+                2.5,
+                2.5
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "pins",
+          "name": {
+            "es": "Pines",
+            "en": "Pins"
+          },
+          "about": {
+            "es": "Contactos dorados. Se mide en cada pin: alimentación, masa y señal según el esquema.",
+            "en": "Gold-plated contacts. Measure each pin: power, ground and signal as the schematic says."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            4,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "gold",
+              "at": [
+                -3.81,
+                4,
+                0
+              ],
+              "size": [
+                0.64,
+                8.5,
+                0.64
+              ],
+              "repeat": {
+                "count": 4,
+                "step": [
+                  2.54,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          -3.81,
+          0
+        ],
+        [
+          -1.27,
+          0
+        ],
+        [
+          1.27,
+          0
+        ],
+        [
+          3.81,
+          0
+        ]
+      ]
+    },
+    "TEST_POINT": {
+      "name": {
+        "es": "Punto de prueba",
+        "en": "Test point"
+      },
+      "size": "⌀1.5 mm",
+      "bounds": [
+        2,
+        0.4,
+        2
+      ],
+      "parts": [
+        {
+          "id": "pad",
+          "name": {
+            "es": "Punto de medición",
+            "en": "Measuring point"
+          },
+          "about": {
+            "es": "Pad de cobre estañado unido a la línea o señal. Aquí apoyas la punta del multímetro u osciloscopio.",
+            "en": "Tinned copper pad tied to the rail or signal. This is where you rest the multimeter or scope probe."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            1,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "cylinder",
+              "material": "solder",
+              "at": [
+                0,
+                0.12,
+                0
+              ],
+              "r": 0.75,
+              "r2": 0.5,
+              "h": 0.24,
+              "axis": "y",
+              "repeat": null
+            },
+            {
+              "kind": "torus",
+              "material": "copper",
+              "at": [
+                0,
+                0.02,
+                0
+              ],
+              "r": 0.85,
+              "tube": 0.08,
+              "axis": "y",
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": null,
+      "pads": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "MODULE": {
+      "name": {
+        "es": "Bloque / etapa",
+        "en": "Block / stage"
+      },
+      "size": "12 × 12 mm",
+      "bounds": [
+        12,
+        2.2,
+        12
+      ],
+      "parts": [
+        {
+          "id": "shield",
+          "name": {
+            "es": "Blindaje",
+            "en": "Shield can"
+          },
+          "about": {
+            "es": "Tapa metálica sobre un bloque de circuito (RF, audio, etapa). Se retira para ver los componentes de dentro.",
+            "en": "Metal cover over a circuit block (RF, audio, stage). Remove it to see the parts inside."
+          },
+          "inner": false,
+          "explode": [
+            0,
+            5,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                1.8,
+                0
+              ],
+              "size": [
+                12,
+                0.2,
+                12
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                0.9,
+                -5.95
+              ],
+              "size": [
+                12,
+                1.8,
+                0.1
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                0,
+                0.9,
+                5.95
+              ],
+              "size": [
+                12,
+                1.8,
+                0.1
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                -5.95,
+                0.9,
+                0
+              ],
+              "size": [
+                0.1,
+                1.8,
+                12
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "tin",
+              "at": [
+                5.95,
+                0.9,
+                0
+              ],
+              "size": [
+                0.1,
+                1.8,
+                12
+              ],
+              "repeat": null
+            }
+          ]
+        },
+        {
+          "id": "inside",
+          "name": {
+            "es": "Componentes internos",
+            "en": "Inner parts"
+          },
+          "about": {
+            "es": "El bloque se estudia como una unidad: entrada, salida y alimentación. Sus piezas aparecen en otros diagramas.",
+            "en": "The block is studied as one unit: input, output and supply. Its parts show up in other diagrams."
+          },
+          "inner": true,
+          "explode": [
+            0,
+            2,
+            0
+          ],
+          "shapes": [
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                -2,
+                0.4,
+                -1
+              ],
+              "size": [
+                4,
+                0.8,
+                4
+              ],
+              "repeat": null
+            },
+            {
+              "kind": "box",
+              "material": "ceramic",
+              "at": [
+                3,
+                0.3,
+                2
+              ],
+              "size": [
+                1.5,
+                0.6,
+                0.8
+              ],
+              "repeat": {
+                "count": 3,
+                "step": [
+                  0,
+                  0,
+                  -1.6
+                ]
+              }
+            },
+            {
+              "kind": "box",
+              "material": "epoxy",
+              "at": [
+                -2.5,
+                0.5,
+                3.5
+              ],
+              "size": [
+                2.9,
+                1,
+                1.3
+              ],
+              "repeat": null
+            }
+          ]
+        }
+      ],
+      "marking": {
+        "at": [
+          0,
+          1.91,
+          0
+        ],
+        "width": 10
+      },
+      "pads": [
+        [
+          -6,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          -6
+        ],
+        [
+          0,
+          6
+        ]
+      ]
+    }
+  },
+  "bySymbol": {
+    "MOSFET_N": "TO_252",
+    "MOSFET_P": "SOT_23",
+    "BJT_NPN": "SOT_23",
+    "BJT_PNP": "SOT_23",
+    "DIODE": "SOD_123",
+    "ZENER": "SOD_123",
+    "SCHOTTKY": "SOD_123",
+    "LED": "CHIP_LED",
+    "RESISTOR": "CHIP_RESISTOR",
+    "CAPACITOR": "CHIP_CAPACITOR",
+    "CAPACITOR_POLARIZED": "POLYMER_CAN",
+    "INDUCTOR": "POWER_INDUCTOR",
+    "TRANSFORMER": "TOROID",
+    "FUSE": "CHIP_FUSE",
+    "CRYSTAL": "CRYSTAL_SMD",
+    "IC": "QFN",
+    "CONNECTOR": "HEADER",
+    "OTHER": "MODULE"
+  },
+  "byNodeType": {
+    "RAIL": "TEST_POINT",
+    "IC": "QFN",
+    "STAGE": "MODULE",
+    "COMPONENT": "CHIP_RESISTOR",
+    "SIGNAL": "TEST_POINT",
+    "CONNECTOR": "HEADER",
+    "BLOCK": "MODULE"
+  }
+}

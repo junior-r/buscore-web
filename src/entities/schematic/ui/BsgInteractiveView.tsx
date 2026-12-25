@@ -1,12 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { GraphContent, Schematic } from '../api/schematic.queries';
+import { glyphOf, symbolOf } from '../model/glyph';
+import { packageFor } from '../model/parts';
 import { layoutGraph } from '../model/graph-layout';
 import { linkState, matchSignalNode, sequenceFrames, type PieceState } from '../model/power-sequence';
 import { useStepper } from '../model/use-stepper';
-import { InteractiveGraph } from './InteractiveGraph';
+import { CircuitStage } from './CircuitStage';
 import { PieceInspector, type PieceInfo } from './PieceInspector';
 import { StepControls } from './StepControls';
 
@@ -23,7 +25,7 @@ const direction = (kind: GraphContent['kind']) => (kind === 'POWER_TREE' ? 'TB' 
 export function BsgInteractiveView({ visual, graph, topic }: { visual: Pick<Schematic, 'sessionId' | 'title'>; graph: GraphContent; topic: string | null }) {
   const t = useTranslations('diagrams');
   const layout = useMemo(
-    () => layoutGraph({ nodes: graph.nodes.map((n) => ({ id: n.id, label: n.label, detail: n.voltage })), edges: graph.edges, direction: direction(graph.kind) }),
+    () => layoutGraph({ nodes: graph.nodes.map((n) => ({ id: n.id, label: n.label, detail: n.voltage, glyph: glyphOf(n) })), edges: graph.edges, direction: direction(graph.kind) }),
     [graph],
   );
   const frames = useMemo(() => (graph.kind === 'POWER_SEQUENCE' ? sequenceFrames(graph) : []), [graph]);
@@ -32,6 +34,14 @@ export function BsgInteractiveView({ visual, graph, topic }: { visual: Pick<Sche
   const frame = simulates ? frames[step.index] : undefined;
   const [selected, setSelected] = useState<string | null>(null);
   const byId = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
+  const packageOf = useCallback(
+    (id: string) => {
+      const n = byId.get(id);
+      return n ? packageFor(n) : 'MODULE';
+    },
+    [byId],
+  );
+  const labelOf = useCallback((id: string) => byId.get(id)?.label ?? id, [byId]);
   // Only pieces the sequence talks about have a simulation state worth naming.
   const sequenced = useMemo(() => new Set(frames.flatMap((f) => (f.nodeId ? [f.nodeId] : []))), [frames]);
   const stateOf = (id: string) => (frame && sequenced.has(id) ? stateLabel(frame.states.get(id) ?? 'idle') : null);
@@ -62,7 +72,9 @@ export function BsgInteractiveView({ visual, graph, topic }: { visual: Pick<Sche
           </p>
         </div>
       )}
-      <InteractiveGraph
+      <CircuitStage
+        packageOf={packageOf}
+        labelOf={labelOf}
         layout={layout}
         label={visual.title ?? t(`kind.${graph.kind}`)}
         describe={describe}
@@ -118,7 +130,8 @@ function bsgPiece(node: Node, graph: GraphContent, state: string | null, t: T): 
     typeLabel: t(`interactive.nodeType.${node.type}`),
     value: node.voltage,
     state,
-    symbol: null,
+    symbol: symbolOf(node),
+    package: packageFor(node),
     role: null,
     notes: null,
     reading: null,

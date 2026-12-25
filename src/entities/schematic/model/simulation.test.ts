@@ -7,6 +7,7 @@ const piece = (id: string, value: string | null = null): SimulationContent['piec
   label: id.toUpperCase(),
   type: 'SIGNAL',
   symbol: null,
+  package: null,
   role: 'r',
   notes: null,
   value,
@@ -44,7 +45,7 @@ const sim: SimulationContent = {
 describe('simulation model', () => {
   it('lays out pieces with their value as the second line', () => {
     const input = simulationLayoutInput(sim);
-    expect(input.nodes[0]).toEqual({ id: 'b_plus', label: 'B_PLUS', detail: '19 V' });
+    expect(input.nodes[0]).toEqual({ id: 'b_plus', label: 'B_PLUS', detail: '19 V', glyph: { kind: 'signal' } });
     expect(input.edges).toHaveLength(3);
   });
 

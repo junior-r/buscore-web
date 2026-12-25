@@ -2,13 +2,15 @@
 
 import { Play, Radio } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatClock, requestSeek, usePlaybackTime } from '@/shared/lib';
 import type { Schematic, SimulationContent } from '../api/schematic.queries';
 import { layoutGraph } from '../model/graph-layout';
+import { symbolOf } from '../model/glyph';
+import { packageFor } from '../model/parts';
 import { simulationFrame, simulationLayoutInput, stepAt } from '../model/simulation';
 import { useStepper } from '../model/use-stepper';
-import { InteractiveGraph } from './InteractiveGraph';
+import { CircuitStage } from './CircuitStage';
 import { PieceInspector, type PieceInfo } from './PieceInspector';
 import { StepControls } from './StepControls';
 
@@ -30,6 +32,14 @@ export function SimulationView({ visual, sim }: { visual: Pick<Schematic, 'sessi
   const current = sim.steps[step.index]!;
   const frame = frames[step.index]!;
   const byId = useMemo(() => new Map(sim.pieces.map((p) => [p.id, p])), [sim]);
+  const packageOf = useCallback(
+    (id: string) => {
+      const p = byId.get(id);
+      return p ? packageFor(p) : 'MODULE';
+    },
+    [byId],
+  );
+  const labelOf = useCallback((id: string) => byId.get(id)?.label ?? id, [byId]);
 
   const control: typeof dispatch = (action) => {
     // Driving the simulation by hand stops following the audio (speed changes don't).
@@ -90,7 +100,9 @@ export function SimulationView({ visual, sim }: { visual: Pick<Schematic, 'sessi
 
       {follow && <FollowClass steps={sim.steps} index={step.index} onStep={(i) => dispatch({ type: 'goto', index: i })} />}
 
-      <InteractiveGraph
+      <CircuitStage
+        packageOf={packageOf}
+        labelOf={labelOf}
         layout={layout}
         label={visual.title ?? sim.title}
         describe={describe}
@@ -158,7 +170,8 @@ function simPiece(p: Piece, sim: SimulationContent, reading: string | null, stat
     typeLabel: t(`interactive.nodeType.${p.type}`),
     value: p.value,
     state,
-    symbol: p.symbol,
+    symbol: symbolOf(p),
+    package: packageFor(p),
     role: p.role,
     notes: p.notes,
     reading,
