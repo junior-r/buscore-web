@@ -1,8 +1,8 @@
 'use client';
 
-import { Html, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import * as THREE from 'three';
 import { usePrefersReducedMotion } from '@/shared/ui';
 import { buildBoard, pointAlong, polylineLength, type Board, type BoardTrace } from '../../model/board';
@@ -63,7 +63,12 @@ export function BoardScene({ layout, packageOf, labelOf, describe, selected, onS
   const turned = board.depth > board.width * 1.15;
   const [w, d] = turned ? [board.depth, board.width] : [board.width, board.depth];
 
+  // Labels live in a plain HTML layer over the canvas (drei Html mounts extra React roots that
+  // React 19 fails to unmount when the board closes); LabelLayer moves them every rendered frame.
+  const labels = useRef(new Map<string, HTMLButtonElement>());
+
   return (
+    <div className="relative h-full w-full overflow-hidden">
     <Canvas
       key={`${camera}-${resetKey}`}
       shadows
@@ -94,25 +99,55 @@ export function BoardScene({ layout, packageOf, labelOf, describe, selected, onS
                 pulse={current === p.id && !reduced}
               />
             )}
-            <Html position={[p.x, p.top + 1.5, p.z]} center zIndexRange={[20, 0]}>
-              <button
-                type="button"
-                onClick={() => onSelect(p.id)}
-                aria-label={describe(p.id)}
-                className={`whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] shadow-card ${
-                  selected === p.id ? 'border-accent bg-accent text-accent-ink' : glow ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-surface/90 text-ink'
-                }`}
-              >
-                {labelOf(p.id)}
-              </button>
-            </Html>
           </group>
         );
       })}
       </group>
+      <LabelLayer labels={labels} anchors={board.parts.map((p) => ({ id: p.id, x: p.x, y: p.top + 1.5, z: p.z }))} turned={turned} />
       <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.15} minDistance={8} maxDistance={span * 3} target={[0, 0, 0]} />
     </Canvas>
+      {board.parts.map((p) => {
+        const state = states?.get(p.id) ?? 'idle';
+        const lit = state === 'pulse' || state === 'high' || state === 'low';
+        return (
+          <button
+            key={p.id}
+            ref={(el) => {
+              if (el) labels.current.set(p.id, el);
+              else labels.current.delete(p.id);
+            }}
+            type="button"
+            onClick={() => onSelect(p.id)}
+            aria-label={describe(p.id)}
+            // Hidden until LabelLayer places it (first rendered frame).
+            style={{ visibility: 'hidden' }}
+            className={`absolute left-0 top-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] shadow-card ${
+              selected === p.id ? 'border-accent bg-accent text-accent-ink' : lit ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line bg-surface/90 text-ink'
+            }`}
+          >
+            {labelOf(p.id)}
+          </button>
+        );
+      })}
+    </div>
   );
+}
+
+/** Projects each label's 3D anchor to the canvas and moves its HTML button there (no React render). */
+function LabelLayer({ labels, anchors, turned }: { labels: RefObject<Map<string, HTMLButtonElement>>; anchors: readonly { id: string; x: number; y: number; z: number }[]; turned: boolean }) {
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, size }) => {
+    for (const a of anchors) {
+      const el = labels.current.get(a.id);
+      if (!el) continue;
+      // Same turn as the board group (rotation about y by π/2: x' = z, z' = -x).
+      v.set(turned ? a.z : a.x, a.y, turned ? -a.x : a.z).project(camera);
+      const behind = v.z > 1;
+      el.style.visibility = behind ? 'hidden' : 'visible';
+      el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px) translate(-50%, -100%)`;
+    }
+  });
+  return null;
 }
 
 const FOV = 40;
