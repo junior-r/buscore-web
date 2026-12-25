@@ -21,8 +21,8 @@ export function Dialog({
   title: ReactNode;
   description?: ReactNode;
   closeLabel: string;
-  /** Wider card from `sm` (pickers, galleries). */
-  wide?: boolean;
+  /** Wider card from `sm` (pickers, galleries); 'xl' for viewers (3D). */
+  wide?: boolean | 'xl';
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -42,7 +42,7 @@ export function Dialog({
         onClose();
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className={`m-0 mt-auto w-full max-w-none animate-sheet rounded-t-2xl border border-line bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/40 backdrop:backdrop-blur-sm sm:m-auto ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} sm:animate-enter sm:rounded-2xl`}
+      className={`m-0 mt-auto w-full max-w-none animate-sheet rounded-t-2xl border border-line bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/40 backdrop:backdrop-blur-sm sm:m-auto ${wide === 'xl' ? 'sm:max-w-5xl' : wide ? 'sm:max-w-2xl' : 'sm:max-w-md'} sm:animate-enter sm:rounded-2xl`}
     >
       {open && (
         <div className="flex flex-col gap-5 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">

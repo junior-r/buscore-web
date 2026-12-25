@@ -1605,6 +1605,10 @@ export interface components {
                     label: string;
                     /** @enum {string} */
                     type: "RAIL" | "IC" | "STAGE" | "COMPONENT" | "SIGNAL" | "CONNECTOR" | "BLOCK";
+                    /** @description Schematic symbol for discrete components and ICs, else null */
+                    symbol: ("MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER") | null;
+                    /** @description Physical package when the class says or it is obvious (e.g. TO_252 for a VRM MOSFET), else null */
+                    package: ("TO_220" | "TO_252" | "SOT_23" | "SOIC_8" | "QFN" | "BGA" | "AXIAL" | "RADIAL_CAN" | "POLYMER_CAN" | "CHIP_RESISTOR" | "CHIP_CAPACITOR" | "CHIP_LED" | "CHIP_FUSE" | "SOD_123" | "POWER_INDUCTOR" | "TOROID" | "CRYSTAL_HC49" | "CRYSTAL_SMD" | "HEADER" | "TEST_POINT" | "MODULE") | null;
                     /** @description 0 = top level; deeper levels are details */
                     level: number;
                     /** @description e.g. "1.2 V", "5 V" */
@@ -1715,6 +1719,8 @@ export interface components {
                     name: string;
                     /** @enum {string} */
                     symbol: "MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER";
+                    /** @description Physical package when the class says or it is obvious, else null */
+                    package: ("TO_220" | "TO_252" | "SOT_23" | "SOIC_8" | "QFN" | "BGA" | "AXIAL" | "RADIAL_CAN" | "POLYMER_CAN" | "CHIP_RESISTOR" | "CHIP_CAPACITOR" | "CHIP_LED" | "CHIP_FUSE" | "SOD_123" | "POWER_INDUCTOR" | "TOROID" | "CRYSTAL_HC49" | "CRYSTAL_SMD" | "HEADER" | "TEST_POINT" | "MODULE") | null;
                     partNumber: string | null;
                     /** @description What it does in this circuit */
                     role: string;
@@ -1751,6 +1757,8 @@ export interface components {
                     type: "RAIL" | "IC" | "STAGE" | "COMPONENT" | "SIGNAL" | "CONNECTOR" | "BLOCK";
                     /** @description Schematic symbol for discrete components, else null */
                     symbol: ("MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER") | null;
+                    /** @description Physical package when the class says or it is obvious, else null */
+                    package: ("TO_220" | "TO_252" | "SOT_23" | "SOIC_8" | "QFN" | "BGA" | "AXIAL" | "RADIAL_CAN" | "POLYMER_CAN" | "CHIP_RESISTOR" | "CHIP_CAPACITOR" | "CHIP_LED" | "CHIP_FUSE" | "SOD_123" | "POWER_INDUCTOR" | "TOROID" | "CRYSTAL_HC49" | "CRYSTAL_SMD" | "HEADER" | "TEST_POINT" | "MODULE") | null;
                     /** @description What it does here */
                     role: string;
                     /** @description What the class says about it (values, failures, how to measure) */
@@ -1917,6 +1925,10 @@ export interface components {
                         label: string;
                         /** @enum {string} */
                         type: "RAIL" | "IC" | "STAGE" | "COMPONENT" | "SIGNAL" | "CONNECTOR" | "BLOCK";
+                        /** @description Schematic symbol for discrete components and ICs, else null */
+                        symbol: ("MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER") | null;
+                        /** @description Physical package when the class says or it is obvious (e.g. TO_252 for a VRM MOSFET), else null */
+                        package: ("TO_220" | "TO_252" | "SOT_23" | "SOIC_8" | "QFN" | "BGA" | "AXIAL" | "RADIAL_CAN" | "POLYMER_CAN" | "CHIP_RESISTOR" | "CHIP_CAPACITOR" | "CHIP_LED" | "CHIP_FUSE" | "SOD_123" | "POWER_INDUCTOR" | "TOROID" | "CRYSTAL_HC49" | "CRYSTAL_SMD" | "HEADER" | "TEST_POINT" | "MODULE") | null;
                         /** @description 0 = top level; deeper levels are details */
                         level: number;
                         /** @description e.g. "1.2 V", "5 V" */
@@ -2027,6 +2039,8 @@ export interface components {
                         name: string;
                         /** @enum {string} */
                         symbol: "MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER";
+                        /** @description Physical package when the class says or it is obvious, else null */
+                        package: ("TO_220" | "TO_252" | "SOT_23" | "SOIC_8" | "QFN" | "BGA" | "AXIAL" | "RADIAL_CAN" | "POLYMER_CAN" | "CHIP_RESISTOR" | "CHIP_CAPACITOR" | "CHIP_LED" | "CHIP_FUSE" | "SOD_123" | "POWER_INDUCTOR" | "TOROID" | "CRYSTAL_HC49" | "CRYSTAL_SMD" | "HEADER" | "TEST_POINT" | "MODULE") | null;
                         partNumber: string | null;
                         /** @description What it does in this circuit */
                         role: string;
@@ -2063,6 +2077,8 @@ export interface components {
                         type: "RAIL" | "IC" | "STAGE" | "COMPONENT" | "SIGNAL" | "CONNECTOR" | "BLOCK";
                         /** @description Schematic symbol for discrete components, else null */
                         symbol: ("MOSFET_N" | "MOSFET_P" | "BJT_NPN" | "BJT_PNP" | "DIODE" | "ZENER" | "SCHOTTKY" | "LED" | "RESISTOR" | "CAPACITOR" | "CAPACITOR_POLARIZED" | "INDUCTOR" | "TRANSFORMER" | "FUSE" | "CRYSTAL" | "IC" | "CONNECTOR" | "OTHER") | null;
+                        /** @description Physical package when the class says or it is obvious, else null */
+                        package: ("TO_220" | "TO_252" | "SOT_23" | "SOIC_8" | "QFN" | "BGA" | "AXIAL" | "RADIAL_CAN" | "POLYMER_CAN" | "CHIP_RESISTOR" | "CHIP_CAPACITOR" | "CHIP_LED" | "CHIP_FUSE" | "SOD_123" | "POWER_INDUCTOR" | "TOROID" | "CRYSTAL_HC49" | "CRYSTAL_SMD" | "HEADER" | "TEST_POINT" | "MODULE") | null;
                         /** @description What it does here */
                         role: string;
                         /** @description What the class says about it (values, failures, how to measure) */

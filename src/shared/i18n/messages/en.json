@@ -382,6 +382,42 @@
       "AI_NO_PROVIDER": "No allowed AI provider can process this class.",
       "AI_INVALID_OUTPUT": "The AI did not return a valid result. Try again.",
       "NOT_GROUNDED": "What the AI proposed is not backed by the transcript."
+    },
+    "schematic": {
+      "legend": "What each wire carries",
+      "wire": {
+        "POWERS": "Power",
+        "SIGNAL": "Signal",
+        "ENABLES": "Enables",
+        "FEEDS": "Feeds back",
+        "PART_OF": "Part of",
+        "none": "Connection"
+      }
+    },
+    "part3d": {
+      "open": "View in 3D",
+      "close": "Close",
+      "canvas": "Component in 3D: drag to rotate, wheel or pinch to zoom",
+      "hint": "Drag to rotate · wheel to zoom · tap a part",
+      "explode": "Explode",
+      "xray": "X-ray",
+      "spin": "Auto-rotate",
+      "reset": "Reset",
+      "parts": "Parts",
+      "inside": "inside",
+      "pickHint": "Tap a part to see what it is and what it does.",
+      "onBoard": "What it looks like on the board"
+    },
+    "stage": {
+      "label": "Circuit view",
+      "schematic": "Schematic",
+      "board": "3D board",
+      "angleView": "Angled view",
+      "topView": "Top view",
+      "resetCamera": "Recenter",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "boardHint": "Small parts are shown enlarged so you can see them; copper traces follow the schematic links."
     }
   },
   "concepts": {

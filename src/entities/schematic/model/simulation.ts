@@ -1,4 +1,5 @@
 import type { SimulationContent } from '../api/schematic.queries';
+import { glyphOf } from './glyph';
 import type { LayoutInput } from './graph-layout';
 import type { LinkState, PieceState } from './power-sequence';
 
@@ -7,8 +8,8 @@ type Step = SimulationContent['steps'][number];
 /** Pieces and links as the interactive graph draws them (value as the second line). */
 export function simulationLayoutInput(sim: SimulationContent): LayoutInput {
   return {
-    nodes: sim.pieces.map((p) => ({ id: p.id, label: p.label, detail: p.value })),
-    edges: sim.links.map((l) => ({ from: l.from, to: l.to })),
+    nodes: sim.pieces.map((p) => ({ id: p.id, label: p.label, detail: p.value, glyph: glyphOf(p) })),
+    edges: sim.links.map((l) => ({ from: l.from, to: l.to, type: l.type })),
     direction: 'LR',
   };
 }

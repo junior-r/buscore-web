@@ -382,6 +382,42 @@
       "AI_NO_PROVIDER": "Ningún proveedor de IA permitido puede procesar esta clase.",
       "AI_INVALID_OUTPUT": "La IA no devolvió un resultado válido. Prueba de nuevo.",
       "NOT_GROUNDED": "Lo que propuso la IA no está respaldado por la transcripción."
+    },
+    "schematic": {
+      "legend": "Qué lleva cada cable",
+      "wire": {
+        "POWERS": "Alimentación",
+        "SIGNAL": "Señal",
+        "ENABLES": "Habilita",
+        "FEEDS": "Realimenta",
+        "PART_OF": "Forma parte de",
+        "none": "Conexión"
+      }
+    },
+    "part3d": {
+      "open": "Ver en 3D",
+      "close": "Cerrar",
+      "canvas": "Componente en 3D: arrastra para girar, rueda o pellizco para acercar",
+      "hint": "Arrastra para girar · rueda para acercar · toca una parte",
+      "explode": "Despiece",
+      "xray": "Rayos X",
+      "spin": "Girar solo",
+      "reset": "Restablecer",
+      "parts": "Partes",
+      "inside": "interna",
+      "pickHint": "Toca una parte para ver qué es y para qué sirve.",
+      "onBoard": "Así se ve en la placa"
+    },
+    "stage": {
+      "label": "Vista del circuito",
+      "schematic": "Esquema",
+      "board": "Placa 3D",
+      "angleView": "Vista en ángulo",
+      "topView": "Vista superior",
+      "resetCamera": "Centrar",
+      "fullscreen": "Pantalla completa",
+      "exitFullscreen": "Salir de pantalla completa",
+      "boardHint": "Los componentes pequeños se muestran agrandados para que se vean; las pistas de cobre siguen las conexiones del esquema."
     }
   },
   "concepts": {

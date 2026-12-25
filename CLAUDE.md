@@ -33,7 +33,7 @@ This is a **self-contained repository** (`buscore-web`). When checked out inside
 | API client | `openapi-typescript` + `openapi-fetch` (generated from backend contract, pinned in `contracts.lock`) |
 | UI | Tailwind CSS 4 + own kit in `shared/ui` (Button, Card, Badge, Field, Notice, Skeleton…); icons `lucide-react` (ISC); fonts Host Grotesk + JetBrains Mono via `@fontsource-variable` (OFL, self-hosted for the CSP) |
 | Forms / validation | React Hook Form + Zod |
-| Diagrams | `mermaid` (Mermaid text), own SVG views (timing, interactive graph/simulation via `@dagrejs/dagre`), `@xyflow/react` (concept map). DOT is not drawn on web yet |
+| Diagrams | `mermaid` (Mermaid text), own SVG views (timing, interactive schematic/simulation via `@dagrejs/dagre`), `@xyflow/react` (concept map), 3D with `three` + `@react-three/fiber` + `@react-three/drei` (all MIT, lazy-loaded). DOT is not drawn on web yet |
 | Audio | Native `<audio>` + `shared/ui` `Waveform` (canvas from the backend's `/peaks`, no extra dependency), MediaRecorder (push-to-talk) |
 | Uploads | `tus-js-client` 4 (MIT; resumable, 16 MB chunks, fingerprints in localStorage) |
 | i18n | `next-intl` 4 (MIT), es/en, no locale in URLs (see §4.2) |
@@ -126,7 +126,19 @@ same layer.
   `usePlaybackTime`; any manual control stops following), "Ir a este momento", timed step list,
   shared `PieceInspector` (symbol, role, notes, reading, links with active/passive wording,
   grounded quote + seek, concept). Failed visuals and suggestion runs show
-  `diagrams.statusCode.<CODE>` when the backend sends `statusCode`. `widgets/concept-map`:
+  `diagrams.statusCode.<CODE>` when the backend sends `statusCode`. **Schematic + 3D:** `InteractiveGraph` draws pieces as their glyph (`model/glyph.ts`: part symbol,
+  chip with pins, rail/signal net tag, connector; only stages/blocks are boxes; old visuals without
+  `symbol` get one guessed from the name, `symbolOf`), orthogonal wires coloured by edge type with a
+  legend, junction dots, moving charges on `flow` wires, and a hover card (`PartHoverCard`: 3D
+  thumbnail of the physical package). `CircuitStage` switches **Esquema | Placa 3D** with the same
+  selection and simulation state; `three/BoardScene` places the packages on a PCB (`model/board.ts`:
+  layout px → mm, small parts magnified, copper traces between pads, turned landscape and fitted to
+  the canvas), full screen, top/angled camera. `three/PartViewer` (in `Part3dButton`'s wide dialog,
+  from `PieceInspector` and `KeyComponentsView`) rotates, explodes and X-rays one package and explains
+  each part. Shapes come from the backend's procedural catalog `contracts/parts.v1.json` (pulled
+  with the OpenAPI contract, `model/parts.ts` `packageFor`: named package → symbol default → node
+  type default). No CDN assets (no drei environments/fonts): lights and label textures are local.
+  Thumbnails share one offscreen renderer (`three/snapshot.ts`). `widgets/concept-map`:
   `@xyflow/react` 12 (MIT) + `@dagrejs/dagre` (MIT) layout from `GET /sessions/:id/concept-map`.
 - Job progress: `entities/audio-job` `JobProgress` (percent bar, place in the upload queue, GPU
   queue, plain step hint) from `SessionJob.progress/queueAhead/remoteStatus`; SSE progress-only

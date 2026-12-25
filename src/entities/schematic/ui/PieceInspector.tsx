@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { formatClock, requestSeek } from '@/shared/lib';
 import { conceptMapQuery } from '../api/schematic.queries';
+import type { PackageId } from '../model/parts';
 import { ComponentSymbol, type ComponentSymbolKind } from './ComponentSymbol';
+import { Part3dButton, PartThumb } from './PartPreview';
 
 export interface PieceLink {
   readonly id: string;
@@ -24,6 +26,8 @@ export interface PieceInfo {
   /** Simulation state of the piece in the current step ("en alto"), when it has one. */
   readonly state: string | null;
   readonly symbol: ComponentSymbolKind | null;
+  /** What it is physically (drawn in 3D). */
+  readonly package: PackageId;
   readonly role: string | null;
   readonly notes: string | null;
   /** Value shown in the current step. */
@@ -64,6 +68,13 @@ export function PieceInspector({ piece, sessionId, onSelect }: { piece: PieceInf
         </div>
         {piece.state && <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted">{piece.state}</span>}
       </header>
+      <div className="flex items-center gap-3 rounded-lg bg-surface-2 p-2">
+        <PartThumb pkg={piece.package} className="size-20 shrink-0" />
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <p className="text-xs text-muted">{t('part3d.onBoard')}</p>
+          <Part3dButton pkg={piece.package} label={piece.label} />
+        </div>
+      </div>
       {piece.reading && (
         <p className="text-sm">
           <span className="text-muted">{t('sim.reading')} </span>

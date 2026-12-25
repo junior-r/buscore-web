@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GraphContent } from '../api/schematic.queries';
 import { isActiveLow, levelAfter, linkState, matchSignalNode, sequenceFrames } from './power-sequence';
 
-const node = (id: string, label: string): GraphContent['nodes'][number] => ({ id, label, type: 'SIGNAL', level: 0, voltage: null, conceptName: null, evidence: null, startMs: null });
+const node = (id: string, label: string): GraphContent['nodes'][number] => ({ id, label, type: 'SIGNAL', symbol: null, package: null, level: 0, voltage: null, conceptName: null, evidence: null, startMs: null });
 const nodes = [node('v3_alw', '3V ALW'), node('rsmrst', 'RSMRST#'), node('pwr_btn', 'PWR_BTN#'), node('slp_s3', 'SLP_S3#'), node('pch', 'PCH')];
 
 describe('matchSignalNode', () => {

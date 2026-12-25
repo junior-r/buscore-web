@@ -68,8 +68,8 @@ type View = 'diagram' | 'interactive';
 function VisualCard({ visual: s, timeline }: { visual: Schematic; timeline: TimelineContent | null }) {
   const t = useTranslations('diagrams');
   const [expanded, setExpanded] = useState(false);
-  // The existing drawing stays the default; circuit graphs can switch to the interactive view.
-  const [view, setView] = useState<View>('diagram');
+  // Circuit graphs open as the interactive schematic (symbols, 3D board); the Mermaid drawing is one tap away.
+  const [view, setView] = useState<View>('interactive');
   const title = s.title ?? t(`kind.${s.kind}`);
   const interactive = s.status === 'READY' && s.graph !== null && s.graph.nodes.length > 0;
   const showing: View = interactive ? view : 'diagram';
@@ -121,7 +121,7 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => voi
   const t = useTranslations('diagrams.view');
   return (
     <div role="group" aria-label={t('label')} className="inline-flex self-start rounded-full border border-line bg-surface-2 p-0.5 text-xs font-medium">
-      {(['diagram', 'interactive'] as const).map((v) => (
+      {(['interactive', 'diagram'] as const).map((v) => (
         <button
           key={v}
           type="button"
