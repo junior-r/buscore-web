@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildBoard, magnify, pointAlong, polylineLength } from './board';
+import { buildBoard, clampToBoard, magnify, pointAlong, polylineLength, turn } from './board';
 import { layoutGraph } from './graph-layout';
 
 const layout = layoutGraph({
@@ -55,6 +55,31 @@ describe('buildBoard', () => {
     }
     const q1 = board.parts[1]!;
     expect(q1.pads).toContainEqual(power!.points.at(-1));
+  });
+});
+
+describe('moving and turning pieces', () => {
+  it('moves a piece and its traces follow it to the new pads', () => {
+    const moved = buildBoard(layout, (id) => pkgs[id as keyof typeof pkgs], new Map([['l1', { x: 0, z: 20, rot: 0 }]]));
+    const l1 = moved.parts[2]!;
+    expect([l1.x, l1.z]).toEqual([0, 20]);
+    expect(l1.pads).toContainEqual(moved.traces[1]!.points.at(-1));
+  });
+
+  it('turns the pads with the part (a quarter turn swaps x and z)', () => {
+    const turned = buildBoard(layout, (id) => pkgs[id as keyof typeof pkgs], new Map([['l1', { x: 0, z: 0, rot: 1 }]]));
+    const straight = buildBoard(layout, (id) => pkgs[id as keyof typeof pkgs], new Map([['l1', { x: 0, z: 0, rot: 0 }]]));
+    expect(turned.parts[2]!.rot).toBe(1);
+    const [a, b] = [straight.parts[2]!.pads[0]!, turned.parts[2]!.pads[0]!];
+    expect(Math.hypot(...b)).toBeCloseTo(Math.hypot(...a));
+    expect(b).not.toEqual(a);
+  });
+
+  it('turn() matches three.js rotation.y and clampToBoard keeps pieces on the board', () => {
+    expect(turn(1, 0, 1)).toEqual([0, -1]);
+    expect(turn(1, 0, 2)).toEqual([-1, 0]);
+    expect(turn(0, 1, 1)).toEqual([1, 0]);
+    expect(clampToBoard({ width: 40, depth: 20 }, 100, -100)).toEqual([17, -7]);
   });
 });
 

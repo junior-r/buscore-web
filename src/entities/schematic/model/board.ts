@@ -14,6 +14,8 @@ export interface BoardPart {
   readonly z: number;
   /** Magnification so small parts stay readable (≥ 1). */
   readonly scale: number;
+  /** Quarter turns about the vertical axis (0–3), as the student rotated it. */
+  readonly rot: number;
   /** Top of the part (for its floating label). */
   readonly top: number;
   /** Pad centres on the board, mm. */
@@ -29,6 +31,13 @@ export interface BoardTrace {
   readonly points: readonly (readonly [number, number])[];
   /** Trace width, mm: power traces are wider, like on a real board. */
   readonly width: number;
+}
+
+/** Where the student moved or turned a piece (board mm; overrides the schematic place). */
+export interface Placement {
+  readonly x: number;
+  readonly z: number;
+  readonly rot: number;
 }
 
 export interface Board {
@@ -47,28 +56,51 @@ export function magnify(pkg: PackageId, min = 7): number {
   return Math.min(4, Math.max(1, min / Math.max(w, d)));
 }
 
+/** A local (x, z) offset turned by `rot` quarter turns, as three.js `rotation.y` turns it. */
+export function turn(x: number, z: number, rot: number): readonly [number, number] {
+  const a = (rot * Math.PI) / 2;
+  const c = Math.round(Math.cos(a));
+  const s = Math.round(Math.sin(a));
+  // `+ 0` turns -0 into 0 (stable keys and equality).
+  return [x * c + z * s + 0, -x * s + z * c + 0];
+}
+
+/** Keeps a moved piece on the board (its centre at least 3 mm from the edge). */
+export function clampToBoard(board: Pick<Board, 'width' | 'depth'>, x: number, z: number): readonly [number, number] {
+  const hx = board.width / 2 - 3;
+  const hz = board.depth / 2 - 3;
+  return [Math.min(hx, Math.max(-hx, x)), Math.min(hz, Math.max(-hz, z))];
+}
+
 /**
  * The circuit as a board: every piece of the schematic layout becomes its physical package at
  * the same place (scaled to mm, centred), and every wire a copper trace between the nearest pads,
- * routed in two straight runs like the schematic.
+ * routed in two straight runs like the schematic. `placement` holds the pieces the student moved
+ * or turned; their pads and traces follow.
  */
-export function buildBoard(layout: GraphLayout, packageOf: (id: string) => PackageId): Board {
+export function buildBoard(layout: GraphLayout, packageOf: (id: string) => PackageId, placement: ReadonlyMap<string, Placement> = new Map()): Board {
   const width = layout.width * MM_PER_PX + 2 * BORDER;
   const depth = layout.height * MM_PER_PX + 2 * BORDER;
   const parts: BoardPart[] = layout.boxes.map((b) => {
     const pkg = packageOf(b.id);
     const scale = magnify(pkg);
-    const x = (b.art.x + b.art.w / 2) * MM_PER_PX - layout.width * MM_PER_PX * 0.5;
-    const z = (b.art.y + b.art.h / 2) * MM_PER_PX - layout.height * MM_PER_PX * 0.5;
+    const moved = placement.get(b.id);
+    const x = moved?.x ?? (b.art.x + b.art.w / 2) * MM_PER_PX - layout.width * MM_PER_PX * 0.5;
+    const z = moved?.z ?? (b.art.y + b.art.h / 2) * MM_PER_PX - layout.height * MM_PER_PX * 0.5;
+    const rot = moved?.rot ?? 0;
     const recipe = PARTS.packages[pkg];
     return {
       id: b.id,
       pkg,
       x,
       z,
+      rot,
       scale,
       top: recipe.bounds[1] * scale,
-      pads: recipe.pads.map(([px, pz]) => [x + px * scale, z + pz * scale] as const),
+      pads: recipe.pads.map(([px, pz]) => {
+        const [dx, dz] = turn(px * scale, pz * scale, rot);
+        return [x + dx, z + dz] as const;
+      }),
     };
   });
   const byId = new Map(parts.map((p) => [p.id, p]));

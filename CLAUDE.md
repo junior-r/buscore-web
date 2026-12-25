@@ -133,9 +133,12 @@ same layer.
   thumbnail of the physical package). `CircuitStage` switches **Esquema | Placa 3D** with the same
   selection and simulation state; `three/BoardScene` places the packages on a PCB (`model/board.ts`:
   layout px → mm, small parts magnified, copper traces between pads, turned landscape and fitted to
-  the canvas), full screen, top/angled camera. `three/PartViewer` (in `Part3dButton`'s wide dialog,
+  the canvas), full screen, top/angled camera. Pieces can be dragged on the board (by the body or the label; arrow keys on a focused label move 2 mm, R turns it 90°), pads and traces follow (`buildBoard(…, placement)`, `turn`, `clampToBoard`); "Volver al orden del esquema" resets. Labels are plain HTML buttons over the canvas (no drei `Html`: its extra React roots broke unmounting under React 19), lifted when they would overlap. Live wires carry a slow charge stream, the step's own wire a fast one. `three/PartViewer` (in `Part3dButton`'s wide dialog,
   from `PieceInspector` and `KeyComponentsView`) rotates, explodes and X-rays one package and explains
-  each part. Shapes come from the backend's procedural catalog `contracts/parts.v1.json` (pulled
+  each part. Visible parts get exploded-view callouts (tag at the left/right edge + leader line, no overlap).
+  Performance: catalog geometries are shared across parts (`disposePart` keeps them), repeated shapes
+  are one `InstancedMesh`, each trace is one merged mesh, `dpr` [1, 2], frames only on change
+  unless something animates. Shapes come from the backend's procedural catalog `contracts/parts.v1.json` (pulled
   with the OpenAPI contract, `model/parts.ts` `packageFor`: named package → symbol default → node
   type default). No CDN assets (no drei environments/fonts): lights and label textures are local.
   Thumbnails share one offscreen renderer (`three/snapshot.ts`). `widgets/concept-map`:

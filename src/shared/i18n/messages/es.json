@@ -417,7 +417,9 @@
       "resetCamera": "Centrar",
       "fullscreen": "Pantalla completa",
       "exitFullscreen": "Salir de pantalla completa",
-      "boardHint": "Los componentes pequeños se muestran agrandados para que se vean; las pistas de cobre siguen las conexiones del esquema."
+      "boardHint": "Los componentes pequeños se muestran agrandados para que se vean; las pistas de cobre siguen las conexiones del esquema. Arrastra una pieza para moverla (o usa las flechas sobre su etiqueta) y pulsa R para girarla.",
+      "rotatePiece": "Girar {piece} 90°",
+      "resetPieces": "Volver al orden del esquema"
     }
   },
   "concepts": {

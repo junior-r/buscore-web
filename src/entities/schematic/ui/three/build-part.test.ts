@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { PARTS, packageFor, type PackageId } from '../../model/parts';
-import { applyPartView, buildPart } from './build-part';
+import { applyPartView, buildPart, disposePart } from './build-part';
 
 const ids = Object.keys(PARTS.packages) as PackageId[];
 
@@ -36,10 +36,20 @@ describe('buildPart', () => {
     }
   });
 
-  it('repeats shapes (pins, balls) as separate meshes', () => {
+  it('draws repeated shapes (pins, balls) as one instanced mesh', () => {
     const header = buildPart('HEADER');
     const pins = header.children.find((c) => c.userData.partId === 'pins')!;
-    expect(pins.children).toHaveLength(4);
+    const inst = pins.children.find((c) => c instanceof THREE.InstancedMesh) as THREE.InstancedMesh;
+    expect(inst.count).toBe(4);
+  });
+
+  it('shares geometry between built parts and keeps it on dispose', () => {
+    const a = buildPart('CHIP_RESISTOR');
+    const b = buildPart('CHIP_RESISTOR');
+    const geoOf = (g: THREE.Object3D) => (g.children[0]!.children[0] as THREE.Mesh).geometry;
+    expect(geoOf(a)).toBe(geoOf(b));
+    disposePart(a);
+    expect(geoOf(b).attributes.position).toBeDefined();
   });
 
   it('explodes, makes outer parts see-through and highlights one part', () => {
